@@ -42,10 +42,13 @@ Shared (`app/shared/domain`):
 - `DataProvenance` — source, reference date and kind (`official`, `model`, `calculated`) carried by
   every figure; tells whether the data is stale for a given maximum age.
 
-Feature (`app/features/el-nino/domain`), planned:
+Feature (`app/features/el-nino/domain`):
 
 - `NinoRegion` (`nino-1-2`, `nino-3-4`), `WeeklySeaSurfaceAnomaly`, `OceanicNinoIndexSeason`.
-- Service: find El Niño events and their peak ONI in an ONI series.
+- `summarizeLatestWeek` — latest anomaly of a region and its change from the previous week (0.1 °C);
+  no change when the previous week is missing.
+- `findElNinoEvents` — El Niño events in an ONI series (chronological input), with first, last and
+  peak season and whether the event is ongoing.
 
 ## Use cases (planned)
 

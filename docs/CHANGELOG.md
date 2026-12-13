@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: el niño domain for weekly anomaly and events
+
+- `app/features/el-nino/domain`: `NinoRegion` (`nino-1-2`, `nino-3-4`), `WeeklySeaSurfaceAnomaly`,
+  `OceanicNinoIndexSeason` (12 overlapping seasons, `DJF` … `NDJ`).
+- `summarizeLatestWeek`: latest weekly anomaly of a region and its change from the previous week,
+  rounded to 0.1 °C; no change when that week is missing.
+- `findElNinoEvents`: NOAA definition (ONI ≥ +0.5 °C for at least five consecutive seasons), with
+  first, last and peak season, and whether the event reaches the latest season (ongoing).
+
 ## 2026-12-13 — feat: calendar date and data provenance value objects
 
 - `app/shared/domain/value-objects/calendar-date.ts`: day without time zone (`YYYY-MM-DD`),
