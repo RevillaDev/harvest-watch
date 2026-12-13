@@ -1,8 +1,9 @@
 import { parseCalendarDate } from "~/shared/domain/value-objects/calendar-date";
+import type { CalendarMonth } from "~/shared/domain/value-objects/calendar-month";
 import { createDataProvenance } from "~/shared/domain/value-objects/data-provenance";
 import { InvalidSourcePayloadError } from "~/shared/infrastructure/errors/invalid-source-payload-error";
 
-import type { CalendarMonth, EnfenCommunique } from "../../domain/entities/enfen-communique";
+import type { EnfenCommunique } from "../../domain/entities/enfen-communique";
 import type {
   EnfenCommuniqueRepository,
   RecordedEnfenCommunique,
