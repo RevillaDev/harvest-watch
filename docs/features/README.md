@@ -10,5 +10,5 @@ open questions, and links to its ADRs.
 | `national-dashboard`    | Designed, not started |
 | [`el-nino`](el-nino.md) | Slices 1–3 done       |
 | `emergencies`           | Designed, not started |
-| [`prices`](prices.md)   | Slice 1 in progress   |
+| [`prices`](prices.md)   | Slice 1 done          |
 | `region-profile`        | Designed, not started |

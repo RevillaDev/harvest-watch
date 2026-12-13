@@ -13,7 +13,7 @@ foods in wholesale and retail markets, and how much it changed against the previ
 
 | Slice | Content                                                                                                  | Sources       | Status      |
 | ----- | -------------------------------------------------------------------------------------------------------- | ------------- | ----------- |
-| 1     | One region (URL `?region=`): key foods by variety, wholesale and retail, last 3 months per kg, variation | MIDAGRI SISAP | In progress |
+| 1     | One region (URL `?region=`): key foods by variety, wholesale and retail, last 3 months per kg, variation | MIDAGRI SISAP | Done        |
 | 2     | Lima daily series chart (FrutiData) and a food across regions                                            | —             | Not started |
 | 3     | Price risk level (needs a documented rule, linked to zones at risk and production)                       | —             | Not started |
 
@@ -61,3 +61,25 @@ Oct | Nov | Dic` (one column per requested month, after `Anual`).
 - For each variety and market level, the **kilogram** unit wins when published; otherwise the first
   unit listed. Price per kg = published price ÷ equivalence.
 - A row or cell that does not parse is an `InvalidSourcePayloadError`; an empty cell is "no data".
+
+- A query without data answers HTTP 200 with `<p class=mensajeDeError>…</p>` and no table: the
+  adapter returns no varieties. When the months cross into a new year, the report has one value
+  row per year and variable, and the month columns keep the requested order (checked with Junín
+  lemon, Nov 2025 – Jan 2026).
+- The HTTP client now decodes text with the charset in `Content-Type` (UTF-8 when none is declared).
+
+## Built (slice 1)
+
+- Domain: `KEY_FOODS`, `PRICE_REGIONS` (+ `resolvePriceRegion`, Lima by default),
+  `convertToPricePerKilogram` (rounded to the cent from the published cents),
+  `calculatePriceVariationPercentage`, port `RegionalPriceRepository`. `CalendarMonth`, `monthOf`
+  and `addMonths` moved to `shared/domain`.
+- Use cases: `getRegionalPrices` (last 3 months, foods in key order, varieties by name, wholesale
+  before retail) and `getPricesScreen` (region, regions to pick, prices or `unavailable`).
+- Infrastructure: `createSisapRegionalPriceRepository` + `parseSisapMonthlyReportHtml`; recorded
+  fixtures under `__fixtures__/`; 24-hour server cache per URL.
+- Presentation: `RegionPicker` (GET form, `?region=`, works without JavaScript), `PriceVariation`
+  (arrow + "Sube/Baja/Igual" + whole percent), `RegionalPriceTable` (food groups, published unit
+  when not kg, "Sin dato", keyboard-scrollable on narrow screens, source and calculated note),
+  `PricesPage`. Route `/precios`, menu item "Precios".
+- The variation is shown without status colours: the risk level is slice 3.
