@@ -23,6 +23,41 @@ describe("createFetchHttpClient", () => {
     await expect(httpClient.getText(SOURCE_URL)).resolves.toBe(" 02DEC2026     28.7 6.4");
   });
 
+  it("decodes the body with the charset the source declares", async () => {
+    const latin1Body = Uint8Array.from([
+      0x45, 0x6c, 0x61, 0x62, 0x6f, 0x72, 0x61, 0x63, 0x69, 0xf3, 0x6e,
+    ]);
+    server.use(
+      http.get(
+        SOURCE_URL,
+        () =>
+          new HttpResponse(latin1Body, {
+            headers: { "Content-Type": "text/html; charset=iso-8859-1" },
+          }),
+      ),
+    );
+
+    const httpClient = createFetchHttpClient();
+
+    await expect(httpClient.getText(SOURCE_URL)).resolves.toBe("Elaboración");
+  });
+
+  it("decodes as UTF-8 when the source declares no charset", async () => {
+    server.use(
+      http.get(
+        SOURCE_URL,
+        () =>
+          new HttpResponse(new TextEncoder().encode("Niño"), {
+            headers: { "Content-Type": "text/plain" },
+          }),
+      ),
+    );
+
+    const httpClient = createFetchHttpClient();
+
+    await expect(httpClient.getText(SOURCE_URL)).resolves.toBe("Niño");
+  });
+
   it("fails with the status and address when the source answers with an error", async () => {
     server.use(http.get(SOURCE_URL, () => new HttpResponse(null, { status: 503 })));
 
