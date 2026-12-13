@@ -23,19 +23,20 @@ so SSR never shows the wrong theme. `@custom-variant dark` in `app/app.css` poin
 
 Values are the shadcn `neutral` OKLCH values; the hex column is the sRGB equivalent used in the designs.
 
-| Token                  | Light                     | Dark                      | Use                                        |
-| ---------------------- | ------------------------- | ------------------------- | ------------------------------------------ |
-| `--background`         | `#ffffff`                 | `#0a0a0a`                 | Header, inputs                             |
-| `--foreground`         | `#0a0a0a`                 | `#fafafa`                 | Primary text, values                       |
-| `--card`               | `#ffffff`                 | `#171717`                 | Cards                                      |
-| `--muted`              | `#f5f5f5`                 | `#262626`                 | Active nav item, tab list, bar tracks      |
-| `--muted-foreground`   | `#737373`                 | `#a1a1a1`                 | Secondary text, sources, axis labels       |
-| `--border`             | `#e5e5e5`                 | `rgb(255 255 255 / 10%)`  | Card borders, table lines, grid            |
-| `--input`              | `#e5e5e5`                 | `rgb(255 255 255 / 15%)`  | Input and select borders                   |
-| `--primary`            | `#171717`                 | `#e5e5e5`                 | Primary buttons                            |
-| `--primary-foreground` | `#fafafa`                 | `#171717`                 | Text on primary buttons                    |
-| `--destructive`        | `oklch(0.577 0.245 27.3)` | `oklch(0.704 0.191 22.2)` | Destructive actions                        |
-| `--radius`             | `0.625rem` (10 px)        | same                      | Buttons, inputs (`lg`); cards `xl` (14 px) |
+| Token                  | Light                                     | Dark                      | Use                                        |
+| ---------------------- | ----------------------------------------- | ------------------------- | ------------------------------------------ |
+| `--background`         | `#ffffff`                                 | `#0a0a0a`                 | Header, inputs                             |
+| `--foreground`         | `#0a0a0a`                                 | `#fafafa`                 | Primary text, values                       |
+| `--card`               | `#ffffff`                                 | `#171717`                 | Cards                                      |
+| `--muted`              | `#f5f5f5`                                 | `#262626`                 | Active nav item, tab list, bar tracks      |
+| `--muted-foreground`   | `#737373`                                 | `#a1a1a1`                 | Secondary text, sources, axis labels       |
+| `--border`             | `#e5e5e5`                                 | `rgb(255 255 255 / 10%)`  | Card borders, table lines, grid            |
+| `--input`              | `#e5e5e5`                                 | `rgb(255 255 255 / 15%)`  | Input and select borders                   |
+| `--primary`            | `#171717`                                 | `#e5e5e5`                 | Primary buttons                            |
+| `--primary-foreground` | `#fafafa`                                 | `#171717`                 | Text on primary buttons                    |
+| `--destructive`        | `oklch(0.577 0.245 27.3)`                 | `oklch(0.704 0.191 22.2)` | Destructive actions                        |
+| `--radius`             | `0.625rem` (10 px)                        | same                      | Buttons, inputs (`lg`); cards `xl` (14 px) |
+| Card shadow            | `shadow-xs` (`0 1px 2px rgb(0 0 0 / 5%)`) | same                      | Every solid card; dashed notices have none |
 
 ### Harvest Watch tokens (added to `app/app.css` with the first component that uses them)
 

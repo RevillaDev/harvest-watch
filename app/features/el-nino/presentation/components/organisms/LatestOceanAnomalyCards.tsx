@@ -46,7 +46,7 @@ function OceanAnomalyCard({ anomaly }: { anomaly: LatestWeeklyAnomaly }) {
   return (
     <article
       aria-labelledby={headingId}
-      className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground"
+      className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs"
     >
       <div>
         <h2 id={headingId} className="text-base font-semibold">
