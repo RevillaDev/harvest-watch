@@ -12,9 +12,66 @@ past ones and, in a later slice, the official ENFEN alert and forecast.
 
 | Slice | Content                                                                                                                    | Sources        | Status      |
 | ----- | -------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------- |
-| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC       | In progress |
-| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (PDF)    | Not started |
+| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC       | Done        |
+| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (manual) | In progress |
 | 3     | Expected impact by zone (typical El Niño Costero pattern)                                                                  | Research notes | Not started |
+
+## Slice 2: source access (2026-12-13)
+
+- `enfen.imarpe.gob.pe/comunicados/` now answers automated requests with a Cloudflare challenge
+  (HTTP 403, "Just a moment..."). The server cannot read it, and the challenge must not be bypassed.
+- gob.pe publishes some communiqués as HTML (`/institucion/imarpe/informes-publicaciones/…`, with
+  "Estado de sistema de alerta: …" in the text), but the latest there is N.° 01-2026 (15 Jan 2026);
+  the current one is N.° 21-2026 (30 Nov 2026).
+- The ICEN file listed by IGP in 2014 (`met.igp.gob.pe/datos/icen.txt`) answers 404.
+- Decision 2026-12-13 (developer): **manual record** of each communiqué, ADR 0016.
+
+### Manual record format
+
+`app/features/el-nino/infrastructure/records/enfen-communiques.json`:
+
+```json
+{
+  "communiques": [
+    {
+      "number": 21,
+      "year": 2026,
+      "publishedOn": "2026-11-30",
+      "alertStatus": "alerta-el-nino-costero",
+      "magnitudeOutlook": [
+        { "from": "2026-12", "until": "2027-02", "magnitude": "extraordinaria" }
+      ],
+      "nextCommuniqueOn": "2026-12-14",
+      "documentUrl": "https://enfen.imarpe.gob.pe/download/…",
+      "transcribedOn": "2026-12-13"
+    }
+  ]
+}
+```
+
+(The values above only show the shape; copy each field from the official PDF.)
+
+- `alertStatus`: `no-activo`, `vigilancia-el-nino-costero`, `alerta-el-nino-costero`,
+  `vigilancia-la-nina-costera`, `alerta-la-nina-costera`.
+- `magnitude`: `debil`, `moderada`, `fuerte`, `extraordinaria`; periods as `YYYY-MM`, in order.
+- `nextCommuniqueOn` may be `null` when the communiqué does not announce it.
+
+### Built (slice 2)
+
+- `getEnfenStatus` (use case): latest recorded communiqué, or `not-recorded`; `isPossiblyOutdated`
+  once today is after `nextCommuniqueOn` (or more than 16 days after `publishedOn`).
+- `createRecordedEnfenCommuniqueRepository`: validates the record with Zod (known statuses and
+  magnitudes, real dates, periods in order, `https` document, transcription not before publication);
+  a bad record becomes `InvalidSourcePayloadError("ENFEN")` and the screen shows its own notice.
+- `EnfenStatusCard`, first block of `/el-nino`: status chip (icon + words + status colors), magnitude
+  outlook by period, next communiqué date, "may be outdated" notice, link to the official PDF,
+  `SourceTag` and "Transcrito del documento oficial el …". With no record: "Todavía no se ha
+  registrado un comunicado del ENFEN."
+- The record file starts empty: the developer adds N.° 21-2026 (or the next one) from the PDF.
+- `getEnfenAlertNotice` + `EnfenAlertBanner`: on every screen (root `loader`, `AppShell` notice slot,
+  ADR 0017) while the status is a watch or an alert; nothing when "no activo", not recorded, or the
+  record cannot be read (it never breaks a screen). Status in words + icon, communiqué number and
+  date, "may be outdated" note, link "Ver detalles" to `/el-nino`.
 
 ## Data sources (slice 1)
 

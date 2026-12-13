@@ -113,6 +113,9 @@ infrastructure┘
 - `presentation` imports `application` types and `shared/ui`. It never calls `fetch` or an adapter directly.
 - Route modules in `app/routes/` only: read params, call the feature's use case through
   `composition.server.ts` inside `loader` / `action`, and render the feature's page. No business logic.
+- `app/root.tsx` follows the same rule (ADR 0017): its `loader` may call a feature's use case through
+  `composition.server.ts`, and it may render components from a feature's `index.ts` (e.g. in the
+  `AppShell` notice slot). What it calls runs on every navigation and must never throw.
 - **Features never import another feature's internals.** Only `features/<other>/index.ts`.
   If two features need the same thing, move it to `shared/`.
 - Server-only code (adapters with secrets, external API calls) lives in `*.server.ts` files or

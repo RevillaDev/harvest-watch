@@ -54,6 +54,7 @@ const EVERY_BLOCK_AVAILABLE: ElNinoToday = {
       provenance: { ...NOAA_PROVENANCE, kind: "calculated" },
     },
   },
+  enfenStatus: { status: "available", data: { status: "not-recorded" } },
 };
 
 const UNAVAILABLE_MESSAGE =
@@ -66,7 +67,32 @@ describe("ElNinoTodayPage", () => {
     expect(screen.getByRole("article", { name: "Niño 1+2" })).toBeInTheDocument();
     expect(screen.getByRole("img")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Eventos de El Niño" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Estado oficial según el ENFEN" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(UNAVAILABLE_MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it("puts the official ENFEN status before the NOAA figures", () => {
+    render(<ElNinoTodayPage elNinoToday={EVERY_BLOCK_AVAILABLE} />);
+
+    const regionNames = screen
+      .getAllByRole("region")
+      .map((region) => region.getAttribute("aria-labelledby"))
+      .map((headingId) => document.getElementById(headingId ?? "")?.textContent);
+    expect(regionNames[0]).toBe("Estado oficial según el ENFEN");
+  });
+
+  it("says the ENFEN record could not be read, apart from the NOAA notices", () => {
+    render(
+      <ElNinoTodayPage
+        elNinoToday={{ ...EVERY_BLOCK_AVAILABLE, enfenStatus: { status: "unavailable" } }}
+      />,
+    );
+
+    expect(screen.getByRole("region", { name: "Estado oficial según el ENFEN" })).toHaveTextContent(
+      "No pudimos leer el último comunicado registrado del ENFEN.",
+    );
   });
 
   it("names the block that could not be read and keeps the others", () => {
@@ -91,6 +117,7 @@ describe("ElNinoTodayPage", () => {
           latestAnomalies: { status: "unavailable" },
           weeklySeries: { status: "unavailable" },
           strongestEvents: { status: "unavailable" },
+          enfenStatus: { status: "unavailable" },
         }}
       />,
     );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { makeGetElNinoToday } from "./get-el-nino-today";
+import type { EnfenStatus } from "./get-enfen-status";
 import type { LatestOceanAnomalies } from "./get-latest-ocean-anomalies";
 import type { StrongestElNinoEvents } from "./get-strongest-el-nino-events";
 import type { WeeklyOceanAnomalySeries } from "./get-weekly-ocean-anomaly-series";
@@ -25,6 +26,8 @@ const STRONGEST_EVENTS: StrongestElNinoEvents = {
   provenance: { ...NOAA_PROVENANCE, kind: "calculated" },
 };
 
+const ENFEN_STATUS: EnfenStatus = { status: "not-recorded" };
+
 function sourceDown(): Promise<never> {
   return Promise.reject(new Error("NOAA did not answer"));
 }
@@ -45,6 +48,10 @@ describe("getElNinoToday", () => {
         requests.push(input);
         return STRONGEST_EVENTS;
       },
+      getEnfenStatus: async (input) => {
+        requests.push(input);
+        return ENFEN_STATUS;
+      },
       strongestPastEventCount: 4,
     });
 
@@ -55,8 +62,14 @@ describe("getElNinoToday", () => {
       latestAnomalies: { status: "available", data: LATEST_ANOMALIES },
       weeklySeries: { status: "available", data: WEEKLY_SERIES },
       strongestEvents: { status: "available", data: STRONGEST_EVENTS },
+      enfenStatus: { status: "available", data: ENFEN_STATUS },
     });
-    expect(requests).toEqual([{ today: TODAY }, { year: 2026 }, { strongestPastEventCount: 4 }]);
+    expect(requests).toEqual([
+      { today: TODAY },
+      { year: 2026 },
+      { strongestPastEventCount: 4 },
+      { today: TODAY },
+    ]);
   });
 
   it("marks only the block whose source failed as unavailable", async () => {
@@ -64,6 +77,7 @@ describe("getElNinoToday", () => {
       getLatestOceanAnomalies: async () => LATEST_ANOMALIES,
       getWeeklyOceanAnomalySeries: async () => WEEKLY_SERIES,
       getStrongestElNinoEvents: sourceDown,
+      getEnfenStatus: async () => ENFEN_STATUS,
       strongestPastEventCount: 4,
     });
 
@@ -72,6 +86,7 @@ describe("getElNinoToday", () => {
     expect(elNinoToday.latestAnomalies).toEqual({ status: "available", data: LATEST_ANOMALIES });
     expect(elNinoToday.weeklySeries).toEqual({ status: "available", data: WEEKLY_SERIES });
     expect(elNinoToday.strongestEvents).toEqual({ status: "unavailable" });
+    expect(elNinoToday.enfenStatus).toEqual({ status: "available", data: ENFEN_STATUS });
   });
 
   it("still answers when every source failed", async () => {
@@ -79,6 +94,7 @@ describe("getElNinoToday", () => {
       getLatestOceanAnomalies: sourceDown,
       getWeeklyOceanAnomalySeries: sourceDown,
       getStrongestElNinoEvents: sourceDown,
+      getEnfenStatus: sourceDown,
       strongestPastEventCount: 4,
     });
 
@@ -87,6 +103,7 @@ describe("getElNinoToday", () => {
       latestAnomalies: { status: "unavailable" },
       weeklySeries: { status: "unavailable" },
       strongestEvents: { status: "unavailable" },
+      enfenStatus: { status: "unavailable" },
     });
   });
 });

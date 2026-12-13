@@ -1,6 +1,7 @@
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type { ElNinoToday } from "../../application/use-cases/get-el-nino-today";
+import { EnfenStatusCard } from "../components/organisms/EnfenStatusCard";
 import { ElNinoPeakBars } from "../components/organisms/ElNinoPeakBars";
 import { LatestOceanAnomalyCards } from "../components/organisms/LatestOceanAnomalyCards";
 import { WeeklyAnomalyChart } from "../components/organisms/WeeklyAnomalyChart";
@@ -13,7 +14,7 @@ type ElNinoTodayPageProps = {
 };
 
 export function ElNinoTodayPage({ elNinoToday }: ElNinoTodayPageProps) {
-  const { year, latestAnomalies, weeklySeries, strongestEvents } = elNinoToday;
+  const { year, latestAnomalies, weeklySeries, strongestEvents, enfenStatus } = elNinoToday;
 
   return (
     <>
@@ -24,6 +25,14 @@ export function ElNinoTodayPage({ elNinoToday }: ElNinoTodayPageProps) {
           promedio de 1991–2020 para esa semana.
         </p>
       </div>
+      {enfenStatus.status === "available" ? (
+        <EnfenStatusCard enfenStatus={enfenStatus.data} />
+      ) : (
+        <UnavailableDataNotice
+          title="Estado oficial según el ENFEN"
+          message="No pudimos leer el último comunicado registrado del ENFEN."
+        />
+      )}
       {latestAnomalies.status === "available" ? (
         <LatestOceanAnomalyCards latestAnomalies={latestAnomalies.data} />
       ) : (
