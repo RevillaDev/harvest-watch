@@ -12,3 +12,5 @@ open questions, and links to its ADRs.
 | `emergencies`           | Designed, not started |
 | [`prices`](prices.md)   | Slice 1 done          |
 | `region-profile`        | Designed, not started |
+
+What the reference canvas shows and the app does not yet: [design gap inventory](../project/design-gap-inventory.md).

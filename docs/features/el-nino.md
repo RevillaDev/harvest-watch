@@ -8,6 +8,8 @@ Answer the first product question: **what is the state of El Niño today?** Show
 off Peru and in the central Pacific, how fast it is changing, how strong this event is compared with
 past ones and, in a later slice, the official ENFEN alert and forecast.
 
+Differences with the reference canvas: [design gap inventory](../project/design-gap-inventory.md).
+
 ## Slices
 
 | Slice | Content                                                                                                                    | Sources         | Status |

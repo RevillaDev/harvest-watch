@@ -9,6 +9,8 @@ Answer the fifth product question: **what are food prices today in each region, 
 up?** Slice 1 shows, for one region at a time, the monthly average price per kilogram of the key
 foods in wholesale and retail markets, and how much it changed against the previous month.
 
+Differences with the reference canvas: [design gap inventory](../project/design-gap-inventory.md).
+
 ## Slices
 
 | Slice | Content                                                                                                  | Sources       | Status      |

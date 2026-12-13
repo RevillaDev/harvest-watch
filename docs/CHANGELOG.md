@@ -4,6 +4,13 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — docs: design gap inventory
+
+- `docs/project/design-gap-inventory.md`: every block of the 5 canvas screens and the shared shell,
+  compared with `main` (`6870abb`), marked built, planned, proposed, decision or different on
+  purpose; the decisions needed and a suggested order.
+- Linked from `docs/features/README.md`, `el-nino.md`, `prices.md` and the design-system overview.
+
 ## 2026-12-13 — feat: prices screen for one region
 
 - `prices`: domain, `getRegionalPrices`, `getPricesScreen`, SISAP adapter and HTML mapper, UI

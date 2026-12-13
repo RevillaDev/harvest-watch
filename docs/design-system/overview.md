@@ -101,6 +101,6 @@ Planned:
 - **organisms**: KpiCard, DataTable, RegionTileMap, ForecastStrip, EventFeed, LineChart, BarChart, AlertBanner
 - **templates**: DashboardTemplate, DetailTemplate
 
-Reference designs: the "Monitor El Niño Perú: pantallas" canvas — 5 screens in light mode and the same 5 in dark mode.
+Reference designs: the "Monitor El Niño Perú: pantallas" canvas — 5 screens in light mode and the same 5 in dark mode. What the app still lacks is tracked in [the design gap inventory](../project/design-gap-inventory.md).
 
 Charts: see [data-visualization.md](data-visualization.md).
