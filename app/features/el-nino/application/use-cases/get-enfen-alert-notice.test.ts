@@ -29,6 +29,8 @@ const RECORDED_ALERT: EnfenStatus = {
     retrievedAt: TODAY,
     kind: "official",
   },
+  currentMagnitude: { magnitude: "extraordinaria", until: { year: 2027, month: 2 } },
+  expectedEnd: { year: 2027, month: 5 },
   isPossiblyOutdated: false,
 };
 

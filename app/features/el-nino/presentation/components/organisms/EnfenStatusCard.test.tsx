@@ -28,6 +28,8 @@ const RECORDED_STATUS: EnfenStatus = {
     retrievedAt: { year: 2026, month: 12, day: 13 },
     kind: "official",
   },
+  currentMagnitude: { magnitude: "extraordinaria", until: { year: 2027, month: 2 } },
+  expectedEnd: { year: 2027, month: 5 },
   isPossiblyOutdated: false,
 };
 

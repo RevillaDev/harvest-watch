@@ -31,6 +31,13 @@ export function findCurrentMagnitude(
   }
 }
 
+export function findExpectedEnd(outlook: readonly MagnitudeOutlookPeriod[]): CalendarMonth | null {
+  return outlook.reduce<CalendarMonth | null>(
+    (latest, { until }) => (latest && monthIndex(latest) >= monthIndex(until) ? latest : until),
+    null,
+  );
+}
+
 function isWithin(month: CalendarMonth, { from, until }: MagnitudeOutlookPeriod): boolean {
   return monthIndex(from) <= monthIndex(month) && monthIndex(month) <= monthIndex(until);
 }
