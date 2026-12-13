@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: calendar date and data provenance value objects
+
+- `app/shared/domain/value-objects/calendar-date.ts`: day without time zone (`YYYY-MM-DD`),
+  rejects impossible days, counts days between dates, formats back to ISO.
+- `app/shared/domain/value-objects/data-provenance.ts`: source, reference date and kind
+  (`official`, `model`, `calculated`) of every figure; rejects an empty source; tells whether data
+  is stale for a maximum age, with today passed in (no clock in the domain).
+- `docs/features/el-nino.md` added (slice 1: NOAA CPC weekly anomaly and ONI).
+
 ## 2026-12-13 — feat: app shell with section navigation
 
 - `AppShell` template, `SiteHeader` and `SiteFooter` organisms in `app/shared/ui`, with tests
