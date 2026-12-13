@@ -1,8 +1,4 @@
-import {
-  getElNinoEventsToCompare,
-  getLatestOceanAnomalies,
-  getWeeklyOceanAnomalySeriesOfCurrentYear,
-} from "~/features/el-nino/composition.server";
+import { getElNinoToday } from "~/features/el-nino/composition.server";
 import { ElNinoTodayPage } from "~/features/el-nino";
 
 import type { Route } from "./+types/el-nino";
@@ -19,21 +15,9 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const [latestAnomalies, { year, weeklySeries }, strongestEvents] = await Promise.all([
-    getLatestOceanAnomalies(),
-    getWeeklyOceanAnomalySeriesOfCurrentYear(),
-    getElNinoEventsToCompare(),
-  ]);
-  return { latestAnomalies, year, weeklySeries, strongestEvents };
+  return { elNinoToday: await getElNinoToday() };
 }
 
 export default function ElNinoToday({ loaderData }: Route.ComponentProps) {
-  return (
-    <ElNinoTodayPage
-      latestAnomalies={loaderData.latestAnomalies}
-      year={loaderData.year}
-      weeklySeries={loaderData.weeklySeries}
-      strongestEvents={loaderData.strongestEvents}
-    />
-  );
+  return <ElNinoTodayPage elNinoToday={loaderData.elNinoToday} />;
 }

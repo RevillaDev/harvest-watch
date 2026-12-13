@@ -90,7 +90,7 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
 
 - NOAA files go through `createCachedHttpClient` (6 hours, ADR 0015): one download per file
   every 6 hours, shared by the three use cases.
-- `routes/el-nino.tsx` loader → `getLatestOceanAnomalies()` from `composition.server.ts` (NOAA
+- `routes/el-nino.tsx` loader → `getElNinoToday()` from `composition.server.ts` (NOAA
   weekly adapter, fetch HTTP client, Peru clock) → `ElNinoTodayPage` from the feature's `index.ts`.
 - `LatestOceanAnomalyCards` (organism): one `article` per region with the anomaly (`+6,4 °C`), the
   weekly change in words (`+0,5 °C frente a la semana anterior`, or `Sin dato de la semana anterior`)
@@ -114,8 +114,10 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
   the duration in months (an ONI season is labelled by its middle month, so DJF 1983 is
   `dic 1982 – feb 1983`); the ongoing event says "En curso", "Pico hasta ahora" and "Desde …".
   Every value is printed, so the bars need no tooltip. Source kind is `calculated`.
-- Pending: an error state when NOAA cannot be
-  reached (today the root error boundary shows).
+- `getElNinoToday` (use case) runs the three reads at once and turns each failure into an
+  `unavailable` block, so one source down never hides the others. The page shows an
+  `UnavailableDataNotice` with the block title: "No pudimos obtener los datos de NOAA. Vuelve a
+  intentarlo en unos minutos." The loader calls only `getElNinoToday()`.
 
 ## Open questions
 

@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: el niño hoy keeps working when noaa does not answer
+
+- `getElNinoToday` use case: three reads at once; a failed one becomes an `unavailable` block.
+- `UnavailableDataNotice` molecule; `ElNinoTodayPage` shows it in place of the failed block.
+- `/el-nino` loader calls only `getElNinoToday()`.
+- Real-data check: with the real weekly file and the ONI download forced to fail (503), the page
+  rendered the cards (+6,4 °C) and the 2026 chart, and the notice in "Picos de El Niño según el ONI".
+  With NOAA answering, the browser shows the three blocks and no notice.
+
 ## 2026-12-13 — feat: 6-hour server cache for noaa files
 
 - ADR 0015 (Accepted): in-memory cache of source files in the server process.

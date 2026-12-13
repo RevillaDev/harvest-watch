@@ -2,6 +2,7 @@ import { createSystemClock } from "~/shared/infrastructure/clock/system-clock.se
 import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http-client";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
+import { makeGetElNinoToday } from "./application/use-cases/get-el-nino-today";
 import { makeGetStrongestElNinoEvents } from "./application/use-cases/get-strongest-el-nino-events";
 import { makeGetLatestOceanAnomalies } from "./application/use-cases/get-latest-ocean-anomalies";
 import { makeGetWeeklyOceanAnomalySeries } from "./application/use-cases/get-weekly-ocean-anomaly-series";
@@ -22,22 +23,13 @@ const oceanicNinoIndexRepository = createNoaaOceanicNinoIndexRepository({ httpCl
 
 const STRONGEST_PAST_EVENTS_TO_COMPARE = 4;
 
-const getLatestOceanAnomaliesAsOf = makeGetLatestOceanAnomalies({ weeklyAnomalyRepository });
-const getWeeklyOceanAnomalySeriesOfYear = makeGetWeeklyOceanAnomalySeries({
-  weeklyAnomalyRepository,
+const getElNinoTodayAsOf = makeGetElNinoToday({
+  getLatestOceanAnomalies: makeGetLatestOceanAnomalies({ weeklyAnomalyRepository }),
+  getWeeklyOceanAnomalySeries: makeGetWeeklyOceanAnomalySeries({ weeklyAnomalyRepository }),
+  getStrongestElNinoEvents: makeGetStrongestElNinoEvents({ oceanicNinoIndexRepository }),
+  strongestPastEventCount: STRONGEST_PAST_EVENTS_TO_COMPARE,
 });
 
-export function getLatestOceanAnomalies() {
-  return getLatestOceanAnomaliesAsOf({ today: clock.today() });
-}
-
-export async function getWeeklyOceanAnomalySeriesOfCurrentYear() {
-  const { year } = clock.today();
-  return { year, weeklySeries: await getWeeklyOceanAnomalySeriesOfYear({ year }) };
-}
-
-const getStrongestElNinoEvents = makeGetStrongestElNinoEvents({ oceanicNinoIndexRepository });
-
-export function getElNinoEventsToCompare() {
-  return getStrongestElNinoEvents({ strongestPastEventCount: STRONGEST_PAST_EVENTS_TO_COMPARE });
+export function getElNinoToday() {
+  return getElNinoTodayAsOf({ today: clock.today() });
 }
