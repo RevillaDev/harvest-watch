@@ -1,8 +1,10 @@
 # 0006. Enter/exit animations with Motion
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer
+
+> Installed 2026-12-13: `motion` 15.0.2 in `dependencies`. Use it only for enter/exit of unmounting content.
 
 ## Context
 
@@ -26,9 +28,9 @@ components that unmount are hard to do with CSS alone.
 
 ## Dependencies
 
-| Package | Version (2026-12-13) | Where | Why |
-|---|---|---|---|
-| `motion` | 15.0.2 | `dependencies` | Runs in the browser at runtime |
+| Package  | Version (2026-12-13) | Where          | Why                            |
+| -------- | -------------------- | -------------- | ------------------------------ |
+| `motion` | 15.0.2               | `dependencies` | Runs in the browser at runtime |
 
 ```powershell
 pnpm add motion

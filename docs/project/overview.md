@@ -14,7 +14,7 @@ price of food.
 ## Screens (designed)
 
 1. National dashboard · 2. El Niño today · 3. Affected areas · 4. Prices · 5. Region profile
-(template valid for every region, province and district).
+   (template valid for every region, province and district).
 
 ## Non-functional requirements
 

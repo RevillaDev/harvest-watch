@@ -1,8 +1,10 @@
 # 0004. Data access: route loaders, native fetch and Zod validation
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer
+
+> Installed 2026-12-13: `zod` 4.6.7 in `dependencies`.
 
 ## Context
 
@@ -35,9 +37,9 @@ Axios was suggested as an HTTP client.
 
 ## Dependencies
 
-| Package | Version (2026-12-13) | Where | Why |
-|---|---|---|---|
-| `zod` | 4.6.7 | `dependencies` | Runtime validation runs in the SSR server (and possibly the browser) |
+| Package | Version (2026-12-13) | Where          | Why                                                                  |
+| ------- | -------------------- | -------------- | -------------------------------------------------------------------- |
+| `zod`   | 4.6.7                | `dependencies` | Runtime validation runs in the SSR server (and possibly the browser) |
 
 ```powershell
 pnpm add zod

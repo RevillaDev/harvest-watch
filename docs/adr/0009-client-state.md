@@ -1,8 +1,10 @@
 # 0009. Client state: URL first, a store with selectors only when needed
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer
+
+> Installed 2026-12-13: `zustand` 5.1.0 in `dependencies`. The order of preference below still applies.
 
 ## Context
 
@@ -13,6 +15,7 @@ consumer when its value changes.
 ## Decision (proposed)
 
 Use, in this order:
+
 1. **Server data** from route `loader`s (never copied into state).
 2. **URL search params** for shareable filters and selections (region, product, period).
 3. **Local component state** colocated in the leaf component (hover, open/closed).
@@ -24,9 +27,9 @@ React Context is reserved for stable, rarely changing values (theme, locale, inj
 
 ## Dependencies (only when step 4 is first needed)
 
-| Package | Version (2026-12-13) | Where | Why |
-|---|---|---|---|
-| `zustand` | 5.1.0 | `dependencies` | Runs in the browser at runtime |
+| Package   | Version (2026-12-13) | Where          | Why                            |
+| --------- | -------------------- | -------------- | ------------------------------ |
+| `zustand` | 5.1.0                | `dependencies` | Runs in the browser at runtime |
 
 ```powershell
 pnpm add zustand

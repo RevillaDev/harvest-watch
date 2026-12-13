@@ -1,8 +1,8 @@
 # 0003. Styling: Tailwind CSS v4 + shadcn/ui
 
-- **Status**: Proposed
-- **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Status**: Accepted
+- **Date**: 2026-12-13 (proposed and accepted)
+- **Deciders**: Developer
 
 ## Context
 
@@ -15,49 +15,54 @@ dashboards and data screens.
 
 ## Options considered
 
-1. **Tailwind CSS + shadcn/ui** — shadcn copies accessible components (built on Radix primitives and
-   Tailwind) into the repo; we own and adapt the code; first-class React Router guide; Tailwind v4 and
-   OKLCH tokens supported. No runtime CSS-in-JS.
-2. **Chakra UI v3** — complete library with its own styling engine (Emotion/Panda). Duplicates Tailwind,
-   adds runtime styling cost and SSR setup; we would drop the installed Tailwind.
-3. **Tailwind only** — must build accessible primitives (focus traps, keyboard navigation) by hand. Slow and risky.
+1. **Tailwind CSS + shadcn/ui** — shadcn copies accessible components into the repo; we own and adapt
+   the code; first-class React Router support; Tailwind v4 and OKLCH tokens. No runtime CSS-in-JS.
+2. **Chakra UI v3** — complete library with its own styling engine. Duplicates Tailwind, adds runtime
+   styling cost and SSR setup; we would drop the installed Tailwind.
+3. **Tailwind only** — must build accessible primitives (focus traps, keyboard navigation) by hand.
 
-## Decision (proposed)
+## Decision
 
-Keep **Tailwind CSS v4** as the only styling mechanism and add **shadcn/ui** for accessible primitives.
+Keep **Tailwind CSS v4** as the only styling mechanism and use **shadcn/ui** for accessible primitives.
 
-- `app/app.css` stays the **only** CSS file: `@import "tailwindcss"`, design tokens in `@theme`
-  and shadcn's theme variables. No component CSS.
-- shadcn components are generated into `app/shared/ui/atoms` / `molecules` (configure `components.json`
-  aliases accordingly) and are the base of the Atomic Design system.
-- Icons: `lucide-react` (shadcn default).
+Installed with `pnpm dlx shadcn@latest init` (CLI 4.24.1):
 
-## Dependencies
+| Setting (`components.json`) | Value                                                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Style preset                | `base-nova` (compact spacing for data-dense screens)                                                                        |
+| Primitive library           | **Base UI** (`@base-ui/react`) — shadcn's default since July 2026; Radix remains supported                                  |
+| Base color                  | `neutral` (replaced by Harvest Watch tokens when the first screen is built)                                                 |
+| Icons                       | `lucide-react`                                                                                                              |
+| Class merging               | `cn` package (shadcn's compiled replacement for `clsx` + `tailwind-merge`)                                                  |
+| Aliases                     | components `~/shared/ui`, ui `~/shared/ui/atoms`, utils `~/shared/lib/utils`, lib `~/shared/lib`, hooks `~/shared/ui/hooks` |
 
-shadcn's CLI is run with `pnpm dlx` (nothing installed globally). The CLI then adds packages; review
-the diff before accepting it.
+- `app/app.css` stays the **only** CSS file: Tailwind, `tw-animate-css`, `shadcn/tailwind.css`, theme
+  tokens (`:root`, `.dark`, `@theme inline`) and base layer rules. No component CSS.
+- Generated components keep the file names the shadcn CLI produces (e.g. `button.tsx`) so that
+  `shadcn add` / `apply` can update them.
 
-| Package | Version (2026-12-13) | Where | Why |
-|---|---|---|---|
-| `shadcn` (CLI) | 4.24.1 | not installed (`pnpm dlx`) | Generates components and `components.json` |
-| `class-variance-authority` | 0.7.1 | `dependencies` | Component variants at runtime |
-| `clsx` | 2.1.1 | `dependencies` | Conditional class names at runtime |
-| `tailwind-merge` | 3.7.3 | `dependencies` | Resolves conflicting Tailwind classes at runtime |
-| `lucide-react` | 1.91.0 | `dependencies` | Icons rendered in the UI |
-| `tw-animate-css` | 1.4.0 | `devDependencies`* | shadcn's CSS animation utilities, imported in `app/app.css` and compiled at build time |
-| Radix primitives (added per component) | latest | `dependencies` | Accessible behavior at runtime |
+## Dependencies (installed)
 
-\* `tw-animate-css` is consumed by Tailwind at build time; the shadcn CLI may place it in
-`dependencies` — either works, `devDependencies` is the stricter choice for an SSR app that bundles CSS.
+| Package                      | Version | Where          | Why                                                                               |
+| ---------------------------- | ------- | -------------- | --------------------------------------------------------------------------------- |
+| `shadcn`                     | 4.24.1  | `dependencies` | `app/app.css` imports `shadcn/tailwind.css` (Tailwind v4 variants and animations) |
+| `@base-ui/react`             | 1.9.0   | `dependencies` | Accessible primitives at runtime                                                  |
+| `class-variance-authority`   | 0.7.1   | `dependencies` | Component variants at runtime                                                     |
+| `cn`                         | 0.5.2   | `dependencies` | Class-name merging at runtime                                                     |
+| `lucide-react`               | 1.91.0  | `dependencies` | Icons                                                                             |
+| `tw-animate-css`             | 1.4.0   | `dependencies` | CSS animation utilities used by shadcn components                                 |
+| `@fontsource-variable/geist` | 5.3.1   | `dependencies` | Geist font added by the preset (see open question)                                |
 
-```powershell
-pnpm dlx shadcn@latest init
-```
+## Open questions
 
-Official guide: https://ui.shadcn.com/docs/installation/react-router
+> Both resolved on 2026-12-13 by [ADR 0013](0013-geist-font-and-shadcn-file-names.md).
+
+- **Font**: the preset set `--font-sans` to Geist, while `app/root.tsx` still loads Inter from Google
+  Fonts and the design system specifies Inter + Space Grotesk. Decide one font family and remove the other.
+- **File naming**: shadcn files are kebab-case (`button.tsx`), CLAUDE.md §8 asks for `PascalCase.tsx`
+  components. Proposed exception: generated shadcn files keep CLI names; our own components follow §8.
 
 ## Consequences
 
 - Accessible, themeable components we fully own; no extra runtime styling engine.
 - Generated code must be reviewed and kept in `shared/ui`; upgrades are manual (re-run the CLI per component).
-- `app/app.css` grows with tokens, but stays the single CSS file.

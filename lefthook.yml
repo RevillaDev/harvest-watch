@@ -1,0 +1,12 @@
+commit-msg:
+  jobs:
+    - name: conventional commit message
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  jobs:
+    - name: branch name follows the git workflow
+      run: >-
+        node -e "const branch = require('node:child_process').execSync('git branch --show-current').toString().trim();
+        const allowed = /^(main|feature\/[a-z0-9-]+|release\/[0-9]+\.[0-9]+|bugfix\/[a-z0-9-]+|hotfix\/[a-z0-9-]+)$/;
+        if (!allowed.test(branch)) { console.error('Branch name not allowed: ' + branch + '. See docs/project/git-workflow.md'); process.exit(1); }"

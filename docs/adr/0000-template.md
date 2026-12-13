@@ -20,7 +20,7 @@ What we will do.
 ## Dependencies (if any)
 
 | Package | Version | `dependencies` or `devDependencies` | Why |
-|---|---|---|---|
+| ------- | ------- | ----------------------------------- | --- |
 
 Install command (run by the developer):
 

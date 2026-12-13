@@ -1,0 +1,5 @@
+build/
+coverage/
+.react-router/
+pnpm-lock.yaml
+docs/research/

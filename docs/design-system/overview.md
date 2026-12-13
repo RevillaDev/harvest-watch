@@ -1,6 +1,8 @@
 # Design system
 
-Status: Tailwind CSS v4 installed; shadcn/ui proposed in [ADR 0003](../adr/0003-styling-tailwind-and-shadcn.md).
+Status: Tailwind CSS v4 + shadcn/ui (`base-nova`, Base UI, lucide) installed — [ADR 0003](../adr/0003-styling-tailwind-and-shadcn.md).
+Generated components: `app/shared/ui/atoms`. Class merging: `cn` from `~/shared/lib/utils`.
+Typography: **Geist** (`@fontsource-variable/geist`, self-hosted) for body, headings and numbers — [ADR 0013](../adr/0013-geist-font-and-shadcn-file-names.md).
 
 ## Principles
 
@@ -12,21 +14,21 @@ Status: Tailwind CSS v4 installed; shadcn/ui proposed in [ADR 0003](../adr/0003-
 
 ## Tokens (from the approved screen designs)
 
-| Token | Value | Use |
-|---|---|---|
-| `--color-background` | `#F4F5F1` | Page background |
-| `--color-surface` | `#FFFFFF` | Cards |
-| `--color-ink` | `#15201B` | Primary text |
-| `--color-ink-muted` | `#56615B` | Secondary text, sources |
-| `--color-border` | `#E1E5DF` | Lines, card borders |
-| `--color-brand` | `#0F3D4A` | Header, primary buttons |
-| `--color-accent` | `#F47230` | Highlights (e.g. selected tile) |
-| `--color-status-critical` | `#DC3C3D` | "Muy alto" / critical |
-| `--color-status-serious` | `#F18A59` | "Alto" |
-| `--color-status-warning` | `#FBB315` | "Vigilar" |
-| `--color-status-good` | `#0AAC23` | "Estable" |
-| `--font-sans` | Inter | Body |
-| `--font-display` | Space Grotesk | Headings and big numbers |
+| Token                     | Value              | Use                               |
+| ------------------------- | ------------------ | --------------------------------- |
+| `--color-background`      | `#F4F5F1`          | Page background                   |
+| `--color-surface`         | `#FFFFFF`          | Cards                             |
+| `--color-ink`             | `#15201B`          | Primary text                      |
+| `--color-ink-muted`       | `#56615B`          | Secondary text, sources           |
+| `--color-border`          | `#E1E5DF`          | Lines, card borders               |
+| `--color-brand`           | `#0F3D4A`          | Header, primary buttons           |
+| `--color-accent`          | `#F47230`          | Highlights (e.g. selected tile)   |
+| `--color-status-critical` | `#DC3C3D`          | "Muy alto" / critical             |
+| `--color-status-serious`  | `#F18A59`          | "Alto"                            |
+| `--color-status-warning`  | `#FBB315`          | "Vigilar"                         |
+| `--color-status-good`     | `#0AAC23`          | "Estable"                         |
+| `--font-sans`             | Geist Variable     | Body and numbers (`tabular-nums`) |
+| `--font-heading`          | `var(--font-sans)` | Headings (shadcn token)           |
 
 These are added to `@theme` when the first component that uses them is built (with its test).
 
