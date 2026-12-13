@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: weekly ocean anomaly chart on el niño hoy
+
+- `WeeklyAnomalyChart` organism (SVG, legend, direct end labels, 0 °C reference, table view,
+  source and period) and `nino-region-labels.ts` shared by the cards and the chart.
+- `app/app.css`: `--chart-1..3` now hold the validated blue, orange and aqua of
+  `data-visualization.md` in both themes (they were still shadcn grays).
+- `/el-nino` loader also returns the current year's weekly series.
+- Decision: no +3.0 °C reference line (ENFEN thresholds apply to the 3-month ICEN, not weekly data).
+- Real-data check in the browser (light, dark, 375 px): 48 weeks of 2026, rows 7 ene (−0,6 / −0,7),
+  27 may (+2,2 / +1,0) and 2 dic (+6,4 / +3,5) match the live NOAA file.
+
 ## 2026-12-13 — feat: el niño hoy screen with latest ocean anomaly cards
 
 - Route `/el-nino` (`app/routes/el-nino.tsx`) and header section "El Niño hoy".

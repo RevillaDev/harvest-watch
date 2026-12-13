@@ -1,11 +1,15 @@
 import type { LatestOceanAnomalies } from "../../application/use-cases/get-latest-ocean-anomalies";
+import type { WeeklyOceanAnomalySeries } from "../../application/use-cases/get-weekly-ocean-anomaly-series";
 import { LatestOceanAnomalyCards } from "../components/organisms/LatestOceanAnomalyCards";
+import { WeeklyAnomalyChart } from "../components/organisms/WeeklyAnomalyChart";
 
 type ElNinoTodayPageProps = {
   latestAnomalies: LatestOceanAnomalies;
+  year: number;
+  weeklySeries: WeeklyOceanAnomalySeries;
 };
 
-export function ElNinoTodayPage({ latestAnomalies }: ElNinoTodayPageProps) {
+export function ElNinoTodayPage({ latestAnomalies, year, weeklySeries }: ElNinoTodayPageProps) {
   return (
     <>
       <div className="flex flex-col gap-1.5">
@@ -16,6 +20,7 @@ export function ElNinoTodayPage({ latestAnomalies }: ElNinoTodayPageProps) {
         </p>
       </div>
       <LatestOceanAnomalyCards latestAnomalies={latestAnomalies} />
+      <WeeklyAnomalyChart year={year} weeklySeries={weeklySeries} />
     </>
   );
 }

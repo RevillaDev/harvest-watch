@@ -83,7 +83,7 @@ Each method returns the data together with its `DataProvenance`; the adapter kno
 ## Screen (slice 1)
 
 KPI cards for Niño 1+2 and Niño 3.4 (value, unit, weekly change, source and date), the weekly anomaly
-line chart (Niño 1+2 orange, Niño 3.4 blue, dashed reference at +3.0 °C), and the ONI peak comparison
+line chart (Niño 1+2 orange, Niño 3.4 blue, reference line at 0 °C only), and the ONI peak comparison
 bars. Every block states source, period and data kind.
 
 Built so far (route `/el-nino`, section "El Niño hoy" in the header):
@@ -94,8 +94,17 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
   weekly change in words (`+0,5 °C frente a la semana anterior`, or `Sin dato de la semana anterior`)
   and the week center; one `SourceTag` for the block. When the data is older than 14 days a
   `role="status"` notice with an icon says NOAA has not published a newer week.
-- Pending: weekly line chart, ONI peak bars, and an error state when NOAA cannot be reached (today
-  the root error boundary shows).
+- `WeeklyAnomalyChart` (organism): weekly anomaly of the current year (Peru clock) for both regions;
+  hand-drawn SVG lines (2 px) over a 0 °C reference, y ticks every 1 °C (2 °C when the range is wider
+  than 8 °C), month labels, end dots with direct labels (name + value) pushed apart when close, a
+  legend, `role="img"` with a sentence per region, a table of every week behind "Ver los datos en
+  tabla", and a `SourceTag` with the period (`7 ene – 2 dic 2026`). With no week published yet for the
+  year it says so instead of drawing an empty chart.
+- Decision 2026-12-13 (developer): **no +3.0 °C reference line**. ENFEN's thresholds apply to the
+  ICEN (3-month mean of Niño 1+2), not to weekly values; the ICEN comes with slice 2.
+- Pending: hover/keyboard tooltip on the chart, ONI peak bars, an error state when NOAA cannot be
+  reached (today the root error boundary shows), and one NOAA download per request (the loader runs
+  two use cases that read the same weekly file).
 
 ## Open questions
 
