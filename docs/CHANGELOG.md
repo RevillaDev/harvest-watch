@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — docs: root layout may read feature public apis
+
+- ADR 0017 (Accepted): `app/root.tsx` may import feature `index.ts` and `composition.server.ts`, like
+  route modules, to show cross-screen notices such as the ENFEN alert.
+- `eslint.config.ts` (boundaries for `app-shell`) and `CLAUDE.md` §4.2 updated.
+
 ## 2026-12-13 — feat: official enfen status on el niño hoy
 
 - `el-nino`: `EnfenCommunique` entity, `EnfenCommuniqueRepository` port, `getEnfenStatus` use case,

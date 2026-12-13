@@ -125,7 +125,12 @@ export default defineConfig([
             },
             {
               from: { element: { types: ["app-shell"] } },
-              allow: [sharedAreas("ui", "lib"), externalOrCoreModule],
+              allow: [
+                anyFeaturePublicApi,
+                anyFeatureComposition,
+                sharedAreas("ui", "lib"),
+                externalOrCoreModule,
+              ],
             },
             {
               from: { element: { types: ["shared-domain"] } },
