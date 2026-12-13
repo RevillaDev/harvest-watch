@@ -146,6 +146,14 @@ describe("RegionalPriceTable", () => {
     expect(section).toHaveTextContent("Limón: SISAP no publica precios en esta región.");
   });
 
+  it("lets keyboard users scroll the table on narrow screens", () => {
+    const section = renderTable();
+
+    expect(
+      within(section).getByRole("group", { name: "Tabla de precios en Junín" }),
+    ).toHaveAttribute("tabindex", "0");
+  });
+
   it("names the source and says which figures are calculated", () => {
     const section = renderTable();
 
