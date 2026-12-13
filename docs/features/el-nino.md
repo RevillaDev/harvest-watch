@@ -102,7 +102,12 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
   year it says so instead of drawing an empty chart.
 - Decision 2026-12-13 (developer): **no +3.0 °C reference line**. ENFEN's thresholds apply to the
   ICEN (3-month mean of Niño 1+2), not to weekly values; the ICEN comes with slice 2.
-- Pending: hover/keyboard tooltip on the chart, ONI peak bars, an error state when NOAA cannot be
+- Week explorer on the chart: a `role="slider"` layer ("Semana mostrada") over the plot. It starts at
+  the latest week; pointer or touch picks the nearest week, arrows / Home / End move it with the
+  keyboard, and `aria-valuetext` reads the week and both values. While it has focus or the pointer
+  is over it, a crosshair, dots and a tooltip show the week. Its state lives in the `WeekExplorer`
+  leaf, so the lines and axes do not re-render on hover.
+- Pending: ONI peak bars, an error state when NOAA cannot be
   reached (today the root error boundary shows), and one NOAA download per request (the loader runs
   two use cases that read the same weekly file).
 

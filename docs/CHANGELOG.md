@@ -4,6 +4,13 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: explore chart weeks with keyboard and pointer
+
+- `WeeklyAnomalyChart`: `role="slider"` week explorer with crosshair, dots and tooltip; arrows,
+  Home and End; nearest week to the pointer or touch.
+- Real-data check in the browser (desktop light, 375 px dark): hover on 1 jul 2026 shows +3,3 / +1,7
+  and End + 2× ← shows 18 nov 2026 +5,7 / +3,3, as in the live NOAA file.
+
 ## 2026-12-13 — docs: agent creates branches and commits each step
 
 - `CLAUDE.md` §3, §9, §12.2, §12.3, §14: the agent creates the branch a task needs and commits each
