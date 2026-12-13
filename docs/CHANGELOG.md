@@ -4,6 +4,13 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — fix: el niño events compare the rounded oni with the threshold
+
+- `findElNinoEvents` rounds the ONI to 0.1 °C before comparing it with +0.5 °C, as NOAA's episode
+  table does; AMJ 2023 and MAM 2026 (+0.46) now start their events. Peak keeps two decimals.
+- Real-data check: the 246 warm seasons found in the live NOAA file match the red cells of NOAA's
+  ONI table one by one; strongest events 1982-83, 1997-98, 2014-16, 2023-24 and 2026 (ongoing).
+
 ## 2026-12-13 — feat: noaa adapters, http client, peru clock and provenance dates
 
 - `DataProvenance`: `referenceDate` renamed `observedAt`; `retrievedAt` added (day the source was

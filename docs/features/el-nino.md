@@ -32,7 +32,9 @@ Format notes:
 - `oni.ascii.txt`: one row per overlapping 3-month season (`DJF`, `JFM` … `NDJ`) and year; the
   season is dated by its middle month.
 - An El Niño event follows NOAA's definition: ONI at or above +0.5 °C for at least five consecutive
-  overlapping seasons. Its peak is the highest ONI in that run.
+  overlapping seasons, comparing the ONI **rounded to 0.1 °C** (as NOAA's episode table does, so
+  +0.46 counts and +0.44 does not). Its peak is the highest two-decimal ONI in that run.
+  Checked on 2026-12-13: the 246 warm seasons found match the red cells of NOAA's ONI table (ERSSTv6).
 
 ## Domain
 
@@ -87,10 +89,6 @@ bars. Every block states source, period and data kind.
 ## Open questions
 
 - Staleness limit for ONI: proposed 45 days (weekly data uses 14 days).
-- **Event threshold uses the rounded ONI (next red test).** NOAA's official episode table compares
-  the ONI rounded to 0.1 °C with ±0.5 °C, so AMJ 2023 (0.46) and MAM 2026 (0.46) belong to their
-  events. `findElNinoEvents` compares the two-decimal value, so it starts those events one season
-  late. Found in the real-data check of 2026-12-13.
 - **RONI is now NOAA's official index.** Per NWS Public Information Statement 26-05, the Relative
   Oceanic Niño Index (RONI) is used for official ENSO monitoring; the ONI table (now ERSSTv6) is kept
   for historical purposes. Decide whether the comparison uses ONI, RONI or both.

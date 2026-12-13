@@ -22,7 +22,7 @@ function splitIntoWarmRuns(seasons: readonly OceanicNinoIndexSeason[]): OceanicN
   let currentRun: OceanicNinoIndexSeason[] = [];
 
   for (const season of seasons) {
-    if (season.anomalyCelsius >= EL_NINO_THRESHOLD_CELSIUS) {
+    if (isWarmSeason(season)) {
       currentRun.push(season);
       continue;
     }
@@ -36,6 +36,12 @@ function splitIntoWarmRuns(seasons: readonly OceanicNinoIndexSeason[]): OceanicN
     runs.push(currentRun);
   }
   return runs;
+}
+
+// NOAA's episode table compares the ONI rounded to 0.1 °C with the threshold, so +0.46 °C counts
+// as a warm season and +0.44 °C does not.
+function isWarmSeason({ anomalyCelsius }: OceanicNinoIndexSeason): boolean {
+  return Math.round(anomalyCelsius * 10) / 10 >= EL_NINO_THRESHOLD_CELSIUS;
 }
 
 function toElNinoEvent(
