@@ -30,35 +30,35 @@ Browser ──► app/routes/prices.tsx
 
 ## Layers inside a feature
 
-| Layer | Contains | May import | Must not import |
-|---|---|---|---|
-| `domain` | entities, value objects, domain services, ports | `shared/domain` | React, React Router, fetch, adapters, `Date.now()` |
-| `application` | use cases, DTOs | `domain`, `shared/domain`, `shared/application` | infrastructure, presentation |
-| `infrastructure` | adapters, schemas, mappers | `domain`, `application`, `shared/*` | presentation |
-| `presentation` | atoms → pages, UI hooks | `application` types, `shared/ui`, `shared/lib` | adapters, fetch |
+| Layer            | Contains                                        | May import                                      | Must not import                                    |
+| ---------------- | ----------------------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
+| `domain`         | entities, value objects, domain services, ports | `shared/domain`                                 | React, React Router, fetch, adapters, `Date.now()` |
+| `application`    | use cases, DTOs                                 | `domain`, `shared/domain`, `shared/application` | infrastructure, presentation                       |
+| `infrastructure` | adapters, schemas, mappers                      | `domain`, `application`, `shared/*`             | presentation                                       |
+| `presentation`   | atoms → pages, UI hooks                         | `application` types, `shared/ui`, `shared/lib`  | adapters, fetch                                    |
 
 ## Planned features (from the screen designs)
 
-| Feature folder | Screen | Main sources |
-|---|---|---|
-| `national-dashboard` | National overview, region map, risk table, latest events | all, aggregated |
-| `el-nino` | Ocean anomaly, ENFEN status and forecast, historical comparison | NOAA CPC, ENFEN |
-| `emergencies` | Risk scenarios, emergencies by region and district | CENEPRED SIGRID, INDECI |
-| `prices` | Food prices by product and region | MIDAGRI SISAP, FrutiData, BCRP |
-| `region-profile` | One region/province/district: weather, emergencies, crops, local prices | Open-Meteo / SENAMHI, INDECI, SISAP, SIEA |
+| Feature folder       | Screen                                                                  | Main sources                              |
+| -------------------- | ----------------------------------------------------------------------- | ----------------------------------------- |
+| `national-dashboard` | National overview, region map, risk table, latest events                | all, aggregated                           |
+| `el-nino`            | Ocean anomaly, ENFEN status and forecast, historical comparison         | NOAA CPC, ENFEN                           |
+| `emergencies`        | Risk scenarios, emergencies by region and district                      | CENEPRED SIGRID, INDECI                   |
+| `prices`             | Food prices by product and region                                       | MIDAGRI SISAP, FrutiData, BCRP            |
+| `region-profile`     | One region/province/district: weather, emergencies, crops, local prices | Open-Meteo / SENAMHI, INDECI, SISAP, SIEA |
 
 Shared domain concepts (`app/shared/domain`): `Ubigeo` (6-digit district code, department/province
 prefixes), `DataProvenance`, `Money` (PEN), `DateRange`, `RiskLevel`.
 
 ## Atomic Design placement
 
-| Level | Generic (no domain knowledge) | Domain-aware |
-|---|---|---|
-| atoms | `shared/ui/atoms` | `features/*/presentation/components/atoms` (rare) |
-| molecules | `shared/ui/molecules` | `features/*/presentation/components/molecules` |
-| organisms | `shared/ui/organisms` | `features/*/presentation/components/organisms` |
-| templates | `shared/ui/templates` | `features/*/presentation/templates` |
-| pages | — | `features/*/presentation/pages` |
+| Level     | Generic (no domain knowledge) | Domain-aware                                      |
+| --------- | ----------------------------- | ------------------------------------------------- |
+| atoms     | `shared/ui/atoms`             | `features/*/presentation/components/atoms` (rare) |
+| molecules | `shared/ui/molecules`         | `features/*/presentation/components/molecules`    |
+| organisms | `shared/ui/organisms`         | `features/*/presentation/components/organisms`    |
+| templates | `shared/ui/templates`         | `features/*/presentation/templates`               |
+| pages     | —                             | `features/*/presentation/pages`                   |
 
 ## Rendering strategy
 

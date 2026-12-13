@@ -37,9 +37,9 @@ Axios was suggested as an HTTP client.
 
 ## Dependencies
 
-| Package | Version (2026-12-13) | Where | Why |
-|---|---|---|---|
-| `zod` | 4.6.7 | `dependencies` | Runtime validation runs in the SSR server (and possibly the browser) |
+| Package | Version (2026-12-13) | Where          | Why                                                                  |
+| ------- | -------------------- | -------------- | -------------------------------------------------------------------- |
+| `zod`   | 4.6.7                | `dependencies` | Runtime validation runs in the SSR server (and possibly the browser) |
 
 ```powershell
 pnpm add zod

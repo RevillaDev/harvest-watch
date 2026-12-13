@@ -28,9 +28,9 @@ components that unmount are hard to do with CSS alone.
 
 ## Dependencies
 
-| Package | Version (2026-12-13) | Where | Why |
-|---|---|---|---|
-| `motion` | 15.0.2 | `dependencies` | Runs in the browser at runtime |
+| Package  | Version (2026-12-13) | Where          | Why                            |
+| -------- | -------------------- | -------------- | ------------------------------ |
+| `motion` | 15.0.2               | `dependencies` | Runs in the browser at runtime |
 
 ```powershell
 pnpm add motion

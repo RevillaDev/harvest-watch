@@ -42,9 +42,9 @@ Option 1. After installation, `eslint.config.ts` sets:
 
 ## Dependencies
 
-| Package | Version (2026-12-13) | Where | Why |
-|---|---|---|---|
-| `eslint-import-resolver-typescript` | 4.4.6 | `devDependencies` | Used only by ESLint during development and CI; licence ISC |
+| Package                             | Version (2026-12-13) | Where             | Why                                                        |
+| ----------------------------------- | -------------------- | ----------------- | ---------------------------------------------------------- |
+| `eslint-import-resolver-typescript` | 4.4.6                | `devDependencies` | Used only by ESLint during development and CI; licence ISC |
 
 ```powershell
 pnpm add -D eslint-import-resolver-typescript

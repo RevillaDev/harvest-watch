@@ -25,6 +25,7 @@ The template has no linter or formatter. The architecture (ADR 0002) needs autom
 ## Decision (proposed)
 
 Option 1. Boundary rules:
+
 - `domain` → may import only `domain` and `shared/domain`.
 - `application` → `domain`, `shared/domain`, `shared/application`.
 - `infrastructure` → `domain`, `application`, `shared/*` (not `presentation`).
@@ -35,13 +36,13 @@ Option 1. Boundary rules:
 
 All **`devDependencies`** (development and CI only):
 
-| Package | Version (2026-12-13) |
-|---|---|
-| `eslint` | 10.17.0 |
-| `typescript-eslint` | latest at install time |
-| `eslint-plugin-boundaries` | 7.4.5 |
-| `eslint-plugin-react-hooks` | 7.1.1 |
-| `prettier` | 3.10.2 |
+| Package                       | Version (2026-12-13)                             |
+| ----------------------------- | ------------------------------------------------ |
+| `eslint`                      | 10.17.0                                          |
+| `typescript-eslint`           | latest at install time                           |
+| `eslint-plugin-boundaries`    | 7.4.5                                            |
+| `eslint-plugin-react-hooks`   | 7.1.1                                            |
+| `prettier`                    | 3.10.2                                           |
 | `prettier-plugin-tailwindcss` | latest at install time (orders Tailwind classes) |
 
 ```powershell

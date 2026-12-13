@@ -32,11 +32,11 @@ must be validated in a spike.
 
 Build-time only, so **`devDependencies`**:
 
-| Package | Version (2026-12-13) | Where |
-|---|---|---|
-| `babel-plugin-react-compiler` | 1.0.0 | `devDependencies` |
-| `@rolldown/plugin-babel` | 0.3.2 | `devDependencies` |
-| `eslint-plugin-react-hooks` (compiler lint rules) | 7.1.1 | `devDependencies` (with ADR 0008) |
+| Package                                           | Version (2026-12-13) | Where                             |
+| ------------------------------------------------- | -------------------- | --------------------------------- |
+| `babel-plugin-react-compiler`                     | 1.0.0                | `devDependencies`                 |
+| `@rolldown/plugin-babel`                          | 0.3.2                | `devDependencies`                 |
+| `eslint-plugin-react-hooks` (compiler lint rules) | 7.1.1                | `devDependencies` (with ADR 0008) |
 
 ```powershell
 pnpm add -D babel-plugin-react-compiler @rolldown/plugin-babel
