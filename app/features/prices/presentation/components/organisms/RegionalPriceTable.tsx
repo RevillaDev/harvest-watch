@@ -38,7 +38,12 @@ export function RegionalPriceTable({ regionalPrices }: RegionalPriceTableProps) 
           compara el mes en curso con el anterior.
         </p>
       </div>
-      <div className="overflow-x-auto">
+      <div
+        role="group"
+        aria-label={`Tabla de precios en ${region.name}`}
+        tabIndex={0}
+        className="overflow-x-auto rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
         <table className="w-full min-w-2xl border-collapse text-sm">
           <thead>
             <tr className="border-b border-border text-muted-foreground">
