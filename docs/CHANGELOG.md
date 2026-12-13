@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — docs: manual record of enfen communiqués
+
+- ADR 0016 (Accepted): the official ENFEN status comes from a JSON record transcribed by the
+  developer from each official PDF, validated with Zod and always linked to the PDF.
+- `docs/features/el-nino.md`: record format and allowed values.
+
 ## 2026-12-13 — feat: el niño hoy keeps working when noaa does not answer
 
 - `getElNinoToday` use case: three reads at once; a failed one becomes an `unavailable` block.
