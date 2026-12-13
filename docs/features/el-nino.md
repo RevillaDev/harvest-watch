@@ -91,7 +91,10 @@ scenarios** published in SIGRID, not the typical El Niño Costero pattern from t
 - Scenarios valid on 2026-12-13: 1158 "COSTA NORTE Y SIERRA NORTE Y CENTRO" and 1159 "COSTA CENTRO
   Y SUR" (12–14 dic 2026). Already published for later: 1160 "COSTA Y SIERRA NORTE Y CENTRO"
   (15–17 dic 2026).
-- One historical row (id 74) has `fin_vigencia` "82019-07-18 06:00:31", a typo in the source.
+- 8 historical rows have an impossible validity: id 74 ends "82019-07-18 06:00:31" (a typo), and
+  ids 120, 130, 427, 539, 654, 713 and 960 end before they start. 861 rows are valid.
+- Some `ambito` values carry extra spaces or lower case (" SIERRA NORTE", "COSTA Y SIERRA",
+  "selva"): the adapter trims, collapses spaces and upper-cases them.
 
 ### Decisions
 
