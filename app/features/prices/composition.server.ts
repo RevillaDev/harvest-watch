@@ -21,6 +21,10 @@ const getPricesScreenAsOf = makeGetPricesScreen({
   }),
 });
 
-export function getPricesScreen({ regionCode }: { regionCode: string | null }) {
-  return getPricesScreenAsOf({ regionCode, today: clock.today() });
+export function getPricesScreen(searchFilters: {
+  regionCode: string | null;
+  foodCode: string | null;
+  marketLevel: string | null;
+}) {
+  return getPricesScreenAsOf({ ...searchFilters, today: clock.today() });
 }

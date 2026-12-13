@@ -11,6 +11,11 @@ const JUNIN = { code: "120000", name: "Junín" };
 const AVAILABLE: PricesScreen = {
   region: JUNIN,
   regions: [JUNIN, { code: "150000", name: "Lima" }],
+  foods: [
+    { productCode: "0104", name: "Papa" },
+    { productCode: "0611", name: "Limón" },
+  ],
+  filters: { food: null, marketLevel: null },
   regionalPrices: {
     status: "available",
     data: {
