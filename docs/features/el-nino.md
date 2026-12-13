@@ -56,6 +56,21 @@ past ones and, in a later slice, the official ENFEN alert and forecast.
 - `magnitude`: `debil`, `moderada`, `fuerte`, `extraordinaria`; periods as `YYYY-MM`, in order.
 - `nextCommuniqueOn` may be `null` when the communiqué does not announce it.
 
+### Built (slice 2)
+
+- `getEnfenStatus` (use case): latest recorded communiqué, or `not-recorded`; `isPossiblyOutdated`
+  once today is after `nextCommuniqueOn` (or more than 16 days after `publishedOn`).
+- `createRecordedEnfenCommuniqueRepository`: validates the record with Zod (known statuses and
+  magnitudes, real dates, periods in order, `https` document, transcription not before publication);
+  a bad record becomes `InvalidSourcePayloadError("ENFEN")` and the screen shows its own notice.
+- `EnfenStatusCard`, first block of `/el-nino`: status chip (icon + words + status colors), magnitude
+  outlook by period, next communiqué date, "may be outdated" notice, link to the official PDF,
+  `SourceTag` and "Transcrito del documento oficial el …". With no record: "Todavía no se ha
+  registrado un comunicado del ENFEN."
+- The record file starts empty: the developer adds N.° 21-2026 (or the next one) from the PDF.
+- Pending: the alert banner in the app shell (the root layout may not import features today, so it
+  needs an architecture decision).
+
 ## Data sources (slice 1)
 
 | Data                                   | Source   | Access                                         | Format                                           | Kind       | Frequency |

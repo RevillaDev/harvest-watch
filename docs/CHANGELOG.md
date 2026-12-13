@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: official enfen status on el niño hoy
+
+- `el-nino`: `EnfenCommunique` entity, `EnfenCommuniqueRepository` port, `getEnfenStatus` use case,
+  `createRecordedEnfenCommuniqueRepository` (Zod), empty `records/enfen-communiques.json`,
+  `EnfenStatusCard`; `getElNinoToday` adds the `enfenStatus` block, shown first on `/el-nino`.
+- `app/app.css`: status tokens (serious, warning, good) from the design system.
+- Checked in the browser (desktop light, 375 px dark): with the empty record the card says no
+  communiqué is recorded; with a local sample record (never committed) the chip, outlook, outdated
+  notice, PDF link, source and transcription date render as expected. No real communiqué is recorded
+  yet: the developer transcribes it from the PDF (ADR 0016).
+
 ## 2026-12-13 — docs: manual record of enfen communiqués
 
 - ADR 0016 (Accepted): the official ENFEN status comes from a JSON record transcribed by the

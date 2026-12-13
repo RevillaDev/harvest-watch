@@ -3,10 +3,13 @@ import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
 import { makeGetElNinoToday } from "./application/use-cases/get-el-nino-today";
+import { makeGetEnfenStatus } from "./application/use-cases/get-enfen-status";
 import { makeGetStrongestElNinoEvents } from "./application/use-cases/get-strongest-el-nino-events";
 import { makeGetLatestOceanAnomalies } from "./application/use-cases/get-latest-ocean-anomalies";
 import { makeGetWeeklyOceanAnomalySeries } from "./application/use-cases/get-weekly-ocean-anomaly-series";
 import { createNoaaOceanicNinoIndexRepository } from "./infrastructure/adapters/noaa-oceanic-nino-index-repository.server";
+import { createRecordedEnfenCommuniqueRepository } from "./infrastructure/adapters/recorded-enfen-communique-repository.server";
+import enfenCommuniqueRecords from "./infrastructure/records/enfen-communiques.json";
 import { createNoaaWeeklySeaSurfaceAnomalyRepository } from "./infrastructure/adapters/noaa-weekly-sea-surface-anomaly-repository.server";
 
 const clock = createSystemClock();
@@ -20,6 +23,9 @@ const httpClient = createCachedHttpClient({
 
 const weeklyAnomalyRepository = createNoaaWeeklySeaSurfaceAnomalyRepository({ httpClient, clock });
 const oceanicNinoIndexRepository = createNoaaOceanicNinoIndexRepository({ httpClient, clock });
+const enfenCommuniqueRepository = createRecordedEnfenCommuniqueRepository({
+  records: enfenCommuniqueRecords,
+});
 
 const STRONGEST_PAST_EVENTS_TO_COMPARE = 4;
 
@@ -27,6 +33,7 @@ const getElNinoTodayAsOf = makeGetElNinoToday({
   getLatestOceanAnomalies: makeGetLatestOceanAnomalies({ weeklyAnomalyRepository }),
   getWeeklyOceanAnomalySeries: makeGetWeeklyOceanAnomalySeries({ weeklyAnomalyRepository }),
   getStrongestElNinoEvents: makeGetStrongestElNinoEvents({ oceanicNinoIndexRepository }),
+  getEnfenStatus: makeGetEnfenStatus({ enfenCommuniqueRepository }),
   strongestPastEventCount: STRONGEST_PAST_EVENTS_TO_COMPARE,
 });
 

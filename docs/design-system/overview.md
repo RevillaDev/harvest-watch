@@ -39,6 +39,9 @@ Values are the shadcn `neutral` OKLCH values; the hex column is the sRGB equival
 
 ### Harvest Watch tokens (added to `app/app.css` with the first component that uses them)
 
+In `app/app.css` so far: `--page`; `--status-serious`, `--status-warning`, `--status-good` with their
+`-surface` and `-text` pairs (2026-12-13, ENFEN status chip).
+
 Declare each in `:root` and in `@media (prefers-color-scheme: dark) { :root { … } }`, and map it in `@theme inline` (`--color-<name>: var(--<name>)`)
 so Tailwind generates `bg-<name>`, `text-<name>`…
 
