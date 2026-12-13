@@ -1,0 +1,26 @@
+import { createSystemClock } from "~/shared/infrastructure/clock/system-clock.server";
+import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http-client";
+import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
+
+import { makeGetPricesScreen } from "./application/use-cases/get-prices-screen";
+import { makeGetRegionalPrices } from "./application/use-cases/get-regional-prices";
+import { createSisapRegionalPriceRepository } from "./infrastructure/adapters/sisap-regional-price-repository.server";
+
+const clock = createSystemClock();
+const SISAP_REPORTS_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
+
+const httpClient = createCachedHttpClient({
+  httpClient: createFetchHttpClient(),
+  timeToLiveInMilliseconds: SISAP_REPORTS_TIME_TO_LIVE_IN_MILLISECONDS,
+  now: Date.now,
+});
+
+const getPricesScreenAsOf = makeGetPricesScreen({
+  getRegionalPrices: makeGetRegionalPrices({
+    regionalPriceRepository: createSisapRegionalPriceRepository({ httpClient }),
+  }),
+});
+
+export function getPricesScreen({ regionCode }: { regionCode: string | null }) {
+  return getPricesScreenAsOf({ regionCode, today: clock.today() });
+}

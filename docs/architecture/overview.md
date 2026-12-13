@@ -16,7 +16,7 @@ Browser ──► app/routes/prices.tsx
          features/prices/composition.server.ts      ← wires adapters into use cases
               │
               ▼
-         application/use-cases/get-regional-prices.ts
+         application/use-cases/get-prices-screen.ts → get-regional-prices.ts
               │ depends on
               ▼
          domain/ports/regional-price-repository.ts  (interface)

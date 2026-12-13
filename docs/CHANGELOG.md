@@ -4,6 +4,25 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: prices screen for one region
+
+- `prices`: domain, `getRegionalPrices`, `getPricesScreen`, SISAP adapter and HTML mapper, UI
+  (`RegionPicker`, `PriceVariation`, `RegionalPriceTable`, `PricesPage`), route `/precios` and menu
+  item.
+- `shared-domain`: `CalendarMonth` with `monthOf` and `addMonths`. `shared-infrastructure`: text
+  decoded with the declared charset. `shared/lib`: `formatMonthName`.
+- Real data, 2026-12-13: Junín papa canchán wholesale S/ 1,17 → 1,51 → 3,10 per kg (+105 %); Piura
+  limón wholesale S/ 100,00 / 100,83 / 124,75 per 50 kg bag → S/ 2,00 / 2,02 / 2,50 per kg
+  (+23,7 %); Piura arroz extra retail S/ 4,95 and cebolla roja retail S/ 7,40, as in SISAP.
+  Checked in the browser at 1280 px light and 375 px dark; the region picker moves to
+  `?region=120000`.
+
+## 2026-12-13 — docs: prices feature and slice 1
+
+- `docs/features/prices.md`: purpose, slices, developer decisions (one region, variation against the
+  previous month, S/ per kg, six key foods) and the SISAP source access checked on 2026-12-13.
+- `docs/features/README.md`: el-nino slices 1–3 done; prices slice 1 in progress.
+
 ## 2026-12-13 — feat: zones at risk from rain on el niño hoy
 
 - `el-nino`: `RainRiskScenario` entity, `RainRiskScenarioRepository` port, `getRainRiskScenarios`

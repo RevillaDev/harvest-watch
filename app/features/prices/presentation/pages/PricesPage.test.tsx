@@ -1,0 +1,60 @@
+import { render, screen } from "@testing-library/react";
+import { createRoutesStub } from "react-router";
+import { describe, expect, it } from "vitest";
+
+import type { PricesScreen } from "../../application/use-cases/get-prices-screen";
+import { PricesPage } from "./PricesPage";
+
+const TODAY = { year: 2026, month: 12, day: 13 };
+const JUNIN = { code: "120000", name: "Junín" };
+
+const AVAILABLE: PricesScreen = {
+  region: JUNIN,
+  regions: [JUNIN, { code: "150000", name: "Lima" }],
+  regionalPrices: {
+    status: "available",
+    data: {
+      region: JUNIN,
+      months: [
+        { year: 2026, month: 10 },
+        { year: 2026, month: 11 },
+        { year: 2026, month: 12 },
+      ],
+      foods: [],
+      provenance: {
+        source: "MIDAGRI, SISAP",
+        observedAt: TODAY,
+        retrievedAt: TODAY,
+        kind: "official",
+      },
+    },
+  },
+};
+
+function renderPage(pricesScreen: PricesScreen) {
+  const Stub = createRoutesStub([
+    { path: "/precios", Component: () => <PricesPage pricesScreen={pricesScreen} /> },
+  ]);
+  render(<Stub initialEntries={["/precios"]} />);
+}
+
+describe("PricesPage", () => {
+  it("shows the title, the region picker and the prices of the region", () => {
+    renderPage(AVAILABLE);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Precios de alimentos" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Región" })).toHaveValue("120000");
+    expect(screen.getByRole("region", { name: "Precios en Junín" })).toBeInTheDocument();
+  });
+
+  it("keeps the picker and says the prices could not be obtained when SISAP fails", () => {
+    renderPage({ ...AVAILABLE, regionalPrices: { status: "unavailable" } });
+
+    expect(screen.getByRole("combobox", { name: "Región" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Precios en Junín" })).toHaveTextContent(
+      "No pudimos obtener los precios de SISAP. Vuelve a intentarlo en unos minutos.",
+    );
+  });
+});

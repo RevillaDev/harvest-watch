@@ -1,4 +1,5 @@
 import type { CalendarDate } from "~/shared/domain/value-objects/calendar-date";
+import type { CalendarMonth } from "~/shared/domain/value-objects/calendar-month";
 
 export const ENFEN_ALERT_STATUSES = [
   "no-activo",
@@ -13,8 +14,6 @@ export type EnfenAlertStatus = (typeof ENFEN_ALERT_STATUSES)[number];
 export const COASTAL_EVENT_MAGNITUDES = ["debil", "moderada", "fuerte", "extraordinaria"] as const;
 
 export type CoastalEventMagnitude = (typeof COASTAL_EVENT_MAGNITUDES)[number];
-
-export type CalendarMonth = Readonly<{ year: number; month: number }>;
 
 export type MagnitudeOutlookPeriod = Readonly<{
   from: CalendarMonth;

@@ -1,0 +1,85 @@
+# Feature: `prices` — food prices
+
+Folder: `app/features/prices/` · Route: `/precios` · Screen: "Precios" (screen 4 of the reference
+canvas).
+
+## Purpose
+
+Answer the fifth product question: **what are food prices today in each region, and are they going
+up?** Slice 1 shows, for one region at a time, the monthly average price per kilogram of the key
+foods in wholesale and retail markets, and how much it changed against the previous month.
+
+## Slices
+
+| Slice | Content                                                                                                  | Sources       | Status      |
+| ----- | -------------------------------------------------------------------------------------------------------- | ------------- | ----------- |
+| 1     | One region (URL `?region=`): key foods by variety, wholesale and retail, last 3 months per kg, variation | MIDAGRI SISAP | Done        |
+| 2     | Lima daily series chart (FrutiData) and a food across regions                                            | —             | Not started |
+| 3     | Price risk level (needs a documented rule, linked to zones at risk and production)                       | —             | Not started |
+
+## Decisions (developer, 2026-12-13)
+
+- Slice 1 shows **one chosen region**; the region is a URL search param so it survives reloads.
+  Default: Lima (`150000`).
+- **Variation against the previous month** (the reference canvas compared with October; the
+  developer chose the previous month: simple and self-explaining).
+- **Prices in S/ per kg**, converted with the equivalence SISAP publishes for each unit
+  (S/ 124,75 per 50 kg bag → S/ 2,50/kg). The converted price and the variation are labelled
+  `calculated`; the published unit is shown next to the price when it is not the kilogram.
+- **Key foods**: potato `0104`, rice `0401`, lemon `0611`, onion `0212`, tomato `0228`,
+  plantain `0629` (the six of the research notes).
+
+## Source access (2026-12-13)
+
+`GET http://sistemas.midagri.gob.pe/sisap/portal2/ciudades/resumenes/filtrar` with
+`region=<code>`, `variables[]=may_precio_prom`, `variables[]=min_precio_prom`,
+`fecha=DD/MM/YYYY`, `anios[]=<year>`, `meses[]=<MM>` (repeatable), `productos[]=<code>`
+(repeatable), `periodicidad=mensual`, `__ajax_carga_final=consulta`, `ajax=true`.
+
+- Answers an HTML fragment, `text/html; charset=iso-8859-1`; names come as HTML entities
+  (`Lim&oacute;n`). Plain `http`.
+- Header row: `Código | Producto / Unidad de medida | Equivalencia (kg./lt) | Año | Precios | Anual |
+Oct | Nov | Dic` (one column per requested month, after `Anual`).
+- Rows, in order: a **variety** row (`<b>061101 </b>` + name, e.g. "Limon sutil bolsa"); a **unit**
+  row (unit name + equivalence in kg); one **value** row per year and variable ("May. prom." =
+  wholesale, "Min. prom." = retail) with one cell per month. A unit row can be followed by both
+  variables, and a variety can have several unit rows (plantain "isla": "Cajon" 14 kg and "Ciento"
+  25 kg for wholesale). Empty cells mean no data.
+- Region list (form `select[name=region]`): 25 departments (`<UBIGEO>0000`, `070000` is Callao) and
+  three cities: `030201` Andahuaylas, `060401` Chota, `060801` Jaén.
+- Checked values, Junín, 13 dic 2026 (Anual, Oct, Nov, Dic): papa canchán wholesale per kg 1.92,
+  1.17, 1.51, 3.10; arroz extra wholesale per 50 kg sack 184.66, 184.10, 184.67, 185.22.
+- Piura, limón sutil, wholesale per 50 kg bag: Oct 100.00, Nov 100.83, Dic 124.75.
+- The current month is an average of the days published so far.
+- SISAP is an internal endpoint (see `docs/project/data-sources.md`): one request per region and
+  day, through the server cache (24 h).
+
+### Parsing rules
+
+- A variety keeps its 6-digit code and name (entities decoded, trimmed); its food is the first four
+  digits.
+- For each variety and market level, the **kilogram** unit wins when published; otherwise the first
+  unit listed. Price per kg = published price ÷ equivalence.
+- A row or cell that does not parse is an `InvalidSourcePayloadError`; an empty cell is "no data".
+
+- A query without data answers HTTP 200 with `<p class=mensajeDeError>…</p>` and no table: the
+  adapter returns no varieties. When the months cross into a new year, the report has one value
+  row per year and variable, and the month columns keep the requested order (checked with Junín
+  lemon, Nov 2025 – Jan 2026).
+- The HTTP client now decodes text with the charset in `Content-Type` (UTF-8 when none is declared).
+
+## Built (slice 1)
+
+- Domain: `KEY_FOODS`, `PRICE_REGIONS` (+ `resolvePriceRegion`, Lima by default),
+  `convertToPricePerKilogram` (rounded to the cent from the published cents),
+  `calculatePriceVariationPercentage`, port `RegionalPriceRepository`. `CalendarMonth`, `monthOf`
+  and `addMonths` moved to `shared/domain`.
+- Use cases: `getRegionalPrices` (last 3 months, foods in key order, varieties by name, wholesale
+  before retail) and `getPricesScreen` (region, regions to pick, prices or `unavailable`).
+- Infrastructure: `createSisapRegionalPriceRepository` + `parseSisapMonthlyReportHtml`; recorded
+  fixtures under `__fixtures__/`; 24-hour server cache per URL.
+- Presentation: `RegionPicker` (GET form, `?region=`, works without JavaScript), `PriceVariation`
+  (arrow + "Sube/Baja/Igual" + whole percent), `RegionalPriceTable` (food groups, published unit
+  when not kg, "Sin dato", keyboard-scrollable on narrow screens, source and calculated note),
+  `PricesPage`. Route `/precios`, menu item "Precios".
+- The variation is shown without status colours: the risk level is slice 3.

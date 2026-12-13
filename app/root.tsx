@@ -17,6 +17,7 @@ import "./app.css";
 const SITE_SECTIONS = [
   { label: "Panel nacional", href: "/" },
   { label: "El Niño hoy", href: "/el-nino" },
+  { label: "Precios", href: "/precios" },
 ] as const;
 
 export async function loader() {
