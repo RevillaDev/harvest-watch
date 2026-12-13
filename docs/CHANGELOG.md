@@ -4,6 +4,19 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: zones at risk from rain on el niño hoy
+
+- `el-nino`: `RainRiskScenario` entity, `RainRiskScenarioRepository` port, `getRainRiskScenarios`
+  use case, `createSigridRainRiskScenarioRepository` (Zod, skips invalid rows), recorded SIGRID
+  fixture, `RainRiskScenariosCard`; `getElNinoToday` adds the `rainRiskScenarios` block, shown
+  second on `/el-nino`. The cache constant is renamed `SOURCE_FILES_TIME_TO_LIVE_IN_MILLISECONDS`.
+- `.prettierignore`: recorded `__fixtures__/` stay byte for byte.
+- Real data, 2026-12-13: the adapter read 861 valid scenarios of 869 from SIGRID; valid today 1158
+  "Costa norte y sierra norte y centro" and 1159 "Costa centro y sur" (12–14 dic 2026), upcoming
+  1160 "Costa y sierra norte y centro" (15–17 dic 2026), observed 15 dic 2026; same as the source.
+  Checked in the browser (desktop light, 375 px dark); PDF links point to documents 23793, 23794
+  and 23796.
+
 ## 2026-12-13 — docs: slice 3 uses cenepred risk scenarios
 
 - `docs/features/el-nino.md`: slice 2 marked done; slice 3 is the CENEPRED SIGRID rain risk

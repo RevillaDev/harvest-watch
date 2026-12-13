@@ -10,11 +10,11 @@ past ones and, in a later slice, the official ENFEN alert and forecast.
 
 ## Slices
 
-| Slice | Content                                                                                                                    | Sources         | Status      |
-| ----- | -------------------------------------------------------------------------------------------------------------------------- | --------------- | ----------- |
-| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC        | Done        |
-| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (manual)  | Done        |
-| 3     | Zones at risk from rain today and in the next days (CENEPRED risk scenarios)                                               | CENEPRED SIGRID | In progress |
+| Slice | Content                                                                                                                    | Sources         | Status |
+| ----- | -------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ |
+| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC        | Done   |
+| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (manual)  | Done   |
+| 3     | Zones at risk from rain today and in the next days (CENEPRED risk scenarios)                                               | CENEPRED SIGRID | Done   |
 
 ## Slice 2: source access (2026-12-13)
 
@@ -107,6 +107,18 @@ scenarios** published in SIGRID, not the typical El Niño Costero pattern from t
 - Provenance: source "CENEPRED, SIGRID", kind `official`, observed at the latest `inicio_vigencia`,
   retrieved today. The JSON goes through the same 6-hour server cache as the NOAA files (ADR 0015).
 - These scenarios follow SENAMHI rain forecasts; they are not El Niño forecasts. The card says so.
+
+### Built (slice 3)
+
+- `getRainRiskScenarios` (use case): scenarios valid today and those published for later days,
+  sorted by start date.
+- `createSigridRainRiskScenarioRepository`: reads the SIGRID list through the 6-hour cache, skips
+  invalid rows, tidies zone names, builds the PDF link; fixture
+  `__fixtures__/sigrid-escenario-aviso-data-lluvia.json` (recorded 2026-12-13, ignored by Prettier).
+- `RainRiskScenariosCard`, second block of `/el-nino` (after the ENFEN status): "Vigentes hoy" and
+  "Próximos" lists with zone, validity and "Ver escenario (PDF)" (accessible name includes the zone),
+  the note that these are not El Niño forecasts, and `SourceTag`. With nothing valid today: "Hoy no
+  hay escenarios de riesgo por lluvias vigentes." If SIGRID fails, only this block shows a notice.
 
 ## Data sources (slice 1)
 
