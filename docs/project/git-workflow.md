@@ -26,6 +26,14 @@ main ──●────────●─────────────
 | Publish | Tag on `release/1.0`: `git tag -a v1.0.0 -m "release: v1.0.0"` |
 | Urgent fix after publishing | `git switch -c hotfix/<short-description> release/1.0` → PR into `release/1.0` → tag `v1.0.1` → bring to `main` |
 
+## Git hooks
+
+Installed by `pnpm install` (`prepare` → `lefthook install`), configured in `lefthook.yml`:
+
+- `commit-msg`: commitlint rejects messages that are not Conventional Commits, headers over 72
+  characters and scopes not listed in `commitlint.config.ts`.
+- `pre-push`: rejects branch names outside `main`, `feature/*`, `release/x.y`, `bugfix/*`, `hotfix/*`.
+
 ## Checklist for bugfix/hotfix pull requests
 
 - [ ] Branch created from the affected `release/x.y`.

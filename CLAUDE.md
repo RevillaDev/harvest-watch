@@ -21,8 +21,16 @@ When a rule here conflicts with a habit or a generic best practice, this file wi
 | UI library | React 19 | |
 | Bundler | Vite 8 | |
 | Language | TypeScript (strict) | `.ts` / `.tsx` only. **No `.js` / `.jsx` source files.** |
-| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) | See §7. |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) + **shadcn/ui** (style `base-nova`, Base UI primitives, `cn`, lucide icons) | See §7 and ADR 0003. |
+| Validation | Zod | Every external payload (ADR 0004). |
+| Animation | Motion (`motion/react`) | Only for enter/exit of unmounting content (ADR 0006). |
+| Client state | Zustand | Only after URL state and local state are not enough (ADR 0009). |
+| Testing | Vitest + jsdom + Testing Library + MSW | `vitest.config.ts`, `vitest.setup.ts` (ADR 0005). |
+| Lint / format | ESLint (typescript-eslint, react-hooks, boundaries) + Prettier (Tailwind plugin) | `eslint.config.ts`, `prettier.config.ts` (ADR 0008). |
+| Git hooks | lefthook + commitlint | `lefthook.yml`, `commitlint.config.ts` (ADR 0011). |
 | Package manager | **pnpm** | Never use npm or yarn to install; never commit a different lockfile. |
+
+React Compiler packages are installed but **not enabled** until the spike in ADR 0007 passes.
 
 Proposed additions (not installed until the developer approves them) are tracked as ADRs with
 status `Proposed` in `docs/adr/`. **Do not use a proposed library in code until its ADR is `Accepted`
@@ -81,7 +89,7 @@ app/
     ├── application/
     ├── infrastructure/           # http client, env config, cache
     ├── ui/                       # design system (Atomic Design)
-    │   ├── atoms/                # Button, Badge, Input… (shadcn/ui primitives live here once accepted)
+    │   ├── atoms/                # Button, Badge, Input… (shadcn/ui generated components live here)
     │   ├── molecules/
     │   ├── organisms/
     │   └── templates/
@@ -156,9 +164,10 @@ Goal: when one piece of state changes, only the part of the DOM that shows it re
 - No inline `style={{…}}` except for truly dynamic values that cannot be expressed as a class
   (e.g. a computed width percentage of a bar).
 - Use design tokens (colors, spacing, radius, fonts) defined in `@theme`; no raw hex values in components.
-- Component library: **shadcn/ui** on top of Tailwind is the proposed choice (ADR 0003, `Proposed`).
-  Once accepted, its generated components live in `app/shared/ui/atoms` (and molecules) and are
-  wrapped/extended there, never edited ad hoc inside features.
+- Component library: **shadcn/ui** (ADR 0003). Add components with `pnpm dlx shadcn@latest add <name>`;
+  `components.json` sends them to `app/shared/ui/atoms`. Compose them into molecules/organisms in
+  `shared/ui` or the feature; never edit generated components ad hoc inside features.
+  Merge class names with `cn` (from the `cn` package, re-exported by `~/shared/lib/utils`).
 - Accessibility is part of "done": semantic HTML, labels for inputs, `aria-*` where needed,
   visible focus, 4.5:1 text contrast, status never conveyed by color alone (icon + text).
 - Charts follow `docs/design-system/data-visualization.md`.
@@ -199,8 +208,8 @@ Rules:
   sources (stored under `__fixtures__/`).
 - Presentation: component tests; components that need router context use `createRoutesStub`.
   Route-level behavior is covered by E2E tests, not unit tests (React Router testing guide).
-- The proposed test stack is in ADR 0005 (`Proposed`). Until it is accepted and installed, do not write
-  code that depends on it — propose it first.
+- Test stack: ADR 0005. Import test APIs explicitly (`import { describe, it, expect } from "vitest"`);
+  jest-dom matchers and DOM cleanup are loaded by `vitest.setup.ts`.
 
 ## 10. Dependencies
 
@@ -287,7 +296,8 @@ Decision: `docs/adr/0010-git-branching-strategy.md`. Details: `docs/project/git-
   - `build(deps): add zod for external payload validation`
   - `docs(adr): accept 0005 testing stack`
 - Every hand-off note from the agent ends with the suggested commit message in this format.
-- Automatic validation of messages is proposed in `docs/adr/0011-commit-message-validation.md`.
+- Messages and branch names are validated by Git hooks (`lefthook.yml`, ADR 0011): `commit-msg`
+  runs commitlint, `pre-push` checks the branch name. New scopes are added to `commitlint.config.ts`.
 
 ## 13. Commands
 
@@ -296,14 +306,20 @@ pnpm install
 pnpm dev          # dev server with HMR
 pnpm typecheck    # react-router typegen + tsc
 pnpm build
+pnpm test         # vitest in watch mode
+pnpm test:run     # vitest once (CI)
+pnpm coverage     # vitest with v8 coverage
+pnpm lint         # eslint, including architecture boundaries
+pnpm format       # prettier --write
+pnpm format:check # prettier --check
 ```
 
-Test, lint and format scripts will be added when their ADRs are accepted.
+`pnpm install` runs `prepare`, which installs the lefthook Git hooks.
 
 ## 14. Definition of done
 
 - [ ] Tests written first (red), now green; full suite passes.
-- [ ] `pnpm typecheck` passes.
+- [ ] `pnpm typecheck` and `pnpm lint` pass.
 - [ ] Dependency rule respected; feature exposes only its `index.ts`.
 - [ ] No new `.css`/`.js` files; Tailwind tokens only.
 - [ ] Only the component that owns changed state re-renders (checked in the Profiler for interactive UI).

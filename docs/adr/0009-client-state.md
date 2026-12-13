@@ -1,8 +1,10 @@
 # 0009. Client state: URL first, a store with selectors only when needed
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer
+
+> Installed 2026-12-13: `zustand` 5.1.0 in `dependencies`. The order of preference below still applies.
 
 ## Context
 

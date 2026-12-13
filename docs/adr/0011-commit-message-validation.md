@@ -1,8 +1,13 @@
 # 0011. Validate commit messages and branch names automatically
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer
+
+> Installed 2026-12-13 in `devDependencies`: `@commitlint/cli` 21.3.0, `@commitlint/config-conventional`
+> 21.3.0, `lefthook` 2.3.2. Configuration: `commitlint.config.ts` (header and body lines ≤ 72, scopes
+> limited to the project list) and `lefthook.yml` (`commit-msg`, `pre-push` branch-name check with an
+> inline Node script). The `prepare` script runs `lefthook install` on every `pnpm install`.
 
 ## Context
 

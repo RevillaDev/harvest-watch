@@ -1,6 +1,8 @@
 # Design system
 
-Status: Tailwind CSS v4 installed; shadcn/ui proposed in [ADR 0003](../adr/0003-styling-tailwind-and-shadcn.md).
+Status: Tailwind CSS v4 + shadcn/ui (`base-nova`, Base UI, lucide) installed — [ADR 0003](../adr/0003-styling-tailwind-and-shadcn.md).
+Generated components: `app/shared/ui/atoms`. Class merging: `cn` from `~/shared/lib/utils`.
+Open: the shadcn preset switched `--font-sans` to Geist; the tokens below still specify Inter (see ADR 0003).
 
 ## Principles
 

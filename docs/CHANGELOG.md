@@ -4,6 +4,18 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — build: install accepted ADR dependencies and tooling configuration
+
+- Dependencies installed by the developer for ADRs 0003, 0004, 0005, 0006, 0007, 0008, 0009 and 0011.
+- shadcn/ui initialised (`base-nova`, Base UI, neutral, lucide); generated files moved to
+  `app/shared/ui/atoms/button.tsx` and `app/shared/lib/utils.ts`; `components.json` aliases point to `shared/`.
+- Added `vitest.config.ts`, `vitest.setup.ts`, `eslint.config.ts` (typescript-eslint, react-hooks,
+  architecture boundaries), `prettier.config.ts`, `.prettierignore`, `commitlint.config.ts`, `lefthook.yml`.
+- Added scripts `test`, `test:run`, `coverage`, `lint`, `format`, `format:check`, `prepare`; ignored `/coverage/`.
+- ADRs 0003–0006, 0008, 0009 and 0011 accepted; 0007 installed but not enabled (spike pending);
+  ADR 0012 proposed (TypeScript import resolver so boundary rules check `~/` imports).
+- `CLAUDE.md` §2, §7, §9, §12, §13 and §14 updated to the installed stack and commands.
+
 ## 2026-12-13 — docs: git branching strategy and conventional commits
 
 - `CLAUDE.md` §12: branch model (`main` only, no `develop`; `feature/*` from `main`; `release/x.y`

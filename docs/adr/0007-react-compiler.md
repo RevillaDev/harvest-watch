@@ -1,8 +1,12 @@
 # 0007. React Compiler for automatic memoization
 
-- **Status**: Proposed
+- **Status**: Proposed — packages installed, spike pending
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer (pending spike)
+
+> 2026-12-13: `babel-plugin-react-compiler` 1.0.0, `@rolldown/plugin-babel` 0.3.2 and `@babel/core` 8.1.7
+> (required peer of the Babel plugin) are installed in `devDependencies`, but the compiler is **not
+> enabled** in `vite.config.ts`. Accept this ADR only after the spike below passes.
 
 ## Context
 

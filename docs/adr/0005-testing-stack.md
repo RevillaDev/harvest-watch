@@ -1,8 +1,14 @@
 # 0005. Testing stack for TDD
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer
+
+> Installed 2026-12-13, all in `devDependencies`, plus `@testing-library/dom` 10.4.2 (required peer of
+> `@testing-library/react`). Configuration: `vitest.config.ts` (separate from `vite.config.ts`, so the
+> React Router plugin is not loaded in tests; `~/` alias via `resolve.tsconfigPaths`; jsdom;
+> `passWithNoTests` until the first test exists) and `vitest.setup.ts` (jest-dom matchers + cleanup).
+> Scripts: `test`, `test:run`, `coverage`.
 
 ## Context
 

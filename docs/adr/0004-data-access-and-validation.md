@@ -1,8 +1,10 @@
 # 0004. Data access: route loaders, native fetch and Zod validation
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer
+
+> Installed 2026-12-13: `zod` 4.6.7 in `dependencies`.
 
 ## Context
 
