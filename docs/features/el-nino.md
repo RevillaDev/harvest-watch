@@ -72,8 +72,11 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - The record file starts empty: the developer adds N.° 21-2026 (or the next one) from the PDF.
 - `getEnfenAlertNotice` + `EnfenAlertBanner`: on every screen (root `loader`, `AppShell` notice slot,
   ADR 0017) while the status is a watch or an alert; nothing when "no activo", not recorded, or the
-  record cannot be read (it never breaks a screen). Status in words + icon, communiqué number and
-  date, "may be outdated" note, link "Ver detalles" to `/el-nino`.
+  record cannot be read (it never breaks a screen). Status in words + icon, current magnitude
+  ("magnitud extraordinaria hasta febrero 2027", from `findCurrentMagnitude`: the period that holds
+  this month, extended over the following contiguous periods with the same magnitude), communiqué
+  number and date, "may be outdated" note, "Próximo comunicado: {fecha}" (left out once the
+  communiqué may be outdated), link "Ver detalles" to `/el-nino`.
 
 ## Slice 3: source access (2026-12-13)
 

@@ -20,18 +20,19 @@ is built.
 
 ## Shared shell (every screen)
 
-| Design element                                                                                     | App today                                             | Status        | Notes                                                                                       |
-| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------- |
-| Brand "Monitor El Niño Perú"                                                                       | "Harvest Watch"                                       | **Decision**  | The product name in `docs/project/overview.md` is Harvest Watch. Confirm which one ships.   |
-| Menu with 5 sections (adds "Zonas afectadas", "Ficha regional")                                    | 3 sections                                            | **Planned**   | Each item arrives with its screen.                                                          |
-| Search "Buscar región, distrito o alimento"                                                        | None                                                  | **Decision**  | Needs a search index over regions, districts (UBIGEO) and foods; no feature owns it.        |
-| Light/dark switch button                                                                           | Theme follows the system                              | **Different** | ADR 0014: the switch only exists in the canvas; a toggle needs a new ADR.                   |
-| "Configurar alertas" button                                                                        | None                                                  | **Decision**  | Alerts need a backend, sending (mail/WhatsApp) and personal data handling.                  |
-| ENFEN banner with magnitude and "Próximo comunicado: lunes 14 dic 2026"                            | Banner with status, communiqué and "Ver detalles"     | **Proposed**  | Add the main magnitude and the next date from the record. Hidden while the record is empty. |
-| Footer "Datos actualizados el …" and the list of sources                                           | "Cada cifra muestra su fuente, fecha y tipo de dato." | **Proposed**  | The update date must come from the data shown (latest `retrievedAt`), not the clock.        |
-| Eyebrow line above the title (e.g. "Precios de alimentos · mayoristas y minoristas")               | None                                                  | **Proposed**  | Static text per screen.                                                                     |
-| Headline that states the news (e.g. "El mar frente al Perú está 6,4 °C más caliente de lo normal") | Fixed title ("El Niño hoy")                           | **Decision**  | Only if generated from the data with its source; needs a rule per screen.                   |
-| Cards with a light shadow (`0 1px 2px rgb(0 0 0 / 5%)`)                                            | Cards with border only                                | **Proposed**  | One token/utility for every card.                                                           |
+| Design element                                                                                     | App today                                                                          | Status        | Notes                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand "Monitor El Niño Perú"                                                                       | "Harvest Watch"                                                                    | **Decision**  | The product name in `docs/project/overview.md` is Harvest Watch. Confirm which one ships.                                                                                           |
+| Menu with 5 sections (adds "Zonas afectadas", "Ficha regional")                                    | 3 sections                                                                         | **Planned**   | Each item arrives with its screen.                                                                                                                                                  |
+| Search "Buscar región, distrito o alimento"                                                        | None                                                                               | **Decision**  | Needs a search index over regions, districts (UBIGEO) and foods; no feature owns it.                                                                                                |
+| Light/dark switch button                                                                           | Theme follows the system                                                           | **Different** | ADR 0014: the switch only exists in the canvas; a toggle needs a new ADR.                                                                                                           |
+| "Configurar alertas" button                                                                        | None                                                                               | **Decision**  | Alerts need a backend, sending (mail/WhatsApp) and personal data handling.                                                                                                          |
+| ENFEN banner with magnitude and "Próximo comunicado: lunes 14 dic 2026"                            | Status, current magnitude "hasta {mes año}", communiqué, next date, "Ver detalles" | **Built**     | Next date without the weekday. Hidden while the ENFEN record is empty, so not seen with real data yet.                                                                              |
+| Footer list of sources                                                                             | "Fuentes: ENFEN · NOAA CPC · MIDAGRI (SISAP) · CENEPRED (SIGRID)"                  | **Built**     | Only the sources the app reads today; the list grows with each one.                                                                                                                 |
+| Footer "Datos actualizados el …"                                                                   | None                                                                               | **Decision**  | Adapters set `retrievedAt` to the day of the request, also for cached responses, so the date would always say "today". Needs the real fetch time stored with the cache entry first. |
+| Eyebrow line above the title (e.g. "Precios de alimentos · mayoristas y minoristas")               | None                                                                               | **Decision**  | In the canvas it names the section above a news headline. With today's fixed titles it would repeat them, so it comes with decision 2 (headlines).                                  |
+| Headline that states the news (e.g. "El mar frente al Perú está 6,4 °C más caliente de lo normal") | Fixed title ("El Niño hoy")                                                        | **Decision**  | Only if generated from the data with its source; needs a rule per screen.                                                                                                           |
+| Cards with a light shadow (`0 1px 2px rgb(0 0 0 / 5%)`)                                            | `shadow-xs` on every solid card                                                    | **Built**     |                                                                                                                                                                                     |
 
 ## 1 · Panel nacional (`national-dashboard`, not started)
 
@@ -105,7 +106,7 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 ## Decisions needed from the developer
 
 1. Product name in the header: Harvest Watch or "Monitor El Niño Perú".
-2. Data-driven headlines: yes or no, and the rule for each screen.
+2. Data-driven headlines: yes or no, and the rule for each screen (the eyebrow line comes with them).
 3. Price risk rule (levels "Muy alto", "Alto", "Vigilar", "Estable"), used by Precios, the national
    dashboard and the region profile.
 4. Where the CENEPRED scenarios live (El Niño hoy, Zonas afectadas or both), and whether to
@@ -115,11 +116,12 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 6. Search, alerts and subscriptions: in scope or not.
 7. Sources for the current emergency season (COEN PDFs), rivers (Phisis), crop production (SIEA) and
    fish prices.
+8. Footer "Datos actualizados el …": store the real fetch time with each cached response first.
 
 ## Suggested order (proposal)
 
-1. **Shell, small and safe:** card shadow, eyebrow lines, footer with the data update date, banner
-   with magnitude and next date. No new sources.
+1. ~~**Shell, small and safe:** card shadow, footer sources, banner with magnitude and next date.~~
+   Done on 2026-12-13 (`feature/app-shell-design`). Eyebrow and update date moved to decisions.
 2. **El Niño hoy layout:** four-tile KPI row and the official forecast timeline, from data that
    already exists.
 3. **Precios slice 2:** "Alimento" and "Precio" filters, "Todas las regiones", summary cards,

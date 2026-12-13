@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: shared shell closer to the design
+
+- `shared-ui`: solid cards get `shadow-xs` (canvas `--shadow`); the footer lists the sources the app
+  reads today (`AppShell` `dataSources`, set in `root.tsx`).
+- `el-nino`: the ENFEN banner adds the current magnitude and until when, and the next communiqué
+  date (`findCurrentMagnitude`).
+- Inventory updated: eyebrow line and "Datos actualizados" moved to developer decisions, with the
+  reason.
+- Checked in the browser at 1280 px light and 375 px dark. The banner is hidden while the ENFEN
+  record is empty, so it was checked only with tests.
+
 ## 2026-12-13 — docs: design gap inventory
 
 - `docs/project/design-gap-inventory.md`: every block of the 5 canvas screens and the shared shell,
