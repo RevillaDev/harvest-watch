@@ -62,12 +62,21 @@ Built with `make<UseCase>({ ports })` factories; `composition.server.ts` wires t
 
 ## Ports and adapters
 
-| Port                                | Method                   | Adapter (planned)                                       | Notes                                              |
+| Port                                | Method                   | Adapter                                                 | Notes                                              |
 | ----------------------------------- | ------------------------ | ------------------------------------------------------- | -------------------------------------------------- |
 | `WeeklySeaSurfaceAnomalyRepository` | `fetchWeeklyAnomalies()` | `NoaaWeeklySeaSurfaceAnomalyRepository` (`*.server.ts`) | Parses `wksst9120.for`; fixture recorded from NOAA |
 | `OceanicNinoIndexRepository`        | `fetchSeasons()`         | `NoaaOceanicNinoIndexRepository` (`*.server.ts`)        | Parses `oni.ascii.txt`; fixture recorded from NOAA |
 
 Each method returns the data together with its `DataProvenance`; the adapter knows the source.
+
+- Adapters live in `infrastructure/adapters/*.server.ts` and receive an `HttpClient` and a `Clock`.
+- Readers in `infrastructure/mappers` turn the text into domain objects; each row is validated with a
+  Zod schema in `infrastructure/schemas` (value ranges, ISO date, known season code). A row that
+  cannot be read rejects the whole file with `InvalidSourcePayloadError` (`source: "NOAA CPC"`).
+- `observedAt`: weekly file → latest week center; ONI → last day of the latest season (a season is
+  labelled by the year of its middle month, so `NDJ 2025` ends on 2026-01-31).
+- Fixtures: the full files recorded from NOAA on 2026-12-13 (`__fixtures__/wksst9120.for`,
+  2 362 weeks; `__fixtures__/oni.ascii.txt`, 922 seasons).
 
 ## Screen (slice 1)
 
@@ -78,4 +87,11 @@ bars. Every block states source, period and data kind.
 ## Open questions
 
 - Staleness limit for ONI: proposed 45 days (weekly data uses 14 days).
+- **Event threshold uses the rounded ONI (next red test).** NOAA's official episode table compares
+  the ONI rounded to 0.1 °C with ±0.5 °C, so AMJ 2023 (0.46) and MAM 2026 (0.46) belong to their
+  events. `findElNinoEvents` compares the two-decimal value, so it starts those events one season
+  late. Found in the real-data check of 2026-12-13.
+- **RONI is now NOAA's official index.** Per NWS Public Information Statement 26-05, the Relative
+  Oceanic Niño Index (RONI) is used for official ENSO monitoring; the ONI table (now ERSSTv6) is kept
+  for historical purposes. Decide whether the comparison uses ONI, RONI or both.
 - Caching of NOAA files on the server (ADR 0004): one fetch per day is enough for both files.

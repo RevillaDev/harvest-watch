@@ -5,6 +5,20 @@
 - **Deciders**: Developer
 
 > Installed 2026-12-13: `zod` 4.6.7 in `dependencies`.
+>
+> Implemented 2026-12-13 (no change to the decision):
+>
+> - `DataProvenance` (`app/shared/domain/value-objects/data-provenance.ts`) has `source`,
+>   `observedAt`, `retrievedAt` and `kind`. Both dates are `CalendarDate` values (a day without time
+>   zone): `observedAt` is the day the figure describes (e.g. the week center or the last day of an
+>   ONI season); `retrievedAt` is the day the server read the source, in Peru time, given by an
+>   injected `Clock` port (`app/shared/domain/ports/clock.ts`, implemented by
+>   `app/shared/infrastructure/clock/system-clock.server.ts`). Staleness is measured from `observedAt`.
+> - `HttpClient` port: `app/shared/infrastructure/http/http-client.ts`, implemented with native
+>   `fetch` and `AbortSignal.timeout` in `fetch-http-client.server.ts`; a non-2xx answer throws
+>   `HttpRequestError` (URL and status).
+> - A payload that fails validation throws `InvalidSourcePayloadError` with its `source`
+>   (`app/shared/infrastructure/errors/invalid-source-payload-error.ts`).
 
 ## Context
 

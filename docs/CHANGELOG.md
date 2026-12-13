@@ -4,6 +4,20 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: noaa adapters, http client, peru clock and provenance dates
+
+- `DataProvenance`: `referenceDate` renamed `observedAt`; `retrievedAt` added (day the source was
+  read). Staleness is measured from `observedAt`. ADR 0004 note added.
+- `Clock` port (`app/shared/domain/ports/clock.ts`) and `createSystemClock` (today in Peru time).
+- `HttpClient` port with `createFetchHttpClient` (native `fetch`, timeout, `HttpRequestError`);
+  `InvalidSourcePayloadError` for payloads that fail validation.
+- `el-nino` infrastructure: NOAA weekly SST and ONI adapters, text readers with Zod row schemas,
+  full NOAA files recorded as fixtures; tests with MSW (`onUnhandledFrame: "error"`, MSW 3 name).
+- Real-data check: weekly file 4 724 readings, latest 2026-12-02 (Niño 1+2 +6.4 °C, +0.5 in a week;
+  Niño 3.4 +3.5 °C, +0.1); ONI 922 seasons, SON 2026 +2.73. Mismatch found: NOAA's episode table
+  uses the ONI rounded to 0.1 °C, so events start one season earlier than `findElNinoEvents` says
+  (next red test). NOAA now uses RONI as the official index (NWS PNS 26-05), noted as open question.
+
 ## 2026-12-13 — docs: verify built work with real data
 
 - `CLAUDE.md` §9.1 (new) and §14: after every green step the agent runs what was built against the
