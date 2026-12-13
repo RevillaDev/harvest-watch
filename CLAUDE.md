@@ -26,7 +26,7 @@ When a rule here conflicts with a habit or a generic best practice, this file wi
 | Animation | Motion (`motion/react`) | Only for enter/exit of unmounting content (ADR 0006). |
 | Client state | Zustand | Only after URL state and local state are not enough (ADR 0009). |
 | Testing | Vitest + jsdom + Testing Library + MSW | `vitest.config.ts`, `vitest.setup.ts` (ADR 0005). |
-| Lint / format | ESLint (typescript-eslint, react-hooks, boundaries) + Prettier (Tailwind plugin) | `eslint.config.ts`, `prettier.config.ts` (ADR 0008). |
+| Lint / format | ESLint (typescript-eslint, react-hooks, boundaries + TypeScript import resolver) + Prettier (Tailwind plugin) | `eslint.config.ts`, `prettier.config.ts` (ADRs 0008, 0012). |
 | Git hooks | lefthook + commitlint | `lefthook.yml`, `commitlint.config.ts` (ADR 0011). |
 | Package manager | **pnpm** | Never use npm or yarn to install; never commit a different lockfile. |
 

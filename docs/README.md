@@ -27,4 +27,4 @@ Working rules for contributors and AI agents: [`../CLAUDE.md`](../CLAUDE.md).
 | 0009 | [Client state: URL first, store with selectors when needed](adr/0009-client-state.md) | Accepted |
 | 0010 | [Git branching strategy and Conventional Commits](adr/0010-git-branching-strategy.md) | Accepted |
 | 0011 | [Validate commit messages and branch names automatically](adr/0011-commit-message-validation.md) | Accepted |
-| 0012 | [TypeScript import resolver for architecture lint rules](adr/0012-typescript-import-resolver.md) | Proposed |
+| 0012 | [TypeScript import resolver for architecture lint rules](adr/0012-typescript-import-resolver.md) | Accepted |

@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — build: resolve `~/` imports in architecture lint rules
+
+- `eslint-import-resolver-typescript` installed by the developer; `eslint.config.ts` uses it so
+  `eslint-plugin-boundaries` checks imports written with the `~/` alias.
+- ADR 0012 accepted; ADR 0008 note updated.
+
 ## 2026-12-13 — build: install accepted ADR dependencies and tooling configuration
 
 - Dependencies installed by the developer for ADRs 0003, 0004, 0005, 0006, 0007, 0008, 0009 and 0011.

@@ -8,8 +8,8 @@
 > `eslint-plugin-boundaries` 7.4.5, `eslint-plugin-react-hooks` 7.1.1, `jiti` 2.7.0 (loads
 > `eslint.config.ts`), `prettier` 3.10.2, `prettier-plugin-tailwindcss` 0.8.1.
 > Configuration: `eslint.config.ts`, `prettier.config.ts`, `.prettierignore`. Scripts: `lint`, `format`,
-> `format:check`. Known gap: imports written with the `~/` alias are not yet resolved by the
-> boundaries plugin, so they are not checked — see ADR 0012.
+> `format:check`. Imports written with the `~/` alias are resolved through
+> `eslint-import-resolver-typescript` (ADR 0012).
 
 ## Context
 

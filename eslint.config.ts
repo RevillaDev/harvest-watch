@@ -50,6 +50,7 @@ export default defineConfig([
     plugins: { boundaries },
     settings: {
       "import/resolver": {
+        typescript: { project: "./tsconfig.json" },
         node: { extensions: [".ts", ".tsx", ".d.ts"] },
       },
       "boundaries/ignore": ["app/welcome/**"],

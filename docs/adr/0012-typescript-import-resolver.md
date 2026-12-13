@@ -1,8 +1,14 @@
 # 0012. TypeScript import resolver for architecture lint rules
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-13
-- **Deciders**: Developer (pending)
+- **Deciders**: Developer
+
+> Installed 2026-12-13: `eslint-import-resolver-typescript` 4.4.6 in `devDependencies`, configured in
+> `eslint.config.ts`. Verified with temporary files: `~/` imports from `domain` to its own
+> `presentation`, to another feature's `domain`, to `shared/lib`, and from a route to a feature's
+> `domain` are now reported; allowed `~/` imports (application → domain, presentation → another
+> feature's `index.ts`, route → `composition.server.ts`) pass.
 
 ## Context
 
@@ -23,7 +29,7 @@ reported, but `~/features/<same>/presentation/...` and `~/features/<other>/domai
 2. **Write imports as relative paths** — breaks CLAUDE.md §8 and makes moves noisy.
 3. **Keep the gap** — boundaries only checked for relative imports.
 
-## Decision (proposed)
+## Decision
 
 Option 1. After installation, `eslint.config.ts` sets:
 
