@@ -4,6 +4,13 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — docs: agent creates branches and commits each step
+
+- `CLAUDE.md` §3, §9, §12.2, §12.3, §14: the agent creates the branch a task needs and commits each
+  TDD step with a Conventional Commits message (no `Co-Authored-By` or other trailers). It never
+  pushes, merges, rebases, amends, tags or opens pull requests; the developer pushes and opens the
+  PRs. The agent stops only for the developer's decisions, unclear failures or a branch ready for PR.
+
 ## 2026-12-13 — feat: weekly ocean anomaly chart on el niño hoy
 
 - `WeeklyAnomalyChart` organism (SVG, legend, direct end labels, 0 °C reference, table view,
