@@ -4,6 +4,14 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: el niño peak bars from the oni
+
+- `ElNinoPeakBars` organism and `short-month-names.ts` (shared by the chart and the bars).
+- `/el-nino` loader adds the 4 strongest past events and the ongoing one (`composition.server.ts`
+  wires the NOAA ONI adapter). Decision: the comparison uses the ONI, not the RONI.
+- Real-data check in the browser (desktop light, 375 px dark): peaks +2,1 (DJF 1983), +2,4 (NDJ 1997),
+  +2,6 (NDJ 2015), +2,0 (NDJ 2023) and +2,7 (SON 2026, ongoing) match NOAA's ONI table.
+
 ## 2026-12-13 — feat: explore chart weeks with keyboard and pointer
 
 - `WeeklyAnomalyChart`: `role="slider"` week explorer with crosshair, dots and tooltip; arrows,

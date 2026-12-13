@@ -107,7 +107,12 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
   keyboard, and `aria-valuetext` reads the week and both values. While it has focus or the pointer
   is over it, a crosshair, dots and a tooltip show the week. Its state lives in the `WeekExplorer`
   leaf, so the lines and axes do not re-render on hover.
-- Pending: ONI peak bars, an error state when NOAA cannot be
+- `ElNinoPeakBars` (organism): the 4 strongest past events plus the ongoing one, in chronological
+  order. Each bar shows the peak ONI with one decimal (as NOAA's table), the months of the peak and
+  the duration in months (an ONI season is labelled by its middle month, so DJF 1983 is
+  `dic 1982 – feb 1983`); the ongoing event says "En curso", "Pico hasta ahora" and "Desde …".
+  Every value is printed, so the bars need no tooltip. Source kind is `calculated`.
+- Pending: an error state when NOAA cannot be
   reached (today the root error boundary shows), and one NOAA download per request (the loader runs
   two use cases that read the same weekly file).
 
@@ -117,4 +122,5 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
 - **RONI is now NOAA's official index.** Per NWS Public Information Statement 26-05, the Relative
   Oceanic Niño Index (RONI) is used for official ENSO monitoring; the ONI table (now ERSSTv6) is kept
   for historical purposes. Decide whether the comparison uses ONI, RONI or both.
+  Decision 2026-12-13 (developer): the peak comparison uses the **ONI**; RONI may be added later.
 - Caching of NOAA files on the server (ADR 0004): one fetch per day is enough for both files.

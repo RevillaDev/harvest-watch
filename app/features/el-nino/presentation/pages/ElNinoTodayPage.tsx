@@ -1,5 +1,7 @@
+import type { StrongestElNinoEvents } from "../../application/use-cases/get-strongest-el-nino-events";
 import type { LatestOceanAnomalies } from "../../application/use-cases/get-latest-ocean-anomalies";
 import type { WeeklyOceanAnomalySeries } from "../../application/use-cases/get-weekly-ocean-anomaly-series";
+import { ElNinoPeakBars } from "../components/organisms/ElNinoPeakBars";
 import { LatestOceanAnomalyCards } from "../components/organisms/LatestOceanAnomalyCards";
 import { WeeklyAnomalyChart } from "../components/organisms/WeeklyAnomalyChart";
 
@@ -7,9 +9,15 @@ type ElNinoTodayPageProps = {
   latestAnomalies: LatestOceanAnomalies;
   year: number;
   weeklySeries: WeeklyOceanAnomalySeries;
+  strongestEvents: StrongestElNinoEvents;
 };
 
-export function ElNinoTodayPage({ latestAnomalies, year, weeklySeries }: ElNinoTodayPageProps) {
+export function ElNinoTodayPage({
+  latestAnomalies,
+  year,
+  weeklySeries,
+  strongestEvents,
+}: ElNinoTodayPageProps) {
   return (
     <>
       <div className="flex flex-col gap-1.5">
@@ -21,6 +29,7 @@ export function ElNinoTodayPage({ latestAnomalies, year, weeklySeries }: ElNinoT
       </div>
       <LatestOceanAnomalyCards latestAnomalies={latestAnomalies} />
       <WeeklyAnomalyChart year={year} weeklySeries={weeklySeries} />
+      <ElNinoPeakBars strongestEvents={strongestEvents} />
     </>
   );
 }
