@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { MagnitudeOutlookPeriod } from "../entities/enfen-communique";
-import { findCurrentMagnitude } from "./find-current-magnitude";
+import { findCurrentMagnitude, findExpectedEnd } from "./find-current-magnitude";
 
 const DECEMBER_2026 = { year: 2026, month: 12 };
 
@@ -49,5 +49,15 @@ describe("findCurrentMagnitude", () => {
   it("gives nothing when no period holds the month", () => {
     expect(findCurrentMagnitude(OUTLOOK, { year: 2026, month: 11 })).toBeNull();
     expect(findCurrentMagnitude([], DECEMBER_2026)).toBeNull();
+  });
+});
+
+describe("findExpectedEnd", () => {
+  it("gives the last month the outlook covers", () => {
+    expect(findExpectedEnd(OUTLOOK)).toEqual({ year: 2027, month: 5 });
+  });
+
+  it("gives nothing without an outlook", () => {
+    expect(findExpectedEnd([])).toBeNull();
   });
 });

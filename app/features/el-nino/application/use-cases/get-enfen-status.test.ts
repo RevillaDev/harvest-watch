@@ -47,6 +47,8 @@ describe("getEnfenStatus", () => {
       status: "recorded",
       communique: COMMUNIQUE,
       provenance: RECORDED.provenance,
+      currentMagnitude: { magnitude: "extraordinaria", until: { year: 2027, month: 2 } },
+      expectedEnd: { year: 2027, month: 2 },
       isPossiblyOutdated: false,
     });
   });
