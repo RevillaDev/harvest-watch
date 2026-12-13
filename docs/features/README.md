@@ -8,7 +8,7 @@ open questions, and links to its ADRs.
 | Feature                 | Status                |
 | ----------------------- | --------------------- |
 | `national-dashboard`    | Designed, not started |
-| [`el-nino`](el-nino.md) | Slice 1 in progress   |
+| [`el-nino`](el-nino.md) | Slices 1–3 done       |
 | `emergencies`           | Designed, not started |
-| `prices`                | Designed, not started |
+| [`prices`](prices.md)   | Slice 1 in progress   |
 | `region-profile`        | Designed, not started |

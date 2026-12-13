@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — docs: prices feature and slice 1
+
+- `docs/features/prices.md`: purpose, slices, developer decisions (one region, variation against the
+  previous month, S/ per kg, six key foods) and the SISAP source access checked on 2026-12-13.
+- `docs/features/README.md`: el-nino slices 1–3 done; prices slice 1 in progress.
+
 ## 2026-12-13 — feat: zones at risk from rain on el niño hoy
 
 - `el-nino`: `RainRiskScenario` entity, `RainRiskScenarioRepository` port, `getRainRiskScenarios`
