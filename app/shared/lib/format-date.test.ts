@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatShortDate } from "./format-date";
+import { formatMonthName, formatShortDate } from "./format-date";
 
 describe("formatShortDate", () => {
   it("writes the day, the short Spanish month and the year", () => {
@@ -9,5 +9,12 @@ describe("formatShortDate", () => {
 
   it("abbreviates September as 'set', as used in Peru", () => {
     expect(formatShortDate({ year: 1981, month: 9, day: 2 })).toBe("2 set 1981");
+  });
+});
+
+describe("formatMonthName", () => {
+  it("writes the full Spanish month name with a capital letter", () => {
+    expect(formatMonthName(12)).toBe("Diciembre");
+    expect(formatMonthName(9)).toBe("Setiembre");
   });
 });
