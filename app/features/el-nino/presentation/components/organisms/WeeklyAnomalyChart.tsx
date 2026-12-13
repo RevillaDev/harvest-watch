@@ -10,6 +10,7 @@ import type {
   WeeklyOceanAnomalySeries,
 } from "../../../application/use-cases/get-weekly-ocean-anomaly-series";
 import { NINO_REGION_LABELS } from "../nino-region-labels";
+import { SHORT_MONTH_NAMES } from "../short-month-names";
 
 type WeekCenter = WeeklyAnomalyPoint["weekCenter"];
 
@@ -18,20 +19,6 @@ type WeeklyAnomalyChartProps = {
   weeklySeries: WeeklyOceanAnomalySeries;
 };
 
-const SHORT_MONTH_NAMES = [
-  "ene",
-  "feb",
-  "mar",
-  "abr",
-  "may",
-  "jun",
-  "jul",
-  "ago",
-  "set",
-  "oct",
-  "nov",
-  "dic",
-];
 const MAX_TICK_COUNT = 9;
 const MIN_END_LABEL_GAP_PERCENT = 16;
 
