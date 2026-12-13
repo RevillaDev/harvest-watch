@@ -55,8 +55,8 @@ describe("RainRiskScenariosCard", () => {
 
     const validToday = within(card).getByRole("list", { name: "Vigentes hoy" });
     expect(itemTexts(validToday)).toEqual([
-      "Costa norte y sierra norte y centro12 – 14 dic 2026Ver escenario Costa norte y sierra norte y centro (PDF)",
-      "Costa centro y sur30 nov – 2 dic 2026Ver escenario Costa centro y sur (PDF)",
+      "Costa norte y sierra norte y centro12 – 14 dic 2026Ver escenario (PDF)",
+      "Costa centro y sur30 nov – 2 dic 2026Ver escenario (PDF)",
     ]);
   });
 
