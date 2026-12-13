@@ -59,15 +59,40 @@ describe("findElNinoEvents", () => {
   });
 
   it("marks the event that reaches the latest season as ongoing", () => {
-    const seasons = seasonsFrom("MAM", 2026, [0.46, 0.95, 1.39, 1.8, 2.16, 2.51, 2.73]);
+    const seasons = seasonsFrom("FMA", 2026, [0.11, 0.46, 0.95, 1.39, 1.8, 2.16, 2.51, 2.73]);
 
     expect(findElNinoEvents(seasons)).toEqual([
       {
-        firstSeason: { season: "AMJ", year: 2026, anomalyCelsius: 0.95 },
+        firstSeason: { season: "MAM", year: 2026, anomalyCelsius: 0.46 },
         lastSeason: { season: "SON", year: 2026, anomalyCelsius: 2.73 },
         peakSeason: { season: "SON", year: 2026, anomalyCelsius: 2.73 },
         isOngoing: true,
       },
+    ]);
+  });
+
+  it("compares the ONI rounded to 0.1 °C with the threshold, as NOAA's episode table does", () => {
+    const seasons = seasonsFrom(
+      "MAM",
+      2023,
+      [0.19, 0.46, 0.73, 1.0, 1.25, 1.5, 1.74, 1.9, 1.99, 1.84, 1.53, 1.18, 0.77, 0.43, 0.18],
+    );
+
+    expect(findElNinoEvents(seasons)).toEqual([
+      {
+        firstSeason: { season: "AMJ", year: 2023, anomalyCelsius: 0.46 },
+        lastSeason: { season: "MAM", year: 2024, anomalyCelsius: 0.77 },
+        peakSeason: { season: "NDJ", year: 2023, anomalyCelsius: 1.99 },
+        isOngoing: false,
+      },
+    ]);
+  });
+
+  it("does not count a season that rounds to +0.4 °C as warm", () => {
+    const seasons = seasonsFrom("MAM", 2019, [0.1, 0.44, 0.6, 0.7, 0.8, 0.9, 0.6, 0.2]);
+
+    expect(findElNinoEvents(seasons).map((event) => event.firstSeason)).toEqual([
+      { season: "MJJ", year: 2019, anomalyCelsius: 0.6 },
     ]);
   });
 });
