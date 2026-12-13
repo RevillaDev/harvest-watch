@@ -69,8 +69,16 @@ const JUNIN_PRICES: RegionalPrices = {
   },
 };
 
-function renderTable() {
-  render(<RegionalPriceTable regionalPrices={JUNIN_PRICES} />);
+const DOWNLOAD_HREF = "/precios.csv?region=120000";
+
+function renderTable(marketLevelFilter: "wholesale" | "retail" | null = null) {
+  render(
+    <RegionalPriceTable
+      regionalPrices={JUNIN_PRICES}
+      marketLevelFilter={marketLevelFilter}
+      downloadHref={DOWNLOAD_HREF}
+    />,
+  );
   return screen.getByRole("region", { name: "Precios en Junín" });
 }
 
@@ -144,6 +152,21 @@ describe("RegionalPriceTable", () => {
     const section = renderTable();
 
     expect(section).toHaveTextContent("Limón: SISAP no publica precios en esta región.");
+  });
+
+  it("names the market level a food lacks when only one level is shown", () => {
+    const section = renderTable("retail");
+
+    expect(section).toHaveTextContent("Limón: SISAP no publica precios minoristas en esta región.");
+  });
+
+  it("offers the shown prices as a CSV file", () => {
+    const section = renderTable();
+
+    expect(within(section).getByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      DOWNLOAD_HREF,
+    );
   });
 
   it("lets keyboard users scroll the table on narrow screens", () => {

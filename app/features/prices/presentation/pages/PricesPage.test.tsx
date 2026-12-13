@@ -54,6 +54,29 @@ describe("PricesPage", () => {
     expect(screen.getByRole("region", { name: "Precios en Junín" })).toBeInTheDocument();
   });
 
+  it("shows the chosen filters and downloads the same selection as CSV", () => {
+    renderPage({
+      ...AVAILABLE,
+      filters: { food: { productCode: "0611", name: "Limón" }, marketLevel: "wholesale" },
+    });
+
+    expect(screen.getByRole("combobox", { name: "Alimento" })).toHaveValue("0611");
+    expect(screen.getByRole("combobox", { name: "Precio" })).toHaveValue("mayorista");
+    expect(screen.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      "/precios.csv?region=120000&alimento=0611&precio=mayorista",
+    );
+  });
+
+  it("downloads only the region when no filter is chosen", () => {
+    renderPage(AVAILABLE);
+
+    expect(screen.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      "/precios.csv?region=120000",
+    );
+  });
+
   it("keeps the picker and says the prices could not be obtained when SISAP fails", () => {
     renderPage({ ...AVAILABLE, regionalPrices: { status: "unavailable" } });
 
