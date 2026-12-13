@@ -4,6 +4,11 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — docs: slice 3 uses cenepred risk scenarios
+
+- `docs/features/el-nino.md`: slice 2 marked done; slice 3 is the CENEPRED SIGRID rain risk
+  scenarios (developer decision), with the source access checked on 2026-12-13 and the decisions.
+
 ## 2026-12-13 — feat: enfen alert banner on every screen
 
 - `el-nino`: `getEnfenAlertNotice` use case and `EnfenAlertBanner`, exported from `index.ts`;
