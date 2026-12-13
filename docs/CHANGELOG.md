@@ -4,6 +4,14 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: spanish number and date formats and source tag
+
+- `app/shared/lib/format-decimal.ts`, `format-date.ts`: es-PE formats without `Intl` (same text on
+  server and browser): `+6,4`, `−0,6`, `0,0`; `2 dic 2026`, `2 set 1981`.
+- `SourceTag` molecule: source, date and data kind in words on every figure.
+- Real-data check: latest NOAA week rendered as `+6,4 °C · cambio +0,5 · semana del 2 dic 2026`
+  and `Fuente: NOAA CPC · 2 dic 2026 · Dato oficial`; January 2026 negatives as `−0,6`, `−0,7`.
+
 ## 2026-12-13 — fix: el niño events compare the rounded oni with the threshold
 
 - `findElNinoEvents` rounds the ONI to 0.1 °C before comparing it with +0.5 °C, as NOAA's episode
