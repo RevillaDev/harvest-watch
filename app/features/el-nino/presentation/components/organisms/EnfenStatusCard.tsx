@@ -5,19 +5,13 @@ import { formatShortDate } from "~/shared/lib/format-date";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type { EnfenStatus } from "../../../application/use-cases/get-enfen-status";
+import { COASTAL_EVENT_MAGNITUDE_LABELS } from "../coastal-event-magnitude-labels";
 import { ALERT_STATUS_PRESENTATION } from "../enfen-alert-status-presentation";
 import { SHORT_MONTH_NAMES } from "../short-month-names";
 
 type RecordedEnfenStatus = Extract<EnfenStatus, { status: "recorded" }>;
 type EnfenCommunique = RecordedEnfenStatus["communique"];
 type MagnitudeOutlookPeriod = EnfenCommunique["magnitudeOutlook"][number];
-
-const MAGNITUDE_LABELS: Record<MagnitudeOutlookPeriod["magnitude"], string> = {
-  debil: "Débil",
-  moderada: "Moderada",
-  fuerte: "Fuerte",
-  extraordinaria: "Extraordinaria",
-};
 
 const CARD_TITLE = "Estado oficial según el ENFEN";
 
@@ -69,7 +63,7 @@ function RecordedCommunique({ enfenStatus }: { enfenStatus: RecordedEnfenStatus 
           <ul aria-labelledby={outlookHeadingId} className="flex flex-col gap-1 text-sm">
             {communique.magnitudeOutlook.map((period) => (
               <li key={`${period.from.year}-${period.from.month}`}>
-                {formatMonthRange(period)}: {MAGNITUDE_LABELS[period.magnitude]}
+                {formatMonthRange(period)}: {COASTAL_EVENT_MAGNITUDE_LABELS[period.magnitude]}
               </li>
             ))}
           </ul>

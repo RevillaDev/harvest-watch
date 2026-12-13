@@ -1,8 +1,10 @@
+import { Clock } from "lucide-react";
 import { Link } from "react-router";
 
-import { formatShortDate } from "~/shared/lib/format-date";
+import { formatMonthName, formatShortDate } from "~/shared/lib/format-date";
 
 import type { EnfenAlertNotice } from "../../../application/use-cases/get-enfen-alert-notice";
+import { COASTAL_EVENT_MAGNITUDE_LABELS } from "../coastal-event-magnitude-labels";
 import { ALERT_STATUS_PRESENTATION } from "../enfen-alert-status-presentation";
 
 type EnfenAlertBannerProps = {
@@ -22,10 +24,17 @@ export function EnfenAlertBanner({ notice }: EnfenAlertBannerProps) {
       <Icon aria-hidden="true" className={`size-4 shrink-0 ${iconClassName}`} />
       <p className="flex-1">
         <strong className="font-semibold">{label}</strong>
+        {notice.currentMagnitude ? ` · ${describeMagnitude(notice.currentMagnitude)}` : null}
         {" · "}
         Comunicado Oficial N.° {communiqueCode} del ENFEN, {formatShortDate(notice.publishedOn)}.
         {notice.isPossiblyOutdated ? " Puede haber un comunicado más reciente." : null}
       </p>
+      {notice.nextCommuniqueOn ? (
+        <p className="inline-flex items-center gap-1.5">
+          <Clock aria-hidden="true" className="size-3.5 shrink-0" />
+          Próximo comunicado: {formatShortDate(notice.nextCommuniqueOn)}
+        </p>
+      ) : null}
       <Link
         to="/el-nino"
         className="rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -34,4 +43,12 @@ export function EnfenAlertBanner({ notice }: EnfenAlertBannerProps) {
       </Link>
     </aside>
   );
+}
+
+function describeMagnitude({
+  magnitude,
+  until,
+}: NonNullable<EnfenAlertNotice["currentMagnitude"]>): string {
+  const magnitudeLabel = COASTAL_EVENT_MAGNITUDE_LABELS[magnitude].toLowerCase();
+  return `magnitud ${magnitudeLabel} hasta ${formatMonthName(until.month).toLowerCase()} ${until.year}`;
 }
