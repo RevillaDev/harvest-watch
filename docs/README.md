@@ -29,3 +29,4 @@ Working rules for contributors and AI agents: [`../CLAUDE.md`](../CLAUDE.md).
 | 0011 | [Validate commit messages and branch names automatically](adr/0011-commit-message-validation.md)              | Accepted                            |
 | 0012 | [TypeScript import resolver for architecture lint rules](adr/0012-typescript-import-resolver.md)              | Accepted                            |
 | 0013 | [Geist font and shadcn file names](adr/0013-geist-font-and-shadcn-file-names.md)                              | Accepted                            |
+| 0014 | [Light and dark theme tokens](adr/0014-light-and-dark-theme-tokens.md)                                        | Accepted                            |

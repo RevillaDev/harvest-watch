@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — docs: light and dark theme tokens
+
+- ADR 0014 proposed: UI chrome on shadcn `neutral`, plus Harvest Watch tokens (`--page`, `--status-*`,
+  `--alert-*`, `--highlight-*`) in light and dark. The theme follows the system preference
+  (`prefers-color-scheme`), with no toggle; the template `html, body` background rule will be removed
+  from `app/app.css` when the tokens are added.
+- `docs/design-system/overview.md`: replaced the original custom palette with light/dark token tables.
+- `docs/design-system/data-visualization.md`: dark-mode categorical, sequential and rain-chart steps,
+  validated against the dark card surface.
+- Reference canvas redesigned on shadcn/Geist with a dark version of the 5 screens (not in the repo).
+
 ## 2026-12-13 — chore: enforce LF line endings
 
 - Added `.gitattributes` (`* text=auto eol=lf`, binary types listed) so every clone checks files out
