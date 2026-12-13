@@ -34,6 +34,12 @@ Installed by `pnpm install` (`prepare` → `lefthook install`), configured in `l
   characters and scopes not listed in `commitlint.config.ts`.
 - `pre-push`: rejects branch names outside `main`, `feature/*`, `release/x.y`, `bugfix/*`, `hotfix/*`.
 
+## Line endings
+
+`.gitattributes` fixes LF line endings for all text files (`* text=auto eol=lf`), the same as
+Prettier's default. Without it, Windows clones with `core.autocrlf=true` get CRLF files and
+`pnpm format:check` fails on every file.
+
 ## Checklist for bugfix/hotfix pull requests
 
 - [ ] Branch created from the affected `release/x.y`.

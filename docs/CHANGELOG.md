@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — chore: enforce LF line endings
+
+- Added `.gitattributes` (`* text=auto eol=lf`, binary types listed) so every clone checks files out
+  with LF, matching Prettier's `endOfLine: "lf"`, whatever the developer's `core.autocrlf` is.
+- Converted the remaining CRLF working copies (`.gitignore`, `docs/research/*`) to LF; no content change.
+
 ## 2026-12-13 — style: geist font, shadcn file names and prettier formatting
 
 - Geist is the only font family (ADR 0013): removed the Inter Google Fonts links from `app/root.tsx`
