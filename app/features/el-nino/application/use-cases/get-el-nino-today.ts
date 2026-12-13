@@ -1,5 +1,6 @@
 import type { CalendarDate } from "~/shared/domain/value-objects/calendar-date";
 
+import type { EnfenStatus } from "./get-enfen-status";
 import type { LatestOceanAnomalies } from "./get-latest-ocean-anomalies";
 import type { StrongestElNinoEvents } from "./get-strongest-el-nino-events";
 import type { WeeklyOceanAnomalySeries } from "./get-weekly-ocean-anomaly-series";
@@ -12,6 +13,7 @@ export type ElNinoToday = Readonly<{
   latestAnomalies: ScreenBlock<LatestOceanAnomalies>;
   weeklySeries: ScreenBlock<WeeklyOceanAnomalySeries>;
   strongestEvents: ScreenBlock<StrongestElNinoEvents>;
+  enfenStatus: ScreenBlock<EnfenStatus>;
 }>;
 
 type Dependencies = {
@@ -20,6 +22,7 @@ type Dependencies = {
   getStrongestElNinoEvents: (input: {
     strongestPastEventCount: number;
   }) => Promise<StrongestElNinoEvents>;
+  getEnfenStatus: (input: { today: CalendarDate }) => Promise<EnfenStatus>;
   strongestPastEventCount: number;
 };
 
@@ -27,15 +30,17 @@ export function makeGetElNinoToday({
   getLatestOceanAnomalies,
   getWeeklyOceanAnomalySeries,
   getStrongestElNinoEvents,
+  getEnfenStatus,
   strongestPastEventCount,
 }: Dependencies) {
   return async function getElNinoToday({ today }: { today: CalendarDate }): Promise<ElNinoToday> {
-    const [latestAnomalies, weeklySeries, strongestEvents] = await Promise.all([
+    const [latestAnomalies, weeklySeries, strongestEvents, enfenStatus] = await Promise.all([
       toScreenBlock(getLatestOceanAnomalies({ today })),
       toScreenBlock(getWeeklyOceanAnomalySeries({ year: today.year })),
       toScreenBlock(getStrongestElNinoEvents({ strongestPastEventCount })),
+      toScreenBlock(getEnfenStatus({ today })),
     ]);
-    return { year: today.year, latestAnomalies, weeklySeries, strongestEvents };
+    return { year: today.year, latestAnomalies, weeklySeries, strongestEvents, enfenStatus };
   };
 }
 
