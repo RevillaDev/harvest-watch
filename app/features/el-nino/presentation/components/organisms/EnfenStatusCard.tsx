@@ -1,55 +1,16 @@
-import { CircleCheck, Eye, type LucideIcon, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useId } from "react";
 
 import { formatShortDate } from "~/shared/lib/format-date";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type { EnfenStatus } from "../../../application/use-cases/get-enfen-status";
+import { ALERT_STATUS_PRESENTATION } from "../enfen-alert-status-presentation";
 import { SHORT_MONTH_NAMES } from "../short-month-names";
 
 type RecordedEnfenStatus = Extract<EnfenStatus, { status: "recorded" }>;
 type EnfenCommunique = RecordedEnfenStatus["communique"];
 type MagnitudeOutlookPeriod = EnfenCommunique["magnitudeOutlook"][number];
-
-type AlertStatusPresentation = Readonly<{
-  label: string;
-  Icon: LucideIcon;
-  chipClassName: string;
-  iconClassName: string;
-}>;
-
-const ALERT_STATUS_PRESENTATION: Record<EnfenCommunique["alertStatus"], AlertStatusPresentation> = {
-  "no-activo": {
-    label: "Sistema de alerta no activo",
-    Icon: CircleCheck,
-    chipClassName: "bg-status-good-surface text-status-good-text",
-    iconClassName: "text-status-good",
-  },
-  "vigilancia-el-nino-costero": {
-    label: "Vigilancia de El Niño Costero",
-    Icon: Eye,
-    chipClassName: "bg-status-warning-surface text-status-warning-text",
-    iconClassName: "text-status-warning",
-  },
-  "alerta-el-nino-costero": {
-    label: "Alerta de El Niño Costero",
-    Icon: TriangleAlert,
-    chipClassName: "bg-status-serious-surface text-status-serious-text",
-    iconClassName: "text-status-serious",
-  },
-  "vigilancia-la-nina-costera": {
-    label: "Vigilancia de La Niña Costera",
-    Icon: Eye,
-    chipClassName: "bg-status-warning-surface text-status-warning-text",
-    iconClassName: "text-status-warning",
-  },
-  "alerta-la-nina-costera": {
-    label: "Alerta de La Niña Costera",
-    Icon: TriangleAlert,
-    chipClassName: "bg-status-serious-surface text-status-serious-text",
-    iconClassName: "text-status-serious",
-  },
-};
 
 const MAGNITUDE_LABELS: Record<MagnitudeOutlookPeriod["magnitude"], string> = {
   debil: "Débil",
