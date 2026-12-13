@@ -197,7 +197,8 @@ Every behavior change follows this cycle. The developer makes each commit; the a
 1. **Red**: write the smallest failing test that describes the behavior. Run it and show it fails for
    the expected reason. **Stop.** Ask the developer to review and commit, suggesting:
    `test(<scope>): red - <behavior>`
-2. **Green**: write the minimum code to pass. Run the full test suite and the type check. **Stop.**
+2. **Green**: write the minimum code to pass. Run the full test suite and the type check, then
+   **verify the result with real data** (§9.1). **Stop.**
    Suggest: `feat(<scope>): green - <behavior>` (or `fix(...)`).
 3. **Refactor** (optional): improve names/structure with tests green. **Stop.** Suggest:
    `refactor(<scope>): <what>`.
@@ -212,6 +213,25 @@ Rules:
   Route-level behavior is covered by E2E tests, not unit tests (React Router testing guide).
 - Test stack: ADR 0005. Import test APIs explicitly (`import { describe, it, expect } from "vitest"`);
   jest-dom matchers and DOM cleanup are loaded by `vitest.setup.ts`.
+
+### 9.1 Verification with real data (after every green step)
+
+Automated tests use fakes and recorded payloads; they do not prove the built piece works against the
+real world. After every green step, run what was built for real and compare with what is expected:
+
+- **Infrastructure adapters**: call the real source once (a throw-away script outside the repo,
+  never committed; respect polite use of the source) and check that the mapped result matches the
+  source: latest value, its date, row count, provenance.
+- **Application / use cases**: once real adapters exist, run the use case with them and check the
+  returned figures against the source.
+- **Presentation**: open the screen in the browser (dev server), in light and dark mode and at phone
+  width; check that every figure shows its source, date and data kind and matches the source.
+- **Domain**: pure logic has nothing external to call; check it with the real values it will receive
+  (e.g. the latest real data) when they are at hand.
+
+Report in the hand-off note what was run, the values observed and whether they match the expected
+result. If something could not be verified (source down, no real adapter yet), say so explicitly.
+A mismatch is never patched silently: it becomes a new red test.
 
 ## 10. Dependencies
 
@@ -321,6 +341,7 @@ pnpm format:check # prettier --check
 ## 14. Definition of done
 
 - [ ] Tests written first (red), now green; full suite passes.
+- [ ] Result verified with real data (§9.1) and reported in the hand-off note.
 - [ ] `pnpm typecheck` and `pnpm lint` pass.
 - [ ] Dependency rule respected; feature exposes only its `index.ts`.
 - [ ] No new `.css`/`.js` files; Tailwind tokens only.

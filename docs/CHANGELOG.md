@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — docs: verify built work with real data
+
+- `CLAUDE.md` §9.1 (new) and §14: after every green step the agent runs what was built against the
+  real source or in the browser (light, dark, phone width), compares with the expected result and
+  reports it in the hand-off; a mismatch becomes a new red test.
+
 ## 2026-12-13 — feat: el niño use cases for ocean anomalies and events
 
 - Ports in `app/features/el-nino/domain/ports`: `WeeklySeaSurfaceAnomalyRepository`,
