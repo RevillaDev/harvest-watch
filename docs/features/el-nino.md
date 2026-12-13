@@ -86,6 +86,17 @@ KPI cards for Niño 1+2 and Niño 3.4 (value, unit, weekly change, source and da
 line chart (Niño 1+2 orange, Niño 3.4 blue, dashed reference at +3.0 °C), and the ONI peak comparison
 bars. Every block states source, period and data kind.
 
+Built so far (route `/el-nino`, section "El Niño hoy" in the header):
+
+- `routes/el-nino.tsx` loader → `getLatestOceanAnomalies()` from `composition.server.ts` (NOAA
+  weekly adapter, fetch HTTP client, Peru clock) → `ElNinoTodayPage` from the feature's `index.ts`.
+- `LatestOceanAnomalyCards` (organism): one `article` per region with the anomaly (`+6,4 °C`), the
+  weekly change in words (`+0,5 °C frente a la semana anterior`, or `Sin dato de la semana anterior`)
+  and the week center; one `SourceTag` for the block. When the data is older than 14 days a
+  `role="status"` notice with an icon says NOAA has not published a newer week.
+- Pending: weekly line chart, ONI peak bars, and an error state when NOAA cannot be reached (today
+  the root error boundary shows).
+
 ## Open questions
 
 - Staleness limit for ONI: proposed 45 days (weekly data uses 14 days).

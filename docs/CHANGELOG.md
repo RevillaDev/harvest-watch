@@ -4,6 +4,14 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: el niño hoy screen with latest ocean anomaly cards
+
+- Route `/el-nino` (`app/routes/el-nino.tsx`) and header section "El Niño hoy".
+- `el-nino` feature: `composition.server.ts` (NOAA weekly adapter, fetch client, Peru clock),
+  public `index.ts`, `ElNinoTodayPage` and `LatestOceanAnomalyCards`.
+- Real-data check in the browser (light, dark, 375 px): Niño 1+2 `+6,4 °C`, `+0,5`; Niño 3.4
+  `+3,5 °C`, `+0,1`; week of 2 dic 2026; `Fuente: NOAA CPC · 2 dic 2026 · Dato oficial`.
+
 ## 2026-12-13 — feat: spanish number and date formats and source tag
 
 - `app/shared/lib/format-decimal.ts`, `format-date.ts`: es-PE formats without `Intl` (same text on
