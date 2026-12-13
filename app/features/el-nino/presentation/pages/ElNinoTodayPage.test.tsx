@@ -55,6 +55,19 @@ const EVERY_BLOCK_AVAILABLE: ElNinoToday = {
     },
   },
   enfenStatus: { status: "available", data: { status: "not-recorded" } },
+  rainRiskScenarios: {
+    status: "available",
+    data: {
+      validToday: [],
+      upcoming: [],
+      provenance: {
+        source: "CENEPRED, SIGRID",
+        observedAt: { year: 2026, month: 12, day: 15 },
+        retrievedAt: { year: 2026, month: 12, day: 13 },
+        kind: "official",
+      },
+    },
+  },
 };
 
 const UNAVAILABLE_MESSAGE =
@@ -73,14 +86,32 @@ describe("ElNinoTodayPage", () => {
     expect(screen.queryByText(UNAVAILABLE_MESSAGE)).not.toBeInTheDocument();
   });
 
-  it("puts the official ENFEN status before the NOAA figures", () => {
+  it("puts the official ENFEN status and the zones at risk before the NOAA figures", () => {
     render(<ElNinoTodayPage elNinoToday={EVERY_BLOCK_AVAILABLE} />);
 
     const regionNames = screen
       .getAllByRole("region")
       .map((region) => region.getAttribute("aria-labelledby"))
       .map((headingId) => document.getElementById(headingId ?? "")?.textContent);
-    expect(regionNames[0]).toBe("Estado oficial según el ENFEN");
+    expect(regionNames.slice(0, 2)).toEqual([
+      "Estado oficial según el ENFEN",
+      "Zonas en riesgo por lluvias según CENEPRED",
+    ]);
+  });
+
+  it("says the CENEPRED scenarios could not be obtained, apart from the other blocks", () => {
+    render(
+      <ElNinoTodayPage
+        elNinoToday={{ ...EVERY_BLOCK_AVAILABLE, rainRiskScenarios: { status: "unavailable" } }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("region", { name: "Zonas en riesgo por lluvias según CENEPRED" }),
+    ).toHaveTextContent(
+      "No pudimos obtener los escenarios de CENEPRED. Vuelve a intentarlo en unos minutos.",
+    );
+    expect(screen.getByRole("article", { name: "Niño 1+2" })).toBeInTheDocument();
   });
 
   it("says the ENFEN record could not be read, apart from the NOAA notices", () => {
@@ -118,6 +149,7 @@ describe("ElNinoTodayPage", () => {
           weeklySeries: { status: "unavailable" },
           strongestEvents: { status: "unavailable" },
           enfenStatus: { status: "unavailable" },
+          rainRiskScenarios: { status: "unavailable" },
         }}
       />,
     );
