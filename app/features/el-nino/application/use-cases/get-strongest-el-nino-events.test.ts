@@ -12,7 +12,8 @@ import { makeGetStrongestElNinoEvents } from "./get-strongest-el-nino-events";
 
 const NOAA_ONI = createDataProvenance({
   source: "NOAA CPC",
-  referenceDate: parseCalendarDate("2026-12-05"),
+  observedAt: parseCalendarDate("2026-11-30"),
+  retrievedAt: parseCalendarDate("2026-12-13"),
   kind: "official",
 });
 
@@ -67,7 +68,8 @@ describe("getStrongestElNinoEvents", () => {
 
     expect(result.provenance).toEqual({
       source: "NOAA CPC",
-      referenceDate: parseCalendarDate("2026-12-05"),
+      observedAt: parseCalendarDate("2026-11-30"),
+      retrievedAt: parseCalendarDate("2026-12-13"),
       kind: "calculated",
     });
   });

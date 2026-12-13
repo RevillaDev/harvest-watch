@@ -10,7 +10,8 @@ import { makeGetLatestOceanAnomalies } from "./get-latest-ocean-anomalies";
 
 const NOAA_WEEKLY = createDataProvenance({
   source: "NOAA CPC",
-  referenceDate: parseCalendarDate("2026-12-02"),
+  observedAt: parseCalendarDate("2026-12-02"),
+  retrievedAt: parseCalendarDate("2026-12-13"),
   kind: "official",
 });
 
