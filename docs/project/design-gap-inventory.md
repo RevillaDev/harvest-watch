@@ -51,16 +51,16 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 
 ## 2 · El Niño hoy (`el-nino`, slices 1–3 done)
 
-| Design element                                                             | App today                                                                | Status        | Notes                                                                                               |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------- |
-| KPI row: ENFEN status tile, Niño 1+2, Niño 3.4, "Duración prevista"        | ENFEN card (full width), then two NOAA cards                             | **Proposed**  | Re-lay out as four tiles. "Duración prevista" = end of the last magnitude period in the record.     |
-| Niño 1+2 tile: "+2,4 °C desde agosto"                                      | Weekly change only                                                       | **Decision**  | Which reference month? (agosto is arbitrary).                                                       |
-| Weekly chart with crosshair and tooltip                                    | Built                                                                    | **Built**     |                                                                                                     |
-| Dashed reference line in the chart (ICEN note)                             | Only the 0 °C line                                                       | **Different** | Developer decision (2026-12-13): only the 0 °C line.                                                |
-| "Pronóstico oficial" timeline: period, magnitude and a sentence per period | Magnitude list inside the ENFEN card                                     | **Proposed**  | Timeline from `magnitudeOutlook`. The sentences need a transcribed field per period (**Decision**). |
-| "¿Qué tan fuerte es frente a otros Niños?" ONI peaks                       | Built (title "Picos de El Niño según el ONI")                            | **Built**     |                                                                                                     |
-| "Impacto esperado por zona": typical-pattern table with a level per zone   | "Zonas en riesgo por lluvias según CENEPRED" card                        | **Different** | Developer decision (2026-12-13): CENEPRED scenarios instead of the research pattern.                |
-| —                                                                          | CENEPRED card lives here; the canvas puts scenarios in "Zonas afectadas" | **Decision**  | Keep it here, move it, or show it in both when that screen exists.                                  |
+| Design element                                                             | App today                                                                | Status        | Notes                                                                                                                                       |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| KPI row: ENFEN status tile, Niño 1+2, Niño 3.4, "Duración prevista"        | `ElNinoKeyFigures` with the four tiles                                   | **Built**     | "Duración prevista" = last month of the magnitude outlook. The ENFEN and duration tiles show real data only once the record is transcribed. |
+| Niño 1+2 tile: "+2,4 °C desde agosto"                                      | Weekly change only                                                       | **Decision**  | Which reference month? (agosto is arbitrary).                                                                                               |
+| Weekly chart with crosshair and tooltip                                    | Built                                                                    | **Built**     |                                                                                                                                             |
+| Dashed reference line in the chart (ICEN note)                             | Only the 0 °C line                                                       | **Different** | Developer decision (2026-12-13): only the 0 °C line.                                                                                        |
+| "Pronóstico oficial" timeline: period, magnitude and a sentence per period | `EnfenForecastTimeline` beside the chart: period and magnitude chip      | **Built**     | Still missing: the sentence per period (needs a transcribed field, **Decision**) and the "Hoy" marker on the current period.                |
+| "¿Qué tan fuerte es frente a otros Niños?" ONI peaks                       | Built (title "Picos de El Niño según el ONI")                            | **Built**     |                                                                                                                                             |
+| "Impacto esperado por zona": typical-pattern table with a level per zone   | "Zonas en riesgo por lluvias según CENEPRED" card                        | **Different** | Developer decision (2026-12-13): CENEPRED scenarios instead of the research pattern.                                                        |
+| —                                                                          | CENEPRED card lives here; the canvas puts scenarios in "Zonas afectadas" | **Decision**  | Keep it here, move it, or show it in both when that screen exists.                                                                          |
 
 ## 3 · Zonas afectadas (`emergencies`, not started)
 
@@ -122,8 +122,8 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 
 1. ~~**Shell, small and safe:** card shadow, footer sources, banner with magnitude and next date.~~
    Done on 2026-12-13 (`feature/app-shell-design`). Eyebrow and update date moved to decisions.
-2. **El Niño hoy layout:** four-tile KPI row and the official forecast timeline, from data that
-   already exists.
+2. ~~**El Niño hoy layout:** four-tile KPI row and the official forecast timeline.~~ Done on
+   2026-12-13 (`feature/el-nino-design-layout`).
 3. **Precios slice 2:** "Alimento" and "Precio" filters, "Todas las regiones", summary cards,
    CSV.
 4. **Zonas afectadas slice 1:** INDECI open data (KPIs, by month, by region) with the lag notice.

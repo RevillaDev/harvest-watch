@@ -4,6 +4,18 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: El Niño hoy laid out as the design
+
+- `el-nino`: `getEnfenStatus` gives `currentMagnitude` and `expectedEnd`. New `ElNinoKeyFigures`
+  (ENFEN status, Niño 1+2, Niño 3.4, "Duración prevista") and `EnfenForecastTimeline` beside the
+  weekly chart; `EnfenStatusCard` and `LatestOceanAnomalyCards` removed.
+- `app.css`: `--status-critical` tokens (already documented) for the magnitude chips.
+- Real data, 2026-12-13: Niño 1+2 +6,4 °C (+0,5), Niño 3.4 +3,5 °C (+0,1), week of 2 dic 2026, as
+  NOAA. The ENFEN tile says no communiqué is recorded; the duration tile and the timeline stay
+  hidden until the developer transcribes one, so they were checked only with tests. Browser:
+  1280 px light, 375 px dark (no horizontal scroll); critical tokens match the design system in
+  both schemes.
+
 ## 2026-12-13 — feat: shared shell closer to the design
 
 - `shared-ui`: solid cards get `shadow-xs` (canvas `--shadow`); the footer lists the sources the app

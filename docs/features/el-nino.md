@@ -65,10 +65,16 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - `createRecordedEnfenCommuniqueRepository`: validates the record with Zod (known statuses and
   magnitudes, real dates, periods in order, `https` document, transcription not before publication);
   a bad record becomes `InvalidSourcePayloadError("ENFEN")` and the screen shows its own notice.
-- `EnfenStatusCard`, first block of `/el-nino`: status chip (icon + words + status colors), magnitude
-  outlook by period, next communiqué date, "may be outdated" notice, link to the official PDF,
-  `SourceTag` and "Transcrito del documento oficial el …". With no record: "Todavía no se ha
-  registrado un comunicado del ENFEN."
+- `getEnfenStatus` also gives `currentMagnitude` (`findCurrentMagnitude`) and `expectedEnd`
+  (`findExpectedEnd`: the last month the magnitude outlook covers).
+- Since 2026-12-13 the status is the first tile of `ElNinoKeyFigures` ("Estado oficial del ENFEN":
+  icon + "Alerta"/"Vigilancia"/"No activo", "{evento}: magnitud {m} hasta {mes año}.", magnitude
+  chip, next communiqué or the "may be outdated" notice, `SourceTag`). With no record: "Todavía no
+  se ha registrado un comunicado del ENFEN." The outlook is `EnfenForecastTimeline` ("Pronóstico
+  oficial del ENFEN", beside the weekly chart): one item per period with a magnitude chip
+  (extraordinaria critical, fuerte serious, moderada and débil warning), link to the official PDF,
+  `SourceTag` and "Transcrito del documento oficial el …"; hidden without a recorded outlook. The
+  "Duración prevista" tile shows `expectedEnd` ("Último mes del pronóstico de magnitud del ENFEN.").
 - The record file starts empty: the developer adds N.° 21-2026 (or the next one) from the PDF.
 - `getEnfenAlertNotice` + `EnfenAlertBanner`: on every screen (root `loader`, `AppShell` notice slot,
   ADR 0017) while the status is a watch or an alert; nothing when "no activo", not recorded, or the
@@ -120,7 +126,7 @@ scenarios** published in SIGRID, not the typical El Niño Costero pattern from t
 - `createSigridRainRiskScenarioRepository`: reads the SIGRID list through the 6-hour cache, skips
   invalid rows, tidies zone names, builds the PDF link; fixture
   `__fixtures__/sigrid-escenario-aviso-data-lluvia.json` (recorded 2026-12-13, ignored by Prettier).
-- `RainRiskScenariosCard`, second block of `/el-nino` (after the ENFEN status): "Vigentes hoy" and
+- `RainRiskScenariosCard`, second block of `/el-nino` (after the key figures): "Vigentes hoy" and
   "Próximos" lists with zone, validity and "Ver escenario (PDF)" (accessible name includes the zone),
   the note that these are not El Niño forecasts, and `SourceTag`. With nothing valid today: "Hoy no
   hay escenarios de riesgo por lluvias vigentes." If SIGRID fails, only this block shows a notice.
@@ -201,10 +207,12 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
   every 6 hours, shared by the three use cases.
 - `routes/el-nino.tsx` loader → `getElNinoToday()` from `composition.server.ts` (NOAA
   weekly adapter, fetch HTTP client, Peru clock) → `ElNinoTodayPage` from the feature's `index.ts`.
-- `LatestOceanAnomalyCards` (organism): one `article` per region with the anomaly (`+6,4 °C`), the
-  weekly change in words (`+0,5 °C frente a la semana anterior`, or `Sin dato de la semana anterior`)
-  and the week center; one `SourceTag` for the block. When the data is older than 14 days a
-  `role="status"` notice with an icon says NOAA has not published a newer week.
+- `ElNinoKeyFigures` (organism, "Indicadores clave"): ENFEN status tile, one tile per Niño region
+  with the anomaly (`+6,4 °C`), the area, the weekly change in words (`+0,5 °C frente a la semana
+anterior`, or `Sin dato de la semana anterior`), the week center and its own `SourceTag`, then
+  "Duración prevista". When the NOAA data is older than 14 days a `role="status"` notice with an
+  icon says NOAA has not published a newer week. Page order: key figures, CENEPRED zones, weekly
+  chart with the forecast timeline beside it, ONI peaks.
 - `WeeklyAnomalyChart` (organism): weekly anomaly of the current year (Peru clock) for both regions;
   hand-drawn SVG lines (2 px) over a 0 °C reference, y ticks every 1 °C (2 °C when the range is wider
   than 8 °C), month labels, end dots with direct labels (name + value) pushed apart when close, a
