@@ -50,20 +50,24 @@ Feature (`app/features/el-nino/domain`):
 - `findElNinoEvents` — El Niño events in an ONI series (chronological input), with first, last and
   peak season and whether the event is ongoing.
 
-## Use cases (planned)
+## Use cases
 
-| Use case                      | Returns                                                                             |
-| ----------------------------- | ----------------------------------------------------------------------------------- |
-| `getLatestOceanAnomalies`     | Latest week for Niño 1+2 and Niño 3.4: anomaly, change vs previous week, provenance |
-| `getWeeklyOceanAnomalySeries` | Weekly anomalies of both regions for a year, with provenance                        |
-| `getStrongestElNinoEvents`    | Past events with their peak ONI, plus the current event if one is under way         |
+Built with `make<UseCase>({ ports })` factories; `composition.server.ts` wires them to the adapters.
 
-## Ports and adapters (planned)
+| Use case                      | Input                     | Returns                                                                                                    |
+| ----------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `getLatestOceanAnomalies`     | `today`                   | Latest week of Niño 1+2 and Niño 3.4 (anomaly, change vs previous week), provenance, `isStale` (> 14 days) |
+| `getWeeklyOceanAnomalySeries` | `year`                    | One chronological series per region for that year, provenance                                              |
+| `getStrongestElNinoEvents`    | `strongestPastEventCount` | Strongest past events by peak ONI plus the ongoing one, oldest first; provenance kind `calculated`         |
 
-| Port                                | Adapter                                                 | Notes                                              |
-| ----------------------------------- | ------------------------------------------------------- | -------------------------------------------------- |
-| `WeeklySeaSurfaceAnomalyRepository` | `NoaaWeeklySeaSurfaceAnomalyRepository` (`*.server.ts`) | Parses `wksst9120.for`; fixture recorded from NOAA |
-| `OceanicNinoIndexRepository`        | `NoaaOceanicNinoIndexRepository` (`*.server.ts`)        | Parses `oni.ascii.txt`; fixture recorded from NOAA |
+## Ports and adapters
+
+| Port                                | Method                   | Adapter (planned)                                       | Notes                                              |
+| ----------------------------------- | ------------------------ | ------------------------------------------------------- | -------------------------------------------------- |
+| `WeeklySeaSurfaceAnomalyRepository` | `fetchWeeklyAnomalies()` | `NoaaWeeklySeaSurfaceAnomalyRepository` (`*.server.ts`) | Parses `wksst9120.for`; fixture recorded from NOAA |
+| `OceanicNinoIndexRepository`        | `fetchSeasons()`         | `NoaaOceanicNinoIndexRepository` (`*.server.ts`)        | Parses `oni.ascii.txt`; fixture recorded from NOAA |
+
+Each method returns the data together with its `DataProvenance`; the adapter knows the source.
 
 ## Screen (slice 1)
 
@@ -73,5 +77,5 @@ bars. Every block states source, period and data kind.
 
 ## Open questions
 
-- Staleness limits: proposed 14 days for weekly NOAA data and 45 days for ONI.
+- Staleness limit for ONI: proposed 45 days (weekly data uses 14 days).
 - Caching of NOAA files on the server (ADR 0004): one fetch per day is enough for both files.

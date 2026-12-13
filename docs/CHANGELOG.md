@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: el niño use cases for ocean anomalies and events
+
+- Ports in `app/features/el-nino/domain/ports`: `WeeklySeaSurfaceAnomalyRepository`,
+  `OceanicNinoIndexRepository`; each returns its data with its provenance.
+- Use cases in `app/features/el-nino/application/use-cases`, built with `make…` factories that
+  receive the ports:
+  - `getLatestOceanAnomalies` — latest week of Niño 1+2 and Niño 3.4, provenance, stale after 14 days;
+  - `getWeeklyOceanAnomalySeries` — one chronological series per region for a year;
+  - `getStrongestElNinoEvents` — strongest past events by peak ONI plus the ongoing one, oldest first,
+    labelled `calculated`.
+
 ## 2026-12-13 — feat: el niño domain for weekly anomaly and events
 
 - `app/features/el-nino/domain`: `NinoRegion` (`nino-1-2`, `nino-3-4`), `WeeklySeaSurfaceAnomaly`,
