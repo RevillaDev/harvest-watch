@@ -76,7 +76,7 @@ function renderTable() {
 
 function cellTexts(row: HTMLElement) {
   return within(row)
-    .getAllByRole(/cell|rowheader/)
+    .getAllByRole("cell")
     .map((cell) => cell.textContent);
 }
 

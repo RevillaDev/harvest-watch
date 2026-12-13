@@ -1,0 +1,135 @@
+import { Fragment, useId } from "react";
+
+import { formatDecimal } from "~/shared/lib/format-decimal";
+import { formatMonthName, formatShortDate } from "~/shared/lib/format-date";
+import { SourceTag } from "~/shared/ui/molecules/SourceTag";
+
+import type {
+  RegionalPrices,
+  VarietyPriceRow,
+} from "../../../application/use-cases/get-regional-prices";
+import { PriceVariation } from "../molecules/PriceVariation";
+
+const MARKET_LEVEL_LABELS: Record<VarietyPriceRow["marketLevel"], string> = {
+  wholesale: "Mayorista",
+  retail: "Minorista",
+};
+
+type RegionalPriceTableProps = {
+  regionalPrices: RegionalPrices;
+};
+
+export function RegionalPriceTable({ regionalPrices }: RegionalPriceTableProps) {
+  const headingId = useId();
+  const { region, months, foods, provenance } = regionalPrices;
+  const columnCount = months.length + 3;
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 text-card-foreground"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id={headingId} className="text-base font-semibold">
+          Precios en {region.name}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Promedio mensual por kilo, en soles, en mercados mayoristas y minoristas. La variación
+          compara el mes en curso con el anterior.
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-2xl border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-border text-muted-foreground">
+              <th scope="col" className="px-3 py-2 text-left font-medium">
+                Variedad
+              </th>
+              <th scope="col" className="px-3 py-2 text-left font-medium">
+                Mercado
+              </th>
+              {months.map((month, index) => (
+                <th
+                  key={`${month.year}-${month.month}`}
+                  scope="col"
+                  className="px-3 py-2 text-right font-medium"
+                >
+                  {formatMonthName(month.month)} {month.year}
+                  {index === months.length - 1 ? " (en curso)" : null}
+                </th>
+              ))}
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                Variación
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {foods.map((food) => (
+              <Fragment key={food.productCode}>
+                <tr className="border-b border-border bg-muted/50">
+                  <th
+                    scope="rowgroup"
+                    colSpan={columnCount}
+                    role="rowheader"
+                    className="px-3 py-2 text-left font-semibold"
+                  >
+                    {food.foodName}
+                  </th>
+                </tr>
+                {food.rows.length === 0 ? (
+                  <tr className="border-b border-border">
+                    <td colSpan={columnCount} className="px-3 py-2 text-muted-foreground">
+                      <span className="sr-only">{food.foodName}: </span>
+                      SISAP no publica precios en esta región.
+                    </td>
+                  </tr>
+                ) : (
+                  food.rows.map((row) => (
+                    <tr
+                      key={`${row.varietyCode}-${row.marketLevel}`}
+                      className="border-b border-border last:border-b-0"
+                    >
+                      <td className="px-3 py-2">
+                        <span className="block">{row.varietyName}</span>
+                        {row.publishedUnit.kilograms === 1 ? null : (
+                          <span className="block text-xs text-muted-foreground">
+                            Publicado por {row.publishedUnit.name.toLocaleLowerCase("es-PE")} de{" "}
+                            {formatDecimal(row.publishedUnit.kilograms, 0)} kg
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2">{MARKET_LEVEL_LABELS[row.marketLevel]}</td>
+                      {row.pricesPerKilogram.map((price, index) => (
+                        <td key={index} className="px-3 py-2 text-right tabular-nums">
+                          {price === null ? (
+                            <span className="text-muted-foreground">Sin dato</span>
+                          ) : (
+                            `S/ ${formatDecimal(price, 2)}`
+                          )}
+                        </td>
+                      ))}
+                      <td className="px-3 py-2 text-right">
+                        <PriceVariation percentage={row.variationPercentage} />
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-col gap-0.5">
+        <SourceTag
+          source={provenance.source}
+          dateLabel={formatShortDate(provenance.observedAt)}
+          kind={provenance.kind}
+        />
+        <p className="text-xs text-muted-foreground">
+          El precio por kg y la variación los calcula Harvest Watch con la equivalencia que publica
+          SISAP.
+        </p>
+      </div>
+    </section>
+  );
+}
