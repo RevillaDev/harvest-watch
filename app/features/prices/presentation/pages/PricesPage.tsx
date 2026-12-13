@@ -1,7 +1,8 @@
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type { PricesScreen } from "../../application/use-cases/get-prices-screen";
-import { RegionPicker } from "../components/molecules/RegionPicker";
+import { MARKET_LEVEL_SEARCH_VALUES } from "../components/market-level-search-values";
+import { PriceFilterForm } from "../components/molecules/PriceFilterForm";
 import { RegionalPriceTable } from "../components/organisms/RegionalPriceTable";
 
 type PricesPageProps = {
@@ -9,7 +10,7 @@ type PricesPageProps = {
 };
 
 export function PricesPage({ pricesScreen }: PricesPageProps) {
-  const { region, regions, regionalPrices } = pricesScreen;
+  const { region, regions, foods, filters, regionalPrices } = pricesScreen;
 
   return (
     <div className="flex flex-col gap-6">
@@ -21,10 +22,20 @@ export function PricesPage({ pricesScreen }: PricesPageProps) {
             mercados de cada región, según MIDAGRI.
           </p>
         </div>
-        <RegionPicker regions={regions} selectedRegionCode={region.code} />
+        <PriceFilterForm
+          regions={regions}
+          foods={foods}
+          selectedRegionCode={region.code}
+          selectedFoodCode={filters.food?.productCode ?? null}
+          selectedMarketLevel={filters.marketLevel}
+        />
       </div>
       {regionalPrices.status === "available" ? (
-        <RegionalPriceTable regionalPrices={regionalPrices.data} />
+        <RegionalPriceTable
+          regionalPrices={regionalPrices.data}
+          marketLevelFilter={filters.marketLevel}
+          downloadHref={`/precios.csv?${pricesSearchParams(pricesScreen)}`}
+        />
       ) : (
         <UnavailableDataNotice
           title={`Precios en ${region.name}`}
@@ -33,4 +44,15 @@ export function PricesPage({ pricesScreen }: PricesPageProps) {
       )}
     </div>
   );
+}
+
+function pricesSearchParams({ region, filters }: PricesScreen): URLSearchParams {
+  const searchParams = new URLSearchParams({ region: region.code });
+  if (filters.food) {
+    searchParams.set("alimento", filters.food.productCode);
+  }
+  if (filters.marketLevel) {
+    searchParams.set("precio", MARKET_LEVEL_SEARCH_VALUES[filters.marketLevel]);
+  }
+  return searchParams;
 }
