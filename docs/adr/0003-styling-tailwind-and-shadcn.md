@@ -27,14 +27,14 @@ Keep **Tailwind CSS v4** as the only styling mechanism and use **shadcn/ui** for
 
 Installed with `pnpm dlx shadcn@latest init` (CLI 4.24.1):
 
-| Setting (`components.json`) | Value |
-|---|---|
-| Style preset | `base-nova` (compact spacing for data-dense screens) |
-| Primitive library | **Base UI** (`@base-ui/react`) — shadcn's default since July 2026; Radix remains supported |
-| Base color | `neutral` (replaced by Harvest Watch tokens when the first screen is built) |
-| Icons | `lucide-react` |
-| Class merging | `cn` package (shadcn's compiled replacement for `clsx` + `tailwind-merge`) |
-| Aliases | components `~/shared/ui`, ui `~/shared/ui/atoms`, utils `~/shared/lib/utils`, lib `~/shared/lib`, hooks `~/shared/ui/hooks` |
+| Setting (`components.json`) | Value                                                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Style preset                | `base-nova` (compact spacing for data-dense screens)                                                                        |
+| Primitive library           | **Base UI** (`@base-ui/react`) — shadcn's default since July 2026; Radix remains supported                                  |
+| Base color                  | `neutral` (replaced by Harvest Watch tokens when the first screen is built)                                                 |
+| Icons                       | `lucide-react`                                                                                                              |
+| Class merging               | `cn` package (shadcn's compiled replacement for `clsx` + `tailwind-merge`)                                                  |
+| Aliases                     | components `~/shared/ui`, ui `~/shared/ui/atoms`, utils `~/shared/lib/utils`, lib `~/shared/lib`, hooks `~/shared/ui/hooks` |
 
 - `app/app.css` stays the **only** CSS file: Tailwind, `tw-animate-css`, `shadcn/tailwind.css`, theme
   tokens (`:root`, `.dark`, `@theme inline`) and base layer rules. No component CSS.
@@ -43,17 +43,19 @@ Installed with `pnpm dlx shadcn@latest init` (CLI 4.24.1):
 
 ## Dependencies (installed)
 
-| Package | Version | Where | Why |
-|---|---|---|---|
-| `shadcn` | 4.24.1 | `dependencies` | `app/app.css` imports `shadcn/tailwind.css` (Tailwind v4 variants and animations) |
-| `@base-ui/react` | 1.9.0 | `dependencies` | Accessible primitives at runtime |
-| `class-variance-authority` | 0.7.1 | `dependencies` | Component variants at runtime |
-| `cn` | 0.5.2 | `dependencies` | Class-name merging at runtime |
-| `lucide-react` | 1.91.0 | `dependencies` | Icons |
-| `tw-animate-css` | 1.4.0 | `dependencies` | CSS animation utilities used by shadcn components |
-| `@fontsource-variable/geist` | 5.3.1 | `dependencies` | Geist font added by the preset (see open question) |
+| Package                      | Version | Where          | Why                                                                               |
+| ---------------------------- | ------- | -------------- | --------------------------------------------------------------------------------- |
+| `shadcn`                     | 4.24.1  | `dependencies` | `app/app.css` imports `shadcn/tailwind.css` (Tailwind v4 variants and animations) |
+| `@base-ui/react`             | 1.9.0   | `dependencies` | Accessible primitives at runtime                                                  |
+| `class-variance-authority`   | 0.7.1   | `dependencies` | Component variants at runtime                                                     |
+| `cn`                         | 0.5.2   | `dependencies` | Class-name merging at runtime                                                     |
+| `lucide-react`               | 1.91.0  | `dependencies` | Icons                                                                             |
+| `tw-animate-css`             | 1.4.0   | `dependencies` | CSS animation utilities used by shadcn components                                 |
+| `@fontsource-variable/geist` | 5.3.1   | `dependencies` | Geist font added by the preset (see open question)                                |
 
 ## Open questions
+
+> Both resolved on 2026-12-13 by [ADR 0013](0013-geist-font-and-shadcn-file-names.md).
 
 - **Font**: the preset set `--font-sans` to Geist, while `app/root.tsx` still loads Inter from Google
   Fonts and the design system specifies Inter + Space Grotesk. Decide one font family and remove the other.

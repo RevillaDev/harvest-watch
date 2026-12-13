@@ -15,20 +15,20 @@ When a rule here conflicts with a habit or a generic best practice, this file wi
 
 ## 2. Tech stack (installed)
 
-| Concern | Choice | Notes |
-|---|---|---|
-| Framework | **React Router v8 — Framework Mode** (`@react-router/dev`, `app/routes.ts`, SSR on) | The installed major is **8.5.x**, not 7. Read `node_modules/react-router/docs/` before using any router API. The skill in `.agents/skills/react-router/` applies. |
-| UI library | React 19 | |
-| Bundler | Vite 8 | |
-| Language | TypeScript (strict) | `.ts` / `.tsx` only. **No `.js` / `.jsx` source files.** |
-| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) + **shadcn/ui** (style `base-nova`, Base UI primitives, `cn`, lucide icons) | See §7 and ADR 0003. |
-| Validation | Zod | Every external payload (ADR 0004). |
-| Animation | Motion (`motion/react`) | Only for enter/exit of unmounting content (ADR 0006). |
-| Client state | Zustand | Only after URL state and local state are not enough (ADR 0009). |
-| Testing | Vitest + jsdom + Testing Library + MSW | `vitest.config.ts`, `vitest.setup.ts` (ADR 0005). |
-| Lint / format | ESLint (typescript-eslint, react-hooks, boundaries + TypeScript import resolver) + Prettier (Tailwind plugin) | `eslint.config.ts`, `prettier.config.ts` (ADRs 0008, 0012). |
-| Git hooks | lefthook + commitlint | `lefthook.yml`, `commitlint.config.ts` (ADR 0011). |
-| Package manager | **pnpm** | Never use npm or yarn to install; never commit a different lockfile. |
+| Concern         | Choice                                                                                                            | Notes                                                                                                                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework       | **React Router v8 — Framework Mode** (`@react-router/dev`, `app/routes.ts`, SSR on)                               | The installed major is **8.5.x**, not 7. Read `node_modules/react-router/docs/` before using any router API. The skill in `.agents/skills/react-router/` applies. |
+| UI library      | React 19                                                                                                          |                                                                                                                                                                   |
+| Bundler         | Vite 8                                                                                                            |                                                                                                                                                                   |
+| Language        | TypeScript (strict)                                                                                               | `.ts` / `.tsx` only. **No `.js` / `.jsx` source files.**                                                                                                          |
+| Styling         | Tailwind CSS v4 (`@tailwindcss/vite`) + **shadcn/ui** (style `base-nova`, Base UI primitives, `cn`, lucide icons) | See §7 and ADR 0003.                                                                                                                                              |
+| Validation      | Zod                                                                                                               | Every external payload (ADR 0004).                                                                                                                                |
+| Animation       | Motion (`motion/react`)                                                                                           | Only for enter/exit of unmounting content (ADR 0006).                                                                                                             |
+| Client state    | Zustand                                                                                                           | Only after URL state and local state are not enough (ADR 0009).                                                                                                   |
+| Testing         | Vitest + jsdom + Testing Library + MSW                                                                            | `vitest.config.ts`, `vitest.setup.ts` (ADR 0005).                                                                                                                 |
+| Lint / format   | ESLint (typescript-eslint, react-hooks, boundaries + TypeScript import resolver) + Prettier (Tailwind plugin)     | `eslint.config.ts`, `prettier.config.ts` (ADRs 0008, 0012).                                                                                                       |
+| Git hooks       | lefthook + commitlint                                                                                             | `lefthook.yml`, `commitlint.config.ts` (ADR 0011).                                                                                                                |
+| Package manager | **pnpm**                                                                                                          | Never use npm or yarn to install; never commit a different lockfile.                                                                                              |
 
 React Compiler packages are installed but **not enabled** until the spike in ADR 0007 passes.
 
@@ -180,7 +180,8 @@ Goal: when one piece of state changes, only the part of the DOM that shows it re
 - Booleans start with `is` / `has` / `should` / `can`. Event handlers: `handle<Event>` inside the
   component, `on<Event>` for props.
 - Files: components `PascalCase.tsx`; everything else `kebab-case.ts`; tests next to the file as
-  `*.test.ts(x)`.
+  `*.test.ts(x)`. Exception: files generated by the shadcn CLI in `app/shared/ui` keep the lowercase
+  names the CLI gives them (`button.tsx`) so `shadcn add` / `apply` can update them (ADR 0013).
 - Constants `UPPER_SNAKE_CASE`; types and interfaces `PascalCase`; no `I` prefix on interfaces.
   Ports are named by role: `RegionalPriceRepository`, `WeatherForecastGateway`.
 - Small functions, one responsibility. Early returns over nested conditionals.
@@ -202,6 +203,7 @@ Every behavior change follows this cycle. The developer makes each commit; the a
    `refactor(<scope>): <what>`.
 
 Rules:
+
 - Test behavior, not implementation details. Query the DOM by role/label/text, not by class names.
 - Domain and application code: unit tests with fake ports (in-memory implementations), no mocks of internals.
 - Infrastructure: tests with mocked HTTP responses based on **real recorded payloads** from the
@@ -245,13 +247,13 @@ Decision: `docs/adr/0010-git-branching-strategy.md`. Details: `docs/project/git-
 
 ### 12.1 Branches
 
-| Branch | Created from | Purpose | Merges into |
-|---|---|---|---|
-| `main` | — | **The only long-lived branch.** Integration branch for all finished features. | — |
-| `feature/<short-description>` | `main` | New features, screens, docs and refactors | `main` |
-| `release/<major>.<minor>` (e.g. `release/1.0`) | `main` | Prepare and publish a finished version | Tagged `v<major>.<minor>.<patch>` |
-| `bugfix/<short-description>` | `release/x.y` | Fix a bug found while validating a release, before it is published | `release/x.y`, then back to `main` |
-| `hotfix/<short-description>` | `release/x.y` | Urgent fix of a published version | `release/x.y` (new patch tag), then back to `main` |
+| Branch                                         | Created from  | Purpose                                                                       | Merges into                                        |
+| ---------------------------------------------- | ------------- | ----------------------------------------------------------------------------- | -------------------------------------------------- |
+| `main`                                         | —             | **The only long-lived branch.** Integration branch for all finished features. | —                                                  |
+| `feature/<short-description>`                  | `main`        | New features, screens, docs and refactors                                     | `main`                                             |
+| `release/<major>.<minor>` (e.g. `release/1.0`) | `main`        | Prepare and publish a finished version                                        | Tagged `v<major>.<minor>.<patch>`                  |
+| `bugfix/<short-description>`                   | `release/x.y` | Fix a bug found while validating a release, before it is published            | `release/x.y`, then back to `main`                 |
+| `hotfix/<short-description>`                   | `release/x.y` | Urgent fix of a published version                                             | `release/x.y` (new patch tag), then back to `main` |
 
 - **There is no `develop` branch.** Never create one.
 - Branch names are lowercase kebab-case after the prefix: `feature/regional-price-table`,
