@@ -5,25 +5,28 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 import { makeGetElNinoToday } from "./application/use-cases/get-el-nino-today";
 import { makeGetEnfenAlertNotice } from "./application/use-cases/get-enfen-alert-notice";
 import { makeGetEnfenStatus } from "./application/use-cases/get-enfen-status";
+import { makeGetRainRiskScenarios } from "./application/use-cases/get-rain-risk-scenarios";
 import { makeGetStrongestElNinoEvents } from "./application/use-cases/get-strongest-el-nino-events";
 import { makeGetLatestOceanAnomalies } from "./application/use-cases/get-latest-ocean-anomalies";
 import { makeGetWeeklyOceanAnomalySeries } from "./application/use-cases/get-weekly-ocean-anomaly-series";
 import { createNoaaOceanicNinoIndexRepository } from "./infrastructure/adapters/noaa-oceanic-nino-index-repository.server";
 import { createRecordedEnfenCommuniqueRepository } from "./infrastructure/adapters/recorded-enfen-communique-repository.server";
+import { createSigridRainRiskScenarioRepository } from "./infrastructure/adapters/sigrid-rain-risk-scenario-repository.server";
 import enfenCommuniqueRecords from "./infrastructure/records/enfen-communiques.json";
 import { createNoaaWeeklySeaSurfaceAnomalyRepository } from "./infrastructure/adapters/noaa-weekly-sea-surface-anomaly-repository.server";
 
 const clock = createSystemClock();
-const NOAA_FILES_TIME_TO_LIVE_IN_MILLISECONDS = 6 * 60 * 60 * 1000;
+const SOURCE_FILES_TIME_TO_LIVE_IN_MILLISECONDS = 6 * 60 * 60 * 1000;
 
 const httpClient = createCachedHttpClient({
   httpClient: createFetchHttpClient(),
-  timeToLiveInMilliseconds: NOAA_FILES_TIME_TO_LIVE_IN_MILLISECONDS,
+  timeToLiveInMilliseconds: SOURCE_FILES_TIME_TO_LIVE_IN_MILLISECONDS,
   now: Date.now,
 });
 
 const weeklyAnomalyRepository = createNoaaWeeklySeaSurfaceAnomalyRepository({ httpClient, clock });
 const oceanicNinoIndexRepository = createNoaaOceanicNinoIndexRepository({ httpClient, clock });
+const rainRiskScenarioRepository = createSigridRainRiskScenarioRepository({ httpClient, clock });
 const enfenCommuniqueRepository = createRecordedEnfenCommuniqueRepository({
   records: enfenCommuniqueRecords,
 });
@@ -38,6 +41,7 @@ const getElNinoTodayAsOf = makeGetElNinoToday({
   getWeeklyOceanAnomalySeries: makeGetWeeklyOceanAnomalySeries({ weeklyAnomalyRepository }),
   getStrongestElNinoEvents: makeGetStrongestElNinoEvents({ oceanicNinoIndexRepository }),
   getEnfenStatus,
+  getRainRiskScenarios: makeGetRainRiskScenarios({ rainRiskScenarioRepository }),
   strongestPastEventCount: STRONGEST_PAST_EVENTS_TO_COMPARE,
 });
 

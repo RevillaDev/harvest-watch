@@ -10,11 +10,11 @@ past ones and, in a later slice, the official ENFEN alert and forecast.
 
 ## Slices
 
-| Slice | Content                                                                                                                    | Sources        | Status      |
-| ----- | -------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------- |
-| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC       | Done        |
-| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (manual) | In progress |
-| 3     | Expected impact by zone (typical El Niño Costero pattern)                                                                  | Research notes | Not started |
+| Slice | Content                                                                                                                    | Sources         | Status |
+| ----- | -------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ |
+| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC        | Done   |
+| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (manual)  | Done   |
+| 3     | Zones at risk from rain today and in the next days (CENEPRED risk scenarios)                                               | CENEPRED SIGRID | Done   |
 
 ## Slice 2: source access (2026-12-13)
 
@@ -72,6 +72,53 @@ past ones and, in a later slice, the official ENFEN alert and forecast.
   ADR 0017) while the status is a watch or an alert; nothing when "no activo", not recorded, or the
   record cannot be read (it never breaks a screen). Status in words + icon, communiqué number and
   date, "may be outdated" note, link "Ver detalles" to `/el-nino`.
+
+## Slice 3: source access (2026-12-13)
+
+Decision (developer, 2026-12-13): the "impact by zone" block uses the official **CENEPRED risk
+scenarios** published in SIGRID, not the typical El Niño Costero pattern from the research notes.
+
+- `GET https://sigrid.cenepred.gob.pe/sigridv3/escenario-aviso/data-lluvia` answers JSON
+  `{ draw, recordsTotal, recordsFiltered, data: [...] }`. Checked on 2026-12-13: HTTP 200, 869 rows,
+  not sorted.
+- Each row: `id` (text digits), `inicio_vigencia` and `fin_vigencia` (`YYYY-MM-DD HH:MM:SS`, Peru
+  time), `ambito` (upper-case zone, e.g. "COSTA CENTRO Y SUR"), `id_documento`, `fuente` (internal
+  number, not shown).
+- The row has no district list: the detail is in the scenario PDF,
+  `https://sigrid.cenepred.gob.pe/sigridv3/documento/{id_documento}/descargar` (redirects to the
+  file; e.g. 23794 is "Estudio de escenario de riesgo ante el pronóstico de llovizna en la costa
+  centro y sur del 12 al 14 de diciembre del 2026").
+- Scenarios valid on 2026-12-13: 1158 "COSTA NORTE Y SIERRA NORTE Y CENTRO" and 1159 "COSTA CENTRO
+  Y SUR" (12–14 dic 2026). Already published for later: 1160 "COSTA Y SIERRA NORTE Y CENTRO"
+  (15–17 dic 2026).
+- 8 historical rows have an impossible validity: id 74 ends "82019-07-18 06:00:31" (a typo), and
+  ids 120, 130, 427, 539, 654, 713 and 960 end before they start. 861 rows are valid.
+- Some `ambito` values carry extra spaces or lower case (" SIERRA NORTE", "COSTA Y SIERRA",
+  "selva"): the adapter trims, collapses spaces and upper-cases them.
+
+### Decisions
+
+- Show the scenarios **valid today** (`inicio_vigencia` date ≤ today ≤ `fin_vigencia` date) and the
+  ones **already published for later days**, each with its zone, validity and a link to its PDF.
+  Districts are not listed: they are only in the PDF.
+- A row that fails validation is skipped, so one historical typo does not hide today's scenarios.
+  The whole payload is rejected (`InvalidSourcePayloadError`) only when its shape is wrong or no row
+  is valid.
+- Provenance: source "CENEPRED, SIGRID", kind `official`, observed at the latest `inicio_vigencia`,
+  retrieved today. The JSON goes through the same 6-hour server cache as the NOAA files (ADR 0015).
+- These scenarios follow SENAMHI rain forecasts; they are not El Niño forecasts. The card says so.
+
+### Built (slice 3)
+
+- `getRainRiskScenarios` (use case): scenarios valid today and those published for later days,
+  sorted by start date.
+- `createSigridRainRiskScenarioRepository`: reads the SIGRID list through the 6-hour cache, skips
+  invalid rows, tidies zone names, builds the PDF link; fixture
+  `__fixtures__/sigrid-escenario-aviso-data-lluvia.json` (recorded 2026-12-13, ignored by Prettier).
+- `RainRiskScenariosCard`, second block of `/el-nino` (after the ENFEN status): "Vigentes hoy" and
+  "Próximos" lists with zone, validity and "Ver escenario (PDF)" (accessible name includes the zone),
+  the note that these are not El Niño forecasts, and `SourceTag`. With nothing valid today: "Hoy no
+  hay escenarios de riesgo por lluvias vigentes." If SIGRID fails, only this block shows a notice.
 
 ## Data sources (slice 1)
 

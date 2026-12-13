@@ -2,6 +2,7 @@ import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNoti
 
 import type { ElNinoToday } from "../../application/use-cases/get-el-nino-today";
 import { EnfenStatusCard } from "../components/organisms/EnfenStatusCard";
+import { RainRiskScenariosCard } from "../components/organisms/RainRiskScenariosCard";
 import { ElNinoPeakBars } from "../components/organisms/ElNinoPeakBars";
 import { LatestOceanAnomalyCards } from "../components/organisms/LatestOceanAnomalyCards";
 import { WeeklyAnomalyChart } from "../components/organisms/WeeklyAnomalyChart";
@@ -14,7 +15,8 @@ type ElNinoTodayPageProps = {
 };
 
 export function ElNinoTodayPage({ elNinoToday }: ElNinoTodayPageProps) {
-  const { year, latestAnomalies, weeklySeries, strongestEvents, enfenStatus } = elNinoToday;
+  const { year, latestAnomalies, weeklySeries, strongestEvents, enfenStatus, rainRiskScenarios } =
+    elNinoToday;
 
   return (
     <>
@@ -31,6 +33,14 @@ export function ElNinoTodayPage({ elNinoToday }: ElNinoTodayPageProps) {
         <UnavailableDataNotice
           title="Estado oficial según el ENFEN"
           message="No pudimos leer el último comunicado registrado del ENFEN."
+        />
+      )}
+      {rainRiskScenarios.status === "available" ? (
+        <RainRiskScenariosCard rainRiskScenarios={rainRiskScenarios.data} />
+      ) : (
+        <UnavailableDataNotice
+          title="Zonas en riesgo por lluvias según CENEPRED"
+          message="No pudimos obtener los escenarios de CENEPRED. Vuelve a intentarlo en unos minutos."
         />
       )}
       {latestAnomalies.status === "available" ? (
