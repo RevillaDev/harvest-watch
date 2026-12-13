@@ -12,9 +12,19 @@ past ones and, in a later slice, the official ENFEN alert and forecast.
 
 | Slice | Content                                                                                                                    | Sources        | Status      |
 | ----- | -------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------- |
-| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC       | In progress |
-| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (PDF)    | Not started |
+| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC       | Done        |
+| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (PDF)    | Blocked     |
 | 3     | Expected impact by zone (typical El Niño Costero pattern)                                                                  | Research notes | Not started |
+
+## Slice 2: source access (2026-12-13)
+
+- `enfen.imarpe.gob.pe/comunicados/` now answers automated requests with a Cloudflare challenge
+  (HTTP 403, "Just a moment..."). The server cannot read it, and the challenge must not be bypassed.
+- gob.pe publishes some communiqués as HTML (`/institucion/imarpe/informes-publicaciones/…`, with
+  "Estado de sistema de alerta: …" in the text), but the latest there is N.° 01-2026 (15 Jan 2026);
+  the current one is N.° 21-2026 (30 Nov 2026).
+- The ICEN file listed by IGP in 2014 (`met.igp.gob.pe/datos/icen.txt`) answers 404.
+- Waiting for the developer's decision on how to get the official status.
 
 ## Data sources (slice 1)
 
