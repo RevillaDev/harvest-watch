@@ -70,6 +70,10 @@ const EVERY_BLOCK_AVAILABLE: ElNinoToday = {
   },
 };
 
+function regionHeading(region: HTMLElement) {
+  return document.getElementById(region.getAttribute("aria-labelledby") ?? "")?.textContent;
+}
+
 const UNAVAILABLE_MESSAGE =
   "No pudimos obtener los datos de NOAA. Vuelve a intentarlo en unos minutos.";
 
@@ -80,22 +84,20 @@ describe("ElNinoTodayPage", () => {
     expect(screen.getByRole("article", { name: "Niño 1+2" })).toBeInTheDocument();
     expect(screen.getByRole("img")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Eventos de El Niño" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("region", { name: "Estado oficial según el ENFEN" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Estado oficial del ENFEN" })).toBeInTheDocument();
     expect(screen.queryByText(UNAVAILABLE_MESSAGE)).not.toBeInTheDocument();
   });
 
-  it("puts the official ENFEN status and the zones at risk before the NOAA figures", () => {
+  it("opens with the key figures, then the zones at risk, then the NOAA charts", () => {
     render(<ElNinoTodayPage elNinoToday={EVERY_BLOCK_AVAILABLE} />);
 
     const regionNames = screen
       .getAllByRole("region")
-      .map((region) => region.getAttribute("aria-labelledby"))
-      .map((headingId) => document.getElementById(headingId ?? "")?.textContent);
-    expect(regionNames.slice(0, 2)).toEqual([
-      "Estado oficial según el ENFEN",
+      .map((region) => region.getAttribute("aria-label") ?? regionHeading(region));
+    expect(regionNames.slice(0, 3)).toEqual([
+      "Indicadores clave",
       "Zonas en riesgo por lluvias según CENEPRED",
+      "Anomalía semanal en 2026",
     ]);
   });
 
@@ -121,7 +123,7 @@ describe("ElNinoTodayPage", () => {
       />,
     );
 
-    expect(screen.getByRole("region", { name: "Estado oficial según el ENFEN" })).toHaveTextContent(
+    expect(screen.getByRole("article", { name: "Estado oficial del ENFEN" })).toHaveTextContent(
       "No pudimos leer el último comunicado registrado del ENFEN.",
     );
   });
