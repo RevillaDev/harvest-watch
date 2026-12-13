@@ -1,4 +1,5 @@
 import { createSystemClock } from "~/shared/infrastructure/clock/system-clock.server";
+import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http-client";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
 import { makeGetStrongestElNinoEvents } from "./application/use-cases/get-strongest-el-nino-events";
@@ -8,7 +9,13 @@ import { createNoaaOceanicNinoIndexRepository } from "./infrastructure/adapters/
 import { createNoaaWeeklySeaSurfaceAnomalyRepository } from "./infrastructure/adapters/noaa-weekly-sea-surface-anomaly-repository.server";
 
 const clock = createSystemClock();
-const httpClient = createFetchHttpClient();
+const NOAA_FILES_TIME_TO_LIVE_IN_MILLISECONDS = 6 * 60 * 60 * 1000;
+
+const httpClient = createCachedHttpClient({
+  httpClient: createFetchHttpClient(),
+  timeToLiveInMilliseconds: NOAA_FILES_TIME_TO_LIVE_IN_MILLISECONDS,
+  now: Date.now,
+});
 
 const weeklyAnomalyRepository = createNoaaWeeklySeaSurfaceAnomalyRepository({ httpClient, clock });
 const oceanicNinoIndexRepository = createNoaaOceanicNinoIndexRepository({ httpClient, clock });

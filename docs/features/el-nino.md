@@ -88,6 +88,8 @@ bars. Every block states source, period and data kind.
 
 Built so far (route `/el-nino`, section "El Niño hoy" in the header):
 
+- NOAA files go through `createCachedHttpClient` (6 hours, ADR 0015): one download per file
+  every 6 hours, shared by the three use cases.
 - `routes/el-nino.tsx` loader → `getLatestOceanAnomalies()` from `composition.server.ts` (NOAA
   weekly adapter, fetch HTTP client, Peru clock) → `ElNinoTodayPage` from the feature's `index.ts`.
 - `LatestOceanAnomalyCards` (organism): one `article` per region with the anomaly (`+6,4 °C`), the
@@ -113,8 +115,7 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
   `dic 1982 – feb 1983`); the ongoing event says "En curso", "Pico hasta ahora" and "Desde …".
   Every value is printed, so the bars need no tooltip. Source kind is `calculated`.
 - Pending: an error state when NOAA cannot be
-  reached (today the root error boundary shows), and one NOAA download per request (the loader runs
-  two use cases that read the same weekly file).
+  reached (today the root error boundary shows).
 
 ## Open questions
 
@@ -123,4 +124,4 @@ Built so far (route `/el-nino`, section "El Niño hoy" in the header):
   Oceanic Niño Index (RONI) is used for official ENSO monitoring; the ONI table (now ERSSTv6) is kept
   for historical purposes. Decide whether the comparison uses ONI, RONI or both.
   Decision 2026-12-13 (developer): the peak comparison uses the **ONI**; RONI may be added later.
-- Caching of NOAA files on the server (ADR 0004): one fetch per day is enough for both files.
+- Caching of NOAA files: decided in ADR 0015 (in-memory, 6 hours).

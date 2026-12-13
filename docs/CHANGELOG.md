@@ -4,6 +4,16 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: 6-hour server cache for noaa files
+
+- ADR 0015 (Accepted): in-memory cache of source files in the server process.
+- `app/shared/infrastructure/http/cached-http-client.ts`: `createCachedHttpClient` wraps an
+  `HttpClient`; keeps each URL's text for a time to live, shares concurrent downloads and does not
+  keep failures.
+- `el-nino` composition sends NOAA downloads through it with a 6-hour time to live.
+- Real-data check: two runs of the three `/el-nino` use cases downloaded `wksst9120.for` and
+  `oni.ascii.txt` once each; the second run took 49 ms (first 1 872 ms) with the same figures.
+
 ## 2026-12-13 — feat: el niño peak bars from the oni
 
 - `ElNinoPeakBars` organism and `short-month-names.ts` (shared by the chart and the bars).
