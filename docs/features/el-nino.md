@@ -1,0 +1,74 @@
+# Feature: `el-nino` — El Niño today
+
+Folder: `app/features/el-nino/` · Route: `/el-nino` · Screen: "El Niño hoy" (screen 2 of the reference canvas).
+
+## Purpose
+
+Answer the first product question: **what is the state of El Niño today?** Show how warm the sea is
+off Peru and in the central Pacific, how fast it is changing, how strong this event is compared with
+past ones and, in a later slice, the official ENFEN alert and forecast.
+
+## Slices
+
+| Slice | Content                                                                                                                    | Sources        | Status      |
+| ----- | -------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------- |
+| 1     | Latest weekly anomaly (Niño 1+2, Niño 3.4) with weekly change; weekly anomaly chart for the year; ONI peaks of past events | NOAA CPC       | In progress |
+| 2     | ENFEN official status, magnitude and forecast timeline; alert banner in the app shell                                      | ENFEN (PDF)    | Not started |
+| 3     | Expected impact by zone (typical El Niño Costero pattern)                                                                  | Research notes | Not started |
+
+## Data sources (slice 1)
+
+| Data                                   | Source   | Access                                         | Format                                           | Kind       | Frequency |
+| -------------------------------------- | -------- | ---------------------------------------------- | ------------------------------------------------ | ---------- | --------- |
+| Weekly sea surface temperature anomaly | NOAA CPC | `cpc.ncep.noaa.gov/data/indices/wksst9120.for` | Fixed-width text, base period 1991–2020          | official   | Weekly    |
+| Oceanic Niño Index (ONI)               | NOAA CPC | `cpc.ncep.noaa.gov/data/indices/oni.ascii.txt` | Whitespace-separated text (`SEAS YR TOTAL ANOM`) | official   | Monthly   |
+| Peak ONI of each El Niño event         | —        | Derived from the ONI series                    | —                                                | calculated | Monthly   |
+
+Format notes:
+
+- `wksst9120.for`: four header lines, then one row per week centered on a Wednesday
+  (`02DEC2026`). Each region has `SST` and `SSTA`; a negative anomaly is glued to the SST
+  (`20.6-0.1`), so the row is parsed with a regular expression, not by splitting on spaces.
+- `oni.ascii.txt`: one row per overlapping 3-month season (`DJF`, `JFM` … `NDJ`) and year; the
+  season is dated by its middle month.
+- An El Niño event follows NOAA's definition: ONI at or above +0.5 °C for at least five consecutive
+  overlapping seasons. Its peak is the highest ONI in that run.
+
+## Domain
+
+Shared (`app/shared/domain`):
+
+- `CalendarDate` — a day without time zone (`YYYY-MM-DD`); weekly and monthly data are dated by day.
+- `DataProvenance` — source, reference date and kind (`official`, `model`, `calculated`) carried by
+  every figure; tells whether the data is stale for a given maximum age.
+
+Feature (`app/features/el-nino/domain`), planned:
+
+- `NinoRegion` (`nino-1-2`, `nino-3-4`), `WeeklySeaSurfaceAnomaly`, `OceanicNinoIndexSeason`.
+- Service: find El Niño events and their peak ONI in an ONI series.
+
+## Use cases (planned)
+
+| Use case                      | Returns                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| `getLatestOceanAnomalies`     | Latest week for Niño 1+2 and Niño 3.4: anomaly, change vs previous week, provenance |
+| `getWeeklyOceanAnomalySeries` | Weekly anomalies of both regions for a year, with provenance                        |
+| `getStrongestElNinoEvents`    | Past events with their peak ONI, plus the current event if one is under way         |
+
+## Ports and adapters (planned)
+
+| Port                                | Adapter                                                 | Notes                                              |
+| ----------------------------------- | ------------------------------------------------------- | -------------------------------------------------- |
+| `WeeklySeaSurfaceAnomalyRepository` | `NoaaWeeklySeaSurfaceAnomalyRepository` (`*.server.ts`) | Parses `wksst9120.for`; fixture recorded from NOAA |
+| `OceanicNinoIndexRepository`        | `NoaaOceanicNinoIndexRepository` (`*.server.ts`)        | Parses `oni.ascii.txt`; fixture recorded from NOAA |
+
+## Screen (slice 1)
+
+KPI cards for Niño 1+2 and Niño 3.4 (value, unit, weekly change, source and date), the weekly anomaly
+line chart (Niño 1+2 orange, Niño 3.4 blue, dashed reference at +3.0 °C), and the ONI peak comparison
+bars. Every block states source, period and data kind.
+
+## Open questions
+
+- Staleness limits: proposed 14 days for weekly NOAA data and 45 days for ONI.
+- Caching of NOAA files on the server (ADR 0004): one fetch per day is enough for both files.
