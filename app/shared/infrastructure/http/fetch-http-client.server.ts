@@ -1,6 +1,8 @@
 import { type HttpClient, HttpRequestError } from "./http-client";
 
 const DEFAULT_TIMEOUT_IN_MILLISECONDS = 15_000;
+const DEFAULT_CHARSET = "utf-8";
+const CHARSET_PATTERN = /charset=["']?([\w-]+)/i;
 
 type FetchHttpClientOptions = {
   timeoutInMilliseconds?: number;
@@ -15,7 +17,12 @@ export function createFetchHttpClient({
       if (!response.ok) {
         throw new HttpRequestError(url, response.status);
       }
-      return response.text();
+      const charset = declaredCharset(response.headers.get("Content-Type"));
+      return new TextDecoder(charset).decode(await response.arrayBuffer());
     },
   };
+}
+
+function declaredCharset(contentType: string | null): string {
+  return CHARSET_PATTERN.exec(contentType ?? "")?.[1] ?? DEFAULT_CHARSET;
 }
