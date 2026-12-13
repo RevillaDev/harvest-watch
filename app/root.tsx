@@ -12,7 +12,10 @@ import { AppShell } from "~/shared/ui/templates/AppShell";
 import type { Route } from "./+types/root";
 import "./app.css";
 
-const SITE_SECTIONS = [{ label: "Panel nacional", href: "/" }] as const;
+const SITE_SECTIONS = [
+  { label: "Panel nacional", href: "/" },
+  { label: "El Niño hoy", href: "/el-nino" },
+] as const;
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (

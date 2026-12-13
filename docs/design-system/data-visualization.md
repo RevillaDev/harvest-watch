@@ -12,6 +12,7 @@
    | 2    | `--chart-2`  | `#f47230` orange     | `#e76624` orange    |
    | 3    | `--chart-3`  | `#00b894` aqua       | `#00a888` aqua      |
 
+   The values are set in `app/app.css` (2026-12-13; until then the shadcn grays were still there).
    Both pass the palette validator (lightness band, chroma, color-blind separation ΔE 12.6 light /
    12.8 dark, normal-vision ΔE ≥ 27). In light mode orange and aqua are below 3:1 contrast on white,
    so lines must have **direct labels** or a table view; in dark mode all three clear 3:1.

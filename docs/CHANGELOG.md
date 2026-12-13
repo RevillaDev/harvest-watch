@@ -4,6 +4,130 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: el niño hoy keeps working when noaa does not answer
+
+- `getElNinoToday` use case: three reads at once; a failed one becomes an `unavailable` block.
+- `UnavailableDataNotice` molecule; `ElNinoTodayPage` shows it in place of the failed block.
+- `/el-nino` loader calls only `getElNinoToday()`.
+- Real-data check: with the real weekly file and the ONI download forced to fail (503), the page
+  rendered the cards (+6,4 °C) and the 2026 chart, and the notice in "Picos de El Niño según el ONI".
+  With NOAA answering, the browser shows the three blocks and no notice.
+
+## 2026-12-13 — feat: 6-hour server cache for noaa files
+
+- ADR 0015 (Accepted): in-memory cache of source files in the server process.
+- `app/shared/infrastructure/http/cached-http-client.ts`: `createCachedHttpClient` wraps an
+  `HttpClient`; keeps each URL's text for a time to live, shares concurrent downloads and does not
+  keep failures.
+- `el-nino` composition sends NOAA downloads through it with a 6-hour time to live.
+- Real-data check: two runs of the three `/el-nino` use cases downloaded `wksst9120.for` and
+  `oni.ascii.txt` once each; the second run took 49 ms (first 1 872 ms) with the same figures.
+
+## 2026-12-13 — feat: el niño peak bars from the oni
+
+- `ElNinoPeakBars` organism and `short-month-names.ts` (shared by the chart and the bars).
+- `/el-nino` loader adds the 4 strongest past events and the ongoing one (`composition.server.ts`
+  wires the NOAA ONI adapter). Decision: the comparison uses the ONI, not the RONI.
+- Real-data check in the browser (desktop light, 375 px dark): peaks +2,1 (DJF 1983), +2,4 (NDJ 1997),
+  +2,6 (NDJ 2015), +2,0 (NDJ 2023) and +2,7 (SON 2026, ongoing) match NOAA's ONI table.
+
+## 2026-12-13 — feat: explore chart weeks with keyboard and pointer
+
+- `WeeklyAnomalyChart`: `role="slider"` week explorer with crosshair, dots and tooltip; arrows,
+  Home and End; nearest week to the pointer or touch.
+- Real-data check in the browser (desktop light, 375 px dark): hover on 1 jul 2026 shows +3,3 / +1,7
+  and End + 2× ← shows 18 nov 2026 +5,7 / +3,3, as in the live NOAA file.
+
+## 2026-12-13 — docs: agent creates branches and commits each step
+
+- `CLAUDE.md` §3, §9, §12.2, §12.3, §14: the agent creates the branch a task needs and commits each
+  TDD step with a Conventional Commits message (no `Co-Authored-By` or other trailers). It never
+  pushes, merges, rebases, amends, tags or opens pull requests; the developer pushes and opens the
+  PRs. The agent stops only for the developer's decisions, unclear failures or a branch ready for PR.
+
+## 2026-12-13 — feat: weekly ocean anomaly chart on el niño hoy
+
+- `WeeklyAnomalyChart` organism (SVG, legend, direct end labels, 0 °C reference, table view,
+  source and period) and `nino-region-labels.ts` shared by the cards and the chart.
+- `app/app.css`: `--chart-1..3` now hold the validated blue, orange and aqua of
+  `data-visualization.md` in both themes (they were still shadcn grays).
+- `/el-nino` loader also returns the current year's weekly series.
+- Decision: no +3.0 °C reference line (ENFEN thresholds apply to the 3-month ICEN, not weekly data).
+- Real-data check in the browser (light, dark, 375 px): 48 weeks of 2026, rows 7 ene (−0,6 / −0,7),
+  27 may (+2,2 / +1,0) and 2 dic (+6,4 / +3,5) match the live NOAA file.
+
+## 2026-12-13 — feat: el niño hoy screen with latest ocean anomaly cards
+
+- Route `/el-nino` (`app/routes/el-nino.tsx`) and header section "El Niño hoy".
+- `el-nino` feature: `composition.server.ts` (NOAA weekly adapter, fetch client, Peru clock),
+  public `index.ts`, `ElNinoTodayPage` and `LatestOceanAnomalyCards`.
+- Real-data check in the browser (light, dark, 375 px): Niño 1+2 `+6,4 °C`, `+0,5`; Niño 3.4
+  `+3,5 °C`, `+0,1`; week of 2 dic 2026; `Fuente: NOAA CPC · 2 dic 2026 · Dato oficial`.
+
+## 2026-12-13 — feat: spanish number and date formats and source tag
+
+- `app/shared/lib/format-decimal.ts`, `format-date.ts`: es-PE formats without `Intl` (same text on
+  server and browser): `+6,4`, `−0,6`, `0,0`; `2 dic 2026`, `2 set 1981`.
+- `SourceTag` molecule: source, date and data kind in words on every figure.
+- Real-data check: latest NOAA week rendered as `+6,4 °C · cambio +0,5 · semana del 2 dic 2026`
+  and `Fuente: NOAA CPC · 2 dic 2026 · Dato oficial`; January 2026 negatives as `−0,6`, `−0,7`.
+
+## 2026-12-13 — fix: el niño events compare the rounded oni with the threshold
+
+- `findElNinoEvents` rounds the ONI to 0.1 °C before comparing it with +0.5 °C, as NOAA's episode
+  table does; AMJ 2023 and MAM 2026 (+0.46) now start their events. Peak keeps two decimals.
+- Real-data check: the 246 warm seasons found in the live NOAA file match the red cells of NOAA's
+  ONI table one by one; strongest events 1982-83, 1997-98, 2014-16, 2023-24 and 2026 (ongoing).
+
+## 2026-12-13 — feat: noaa adapters, http client, peru clock and provenance dates
+
+- `DataProvenance`: `referenceDate` renamed `observedAt`; `retrievedAt` added (day the source was
+  read). Staleness is measured from `observedAt`. ADR 0004 note added.
+- `Clock` port (`app/shared/domain/ports/clock.ts`) and `createSystemClock` (today in Peru time).
+- `HttpClient` port with `createFetchHttpClient` (native `fetch`, timeout, `HttpRequestError`);
+  `InvalidSourcePayloadError` for payloads that fail validation.
+- `el-nino` infrastructure: NOAA weekly SST and ONI adapters, text readers with Zod row schemas,
+  full NOAA files recorded as fixtures; tests with MSW (`onUnhandledFrame: "error"`, MSW 3 name).
+- Real-data check: weekly file 4 724 readings, latest 2026-12-02 (Niño 1+2 +6.4 °C, +0.5 in a week;
+  Niño 3.4 +3.5 °C, +0.1); ONI 922 seasons, SON 2026 +2.73. Mismatch found: NOAA's episode table
+  uses the ONI rounded to 0.1 °C, so events start one season earlier than `findElNinoEvents` says
+  (next red test). NOAA now uses RONI as the official index (NWS PNS 26-05), noted as open question.
+
+## 2026-12-13 — docs: verify built work with real data
+
+- `CLAUDE.md` §9.1 (new) and §14: after every green step the agent runs what was built against the
+  real source or in the browser (light, dark, phone width), compares with the expected result and
+  reports it in the hand-off; a mismatch becomes a new red test.
+
+## 2026-12-13 — feat: el niño use cases for ocean anomalies and events
+
+- Ports in `app/features/el-nino/domain/ports`: `WeeklySeaSurfaceAnomalyRepository`,
+  `OceanicNinoIndexRepository`; each returns its data with its provenance.
+- Use cases in `app/features/el-nino/application/use-cases`, built with `make…` factories that
+  receive the ports:
+  - `getLatestOceanAnomalies` — latest week of Niño 1+2 and Niño 3.4, provenance, stale after 14 days;
+  - `getWeeklyOceanAnomalySeries` — one chronological series per region for a year;
+  - `getStrongestElNinoEvents` — strongest past events by peak ONI plus the ongoing one, oldest first,
+    labelled `calculated`.
+
+## 2026-12-13 — feat: el niño domain for weekly anomaly and events
+
+- `app/features/el-nino/domain`: `NinoRegion` (`nino-1-2`, `nino-3-4`), `WeeklySeaSurfaceAnomaly`,
+  `OceanicNinoIndexSeason` (12 overlapping seasons, `DJF` … `NDJ`).
+- `summarizeLatestWeek`: latest weekly anomaly of a region and its change from the previous week,
+  rounded to 0.1 °C; no change when that week is missing.
+- `findElNinoEvents`: NOAA definition (ONI ≥ +0.5 °C for at least five consecutive seasons), with
+  first, last and peak season, and whether the event reaches the latest season (ongoing).
+
+## 2026-12-13 — feat: calendar date and data provenance value objects
+
+- `app/shared/domain/value-objects/calendar-date.ts`: day without time zone (`YYYY-MM-DD`),
+  rejects impossible days, counts days between dates, formats back to ISO.
+- `app/shared/domain/value-objects/data-provenance.ts`: source, reference date and kind
+  (`official`, `model`, `calculated`) of every figure; rejects an empty source; tells whether data
+  is stale for a maximum age, with today passed in (no clock in the domain).
+- `docs/features/el-nino.md` added (slice 1: NOAA CPC weekly anomaly and ONI).
+
 ## 2026-12-13 — feat: app shell with section navigation
 
 - `AppShell` template, `SiteHeader` and `SiteFooter` organisms in `app/shared/ui`, with tests

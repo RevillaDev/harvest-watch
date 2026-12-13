@@ -38,11 +38,13 @@ and the developer has installed it.**
 
 ## 3. Golden rules for the agent
 
-1. **Never commit, push, merge, rebase or amend.** Every change is reviewed by the developer, who
-   makes the commits. When a step is ready, stop and tell the developer what to commit and the
-   suggested message in Conventional Commits format (see §12).
+1. **Create branches and commit by the rules; never push, merge, rebase, amend or open PRs.** The
+   agent creates the branch the task needs (§12) and commits each finished step with a
+   Conventional Commits message (§12.3). The developer reviews the branch, pushes it and opens the
+   pull request on the remote. Commit messages carry only header, optional body and the footers of
+   §12.3: **no `Co-Authored-By` or any other trailer or signature.** Never skip Git hooks.
 2. **Never install, add or upgrade a dependency on your own.** Suggest it (see §10) and wait.
-3. **TDD always** (see §9): red first, stop for the red commit, then green, stop for the green commit.
+3. **TDD always** (see §9): red first and commit it, then green and commit it.
 4. **Document every change** in `docs/` in the same change (see §11).
 5. **No comments in code** unless the logic is genuinely complex (an algorithm, a non-obvious
    business rule, a workaround with a link to its reason). Names must make comments unnecessary.
@@ -192,15 +194,19 @@ Goal: when one piece of state changes, only the part of the DOM that shows it re
 
 ## 9. TDD workflow (red → green → refactor)
 
-Every behavior change follows this cycle. The developer makes each commit; the agent stops at each step.
+Every behavior change follows this cycle. The agent commits each step and goes on to the next one.
 
-1. **Red**: write the smallest failing test that describes the behavior. Run it and show it fails for
-   the expected reason. **Stop.** Ask the developer to review and commit, suggesting:
-   `test(<scope>): red - <behavior>`
-2. **Green**: write the minimum code to pass. Run the full test suite and the type check. **Stop.**
-   Suggest: `feat(<scope>): green - <behavior>` (or `fix(...)`).
-3. **Refactor** (optional): improve names/structure with tests green. **Stop.** Suggest:
+1. **Red**: write the smallest failing test that describes the behavior. Run it and check it fails for
+   the expected reason. Commit: `test(<scope>): red - <behavior>`.
+2. **Green**: write the minimum code to pass. Run the full test suite, the type check, lint and
+   format check, then **verify the result with real data** (§9.1). Commit:
+   `feat(<scope>): green - <behavior>` (or `fix(...)`).
+3. **Refactor** (optional): improve names/structure with tests green. Commit:
    `refactor(<scope>): <what>`.
+
+The agent stops and asks only when a decision is the developer's (product, data source, architecture,
+dependency), when a check fails and the fix is not clear, or when the branch is ready for a pull
+request.
 
 Rules:
 
@@ -212,6 +218,25 @@ Rules:
   Route-level behavior is covered by E2E tests, not unit tests (React Router testing guide).
 - Test stack: ADR 0005. Import test APIs explicitly (`import { describe, it, expect } from "vitest"`);
   jest-dom matchers and DOM cleanup are loaded by `vitest.setup.ts`.
+
+### 9.1 Verification with real data (after every green step)
+
+Automated tests use fakes and recorded payloads; they do not prove the built piece works against the
+real world. After every green step, run what was built for real and compare with what is expected:
+
+- **Infrastructure adapters**: call the real source once (a throw-away script outside the repo,
+  never committed; respect polite use of the source) and check that the mapped result matches the
+  source: latest value, its date, row count, provenance.
+- **Application / use cases**: once real adapters exist, run the use case with them and check the
+  returned figures against the source.
+- **Presentation**: open the screen in the browser (dev server), in light and dark mode and at phone
+  width; check that every figure shows its source, date and data kind and matches the source.
+- **Domain**: pure logic has nothing external to call; check it with the real values it will receive
+  (e.g. the latest real data) when they are at hand.
+
+Report in the hand-off note what was run, the values observed and whether they match the expected
+result. If something could not be verified (source down, no real adapter yet), say so explicitly.
+A mismatch is never patched silently: it becomes a new red test.
 
 ## 10. Dependencies
 
@@ -267,10 +292,13 @@ Decision: `docs/adr/0010-git-branching-strategy.md`. Details: `docs/project/git-
 ### 12.2 Rules for the agent
 
 - Before the first file edit of a task, check the current branch. If it is `main` or a `release/*`
-  branch, propose the correct branch type and name from the table above (features from `main`;
-  bugfix/hotfix from the affected `release/x.y`) and wait for the developer's answer.
-- The agent may create and switch to the branch the developer approved. It never deletes, renames,
-  merges, rebases, pushes or tags branches, and never commits (see §3).
+  branch, create and switch to the correct branch from the table above (features from `main`;
+  bugfix/hotfix from the affected `release/x.y`) and tell the developer its name.
+- The agent commits on that branch (see §3 and §12.3). It never deletes, renames, merges, rebases,
+  pushes or tags branches, never amends, and never opens pull requests: the developer pushes and
+  opens them on the remote.
+- One commit per finished step, with only the files of that step. Each commit must pass the Git
+  hooks; if a hook fails, fix the cause and make a new commit attempt (never `--no-verify`).
 
 ### 12.3 Commit messages: Conventional Commits 1.0.0
 
@@ -297,7 +325,8 @@ Decision: `docs/adr/0010-git-branching-strategy.md`. Details: `docs/project/git-
   - `fix(emergencies): parse indeci csv with latin-1 encoding`
   - `build(deps): add zod for external payload validation`
   - `docs(adr): accept 0005 testing stack`
-- Every hand-off note from the agent ends with the suggested commit message in this format.
+- Every hand-off note from the agent lists the commits it made (hash and header).
+- No `Co-Authored-By`, `Signed-off-by` or any other trailer, signature or tool attribution.
 - Messages and branch names are validated by Git hooks (`lefthook.yml`, ADR 0011): `commit-msg`
   runs commitlint, `pre-push` checks the branch name. New scopes are added to `commitlint.config.ts`.
 
@@ -321,6 +350,7 @@ pnpm format:check # prettier --check
 ## 14. Definition of done
 
 - [ ] Tests written first (red), now green; full suite passes.
+- [ ] Result verified with real data (§9.1) and reported in the hand-off note.
 - [ ] `pnpm typecheck` and `pnpm lint` pass.
 - [ ] Dependency rule respected; feature exposes only its `index.ts`.
 - [ ] No new `.css`/`.js` files; Tailwind tokens only.
@@ -328,4 +358,5 @@ pnpm format:check # prettier --check
 - [ ] Every displayed figure has source, date and data kind.
 - [ ] `docs/` updated (changelog + ADR/feature doc if relevant).
 - [ ] Work is on the right branch type (`feature/*` from `main`; `bugfix/*` or `hotfix/*` from `release/x.y`).
-- [ ] Nothing committed by the agent; hand-off note with a suggested Conventional Commits message.
+- [ ] Each step committed by the agent with a Conventional Commits message and no trailers;
+      nothing pushed; hand-off note lists the commits.
