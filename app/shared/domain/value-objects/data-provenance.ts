@@ -6,7 +6,8 @@ export type DataKind = (typeof DATA_KINDS)[number];
 
 export type DataProvenance = Readonly<{
   source: string;
-  referenceDate: CalendarDate;
+  observedAt: CalendarDate;
+  retrievedAt: CalendarDate;
   kind: DataKind;
 }>;
 
@@ -22,7 +23,12 @@ export function createDataProvenance(input: DataProvenance): DataProvenance {
   if (source === "") {
     throw new InvalidDataProvenanceError("the source is empty");
   }
-  return { source, referenceDate: input.referenceDate, kind: input.kind };
+  return {
+    source,
+    observedAt: input.observedAt,
+    retrievedAt: input.retrievedAt,
+    kind: input.kind,
+  };
 }
 
 type StalenessCheck = {
@@ -34,5 +40,5 @@ export function isDataStale(
   provenance: DataProvenance,
   { today, maxAgeInDays }: StalenessCheck,
 ): boolean {
-  return countDaysBetween(provenance.referenceDate, today) > maxAgeInDays;
+  return countDaysBetween(provenance.observedAt, today) > maxAgeInDays;
 }
