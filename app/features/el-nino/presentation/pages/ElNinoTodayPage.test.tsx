@@ -1,0 +1,108 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import type { ElNinoToday } from "../../application/use-cases/get-el-nino-today";
+import { ElNinoTodayPage } from "./ElNinoTodayPage";
+
+const LATEST_WEEK = { year: 2026, month: 12, day: 2 };
+
+const NOAA_PROVENANCE = {
+  source: "NOAA CPC",
+  observedAt: LATEST_WEEK,
+  retrievedAt: { year: 2026, month: 12, day: 13 },
+  kind: "official",
+} as const;
+
+const EVERY_BLOCK_AVAILABLE: ElNinoToday = {
+  year: 2026,
+  latestAnomalies: {
+    status: "available",
+    data: {
+      regions: [
+        {
+          region: "nino-1-2",
+          weekCenter: LATEST_WEEK,
+          anomalyCelsius: 6.4,
+          changeFromPreviousWeekCelsius: 0.5,
+        },
+      ],
+      provenance: NOAA_PROVENANCE,
+      isStale: false,
+    },
+  },
+  weeklySeries: {
+    status: "available",
+    data: {
+      series: [
+        { region: "nino-1-2", points: [{ weekCenter: LATEST_WEEK, anomalyCelsius: 6.4 }] },
+        { region: "nino-3-4", points: [{ weekCenter: LATEST_WEEK, anomalyCelsius: 3.5 }] },
+      ],
+      provenance: NOAA_PROVENANCE,
+    },
+  },
+  strongestEvents: {
+    status: "available",
+    data: {
+      events: [
+        {
+          firstSeason: { season: "MAM", year: 2026, anomalyCelsius: 0.46 },
+          lastSeason: { season: "SON", year: 2026, anomalyCelsius: 2.73 },
+          peakSeason: { season: "SON", year: 2026, anomalyCelsius: 2.73 },
+          isOngoing: true,
+        },
+      ],
+      provenance: { ...NOAA_PROVENANCE, kind: "calculated" },
+    },
+  },
+};
+
+const UNAVAILABLE_MESSAGE =
+  "No pudimos obtener los datos de NOAA. Vuelve a intentarlo en unos minutos.";
+
+describe("ElNinoTodayPage", () => {
+  it("shows every block when NOAA answered", () => {
+    render(<ElNinoTodayPage elNinoToday={EVERY_BLOCK_AVAILABLE} />);
+
+    expect(screen.getByRole("article", { name: "Niño 1+2" })).toBeInTheDocument();
+    expect(screen.getByRole("img")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Eventos de El Niño" })).toBeInTheDocument();
+    expect(screen.queryByText(UNAVAILABLE_MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it("names the block that could not be read and keeps the others", () => {
+    render(
+      <ElNinoTodayPage
+        elNinoToday={{ ...EVERY_BLOCK_AVAILABLE, weeklySeries: { status: "unavailable" } }}
+      />,
+    );
+
+    const weeklyBlock = screen.getByRole("region", { name: "Anomalía semanal en 2026" });
+    expect(weeklyBlock).toHaveTextContent(UNAVAILABLE_MESSAGE);
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Niño 1+2" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Eventos de El Niño" })).toBeInTheDocument();
+  });
+
+  it("shows a notice for each block when NOAA did not answer at all", () => {
+    render(
+      <ElNinoTodayPage
+        elNinoToday={{
+          year: 2026,
+          latestAnomalies: { status: "unavailable" },
+          weeklySeries: { status: "unavailable" },
+          strongestEvents: { status: "unavailable" },
+        }}
+      />,
+    );
+
+    for (const blockName of [
+      "Anomalía de la última semana",
+      "Anomalía semanal en 2026",
+      "Picos de El Niño según el ONI",
+    ]) {
+      expect(
+        within(screen.getByRole("region", { name: blockName })).getByText(UNAVAILABLE_MESSAGE),
+      ).toBeInTheDocument();
+    }
+  });
+});
