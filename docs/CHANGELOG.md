@@ -4,6 +4,16 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: enfen alert banner on every screen
+
+- `el-nino`: `getEnfenAlertNotice` use case and `EnfenAlertBanner`, exported from `index.ts`;
+  `composition.server.ts` exposes `getEnfenAlertNotice`. Status chip styles shared with
+  `EnfenStatusCard` in `enfen-alert-status-presentation.ts`.
+- `app/root.tsx`: `loader` reads the notice and renders the banner in the `AppShell` notice slot.
+- Checked on the dev server with a local sample record (never committed): banner on `/` (desktop,
+  light) and `/el-nino` (375 px, dark); an invalid record shows no banner and both screens answer
+  200, with the card notice on `/el-nino`; the committed empty record shows no banner.
+
 ## 2026-12-13 — docs: root layout may read feature public apis
 
 - ADR 0017 (Accepted): `app/root.tsx` may import feature `index.ts` and `composition.server.ts`, like

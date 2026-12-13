@@ -3,6 +3,7 @@ import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
 import { makeGetElNinoToday } from "./application/use-cases/get-el-nino-today";
+import { makeGetEnfenAlertNotice } from "./application/use-cases/get-enfen-alert-notice";
 import { makeGetEnfenStatus } from "./application/use-cases/get-enfen-status";
 import { makeGetStrongestElNinoEvents } from "./application/use-cases/get-strongest-el-nino-events";
 import { makeGetLatestOceanAnomalies } from "./application/use-cases/get-latest-ocean-anomalies";
@@ -29,14 +30,21 @@ const enfenCommuniqueRepository = createRecordedEnfenCommuniqueRepository({
 
 const STRONGEST_PAST_EVENTS_TO_COMPARE = 4;
 
+const getEnfenStatus = makeGetEnfenStatus({ enfenCommuniqueRepository });
+const getEnfenAlertNoticeAsOf = makeGetEnfenAlertNotice({ getEnfenStatus });
+
 const getElNinoTodayAsOf = makeGetElNinoToday({
   getLatestOceanAnomalies: makeGetLatestOceanAnomalies({ weeklyAnomalyRepository }),
   getWeeklyOceanAnomalySeries: makeGetWeeklyOceanAnomalySeries({ weeklyAnomalyRepository }),
   getStrongestElNinoEvents: makeGetStrongestElNinoEvents({ oceanicNinoIndexRepository }),
-  getEnfenStatus: makeGetEnfenStatus({ enfenCommuniqueRepository }),
+  getEnfenStatus,
   strongestPastEventCount: STRONGEST_PAST_EVENTS_TO_COMPARE,
 });
 
 export function getElNinoToday() {
   return getElNinoTodayAsOf({ today: clock.today() });
+}
+
+export function getEnfenAlertNotice() {
+  return getEnfenAlertNoticeAsOf({ today: clock.today() });
 }

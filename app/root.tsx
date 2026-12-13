@@ -7,6 +7,8 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { EnfenAlertBanner } from "~/features/el-nino";
+import { getEnfenAlertNotice } from "~/features/el-nino/composition.server";
 import { AppShell } from "~/shared/ui/templates/AppShell";
 
 import type { Route } from "./+types/root";
@@ -16,6 +18,10 @@ const SITE_SECTIONS = [
   { label: "Panel nacional", href: "/" },
   { label: "El Niño hoy", href: "/el-nino" },
 ] as const;
+
+export async function loader() {
+  return { enfenAlertNotice: await getEnfenAlertNotice() };
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -35,9 +41,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+export default function App({ loaderData }: Route.ComponentProps) {
+  const { enfenAlertNotice } = loaderData;
+
   return (
-    <AppShell sections={SITE_SECTIONS}>
+    <AppShell
+      sections={SITE_SECTIONS}
+      notice={enfenAlertNotice ? <EnfenAlertBanner notice={enfenAlertNotice} /> : null}
+    >
       <Outlet />
     </AppShell>
   );

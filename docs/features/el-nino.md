@@ -68,8 +68,10 @@ past ones and, in a later slice, the official ENFEN alert and forecast.
   `SourceTag` and "Transcrito del documento oficial el …". With no record: "Todavía no se ha
   registrado un comunicado del ENFEN."
 - The record file starts empty: the developer adds N.° 21-2026 (or the next one) from the PDF.
-- Pending: the alert banner in the app shell (the root layout may not import features today, so it
-  needs an architecture decision).
+- `getEnfenAlertNotice` + `EnfenAlertBanner`: on every screen (root `loader`, `AppShell` notice slot,
+  ADR 0017) while the status is a watch or an alert; nothing when "no activo", not recorded, or the
+  record cannot be read (it never breaks a screen). Status in words + icon, communiqué number and
+  date, "may be outdated" note, link "Ver detalles" to `/el-nino`.
 
 ## Data sources (slice 1)
 
