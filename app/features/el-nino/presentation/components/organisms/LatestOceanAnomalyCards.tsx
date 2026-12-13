@@ -6,13 +6,9 @@ import { formatSignedDecimal } from "~/shared/lib/format-decimal";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type { LatestOceanAnomalies } from "../../../application/use-cases/get-latest-ocean-anomalies";
+import { NINO_REGION_LABELS } from "../nino-region-labels";
 
 type LatestWeeklyAnomaly = LatestOceanAnomalies["regions"][number];
-
-const NINO_REGION_LABELS: Record<LatestWeeklyAnomaly["region"], { name: string; area: string }> = {
-  "nino-1-2": { name: "Niño 1+2", area: "Frente a la costa norte del Perú y Ecuador" },
-  "nino-3-4": { name: "Niño 3.4", area: "Pacífico ecuatorial central" },
-};
 
 type LatestOceanAnomalyCardsProps = {
   latestAnomalies: LatestOceanAnomalies;
