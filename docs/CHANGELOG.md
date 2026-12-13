@@ -4,6 +4,18 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: app shell with section navigation
+
+- `AppShell` template, `SiteHeader` and `SiteFooter` organisms in `app/shared/ui`, with tests
+  (`createRoutesStub`): product name links home, "Secciones" navigation marks the current page,
+  optional `notice` slot above the content.
+- `app/root.tsx`: wraps every route in `AppShell`, `lang="es-PE"`, error messages in Spanish.
+- `app/app.css` (ADR 0014): `dark` variant and dark tokens follow `prefers-color-scheme`;
+  `color-scheme: light dark`; template `html, body` background rule removed; `--page` token added.
+- Home route shows the "Panel nacional" placeholder; template welcome screen (`app/welcome/`) and its
+  lint ignore removed. Logo added as `public/logo.svg`.
+- `docs/design-system/overview.md`: component inventory split into built and planned.
+
 ## 2026-12-13 — docs: light and dark theme tokens
 
 - ADR 0014 proposed: UI chrome on shadcn `neutral`, plus Harvest Watch tokens (`--page`, `--status-*`,

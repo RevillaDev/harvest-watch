@@ -53,7 +53,6 @@ export default defineConfig([
         typescript: { project: "./tsconfig.json" },
         node: { extensions: [".ts", ".tsx", ".d.ts"] },
       },
-      "boundaries/ignore": ["app/welcome/**"],
       "boundaries/elements": [
         ...featureLayerElements,
         ...sharedAreaElements,
