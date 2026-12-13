@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { formatMonthName, formatShortDate } from "~/shared/lib/format-date";
 
 import type { EnfenAlertNotice } from "../../../application/use-cases/get-enfen-alert-notice";
-import { COASTAL_EVENT_MAGNITUDE_LABELS } from "../coastal-event-magnitude-labels";
+import { COASTAL_EVENT_MAGNITUDE_PRESENTATION } from "../coastal-event-magnitude-presentation";
 import { ALERT_STATUS_PRESENTATION } from "../enfen-alert-status-presentation";
 
 type EnfenAlertBannerProps = {
@@ -49,6 +49,6 @@ function describeMagnitude({
   magnitude,
   until,
 }: NonNullable<EnfenAlertNotice["currentMagnitude"]>): string {
-  const magnitudeLabel = COASTAL_EVENT_MAGNITUDE_LABELS[magnitude].toLowerCase();
+  const magnitudeLabel = COASTAL_EVENT_MAGNITUDE_PRESENTATION[magnitude].label.toLowerCase();
   return `magnitud ${magnitudeLabel} hasta ${formatMonthName(until.month).toLowerCase()} ${until.year}`;
 }

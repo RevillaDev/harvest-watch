@@ -40,6 +40,9 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-page: var(--page);
+  --color-status-critical: var(--status-critical);
+  --color-status-critical-surface: var(--status-critical-surface);
+  --color-status-critical-text: var(--status-critical-text);
   --color-status-serious: var(--status-serious);
   --color-status-serious-surface: var(--status-serious-surface);
   --color-status-serious-text: var(--status-serious-text);
@@ -61,6 +64,9 @@
 :root {
   color-scheme: light dark;
   --page: oklch(0.985 0 0);
+  --status-critical: #dc3c3d;
+  --status-critical-surface: #fef2f2;
+  --status-critical-text: #b91c1c;
   --status-serious: #f18a59;
   --status-serious-surface: #fff7ed;
   --status-serious-text: #9a3412;
@@ -107,6 +113,8 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --page: oklch(0.145 0 0);
+    --status-critical-surface: rgb(220 60 61 / 16%);
+    --status-critical-text: #fca5a5;
     --status-serious-surface: rgb(241 138 89 / 16%);
     --status-serious-text: #fdba74;
     --status-warning-surface: rgb(251 179 21 / 14%);
