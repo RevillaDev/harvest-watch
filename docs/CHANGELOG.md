@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: price filters and CSV download
+
+- `prices` slice 2: filters "Alimento" and "Precio" (`?alimento=`, `?precio=`) applied after the
+  SISAP fetch; `PriceFilterForm` replaces `RegionPicker`; "Descargar CSV" links to the new resource
+  route `/precios.csv` (`getPricesCsv`).
+- Real data, 2026-12-13: Piura + limón + mayorista shows only "Limon sutil bolsa" S/ 2,00 / 2,02 /
+  2,50 per kg (+23,72 %); the CSV of that selection has the same figures and Junín's CSV has 28 rows
+  (papa canchán mayorista 1.17 / 1.51 / 3.10, +105.30), as SISAP. Browser: 1280 px light, 375 px
+  dark; the table scrolls inside its box.
+- Docs: slice 2 decisions and what was built in `docs/features/prices.md`; inventory updated.
+
 ## 2026-12-13 — feat: El Niño hoy laid out as the design
 
 - `el-nino`: `getEnfenStatus` gives `currentMagnitude` and `expectedEnd`. New `ElNinoKeyFigures`

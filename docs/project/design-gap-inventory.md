@@ -77,18 +77,18 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 
 ## 4 · Precios (`prices`, slice 1 done)
 
-| Design element                                         | App today                  | Status        | Notes                                                           |
-| ------------------------------------------------------ | -------------------------- | ------------- | --------------------------------------------------------------- |
-| Region filter                                          | Built ("Región", GET form) | **Built**     | The canvas also offers "Todas".                                 |
-| Filters "Alimento" and "Precio" (mayorista, minorista) | None                       | **Proposed**  | URL search params.                                              |
-| Table with a "Región" column across regions ("Todas")  | One region at a time       | **Planned**   | Slice 2 ("a food across regions").                              |
-| Variation against October                              | Against the previous month | **Different** | Developer decision (2026-12-13).                                |
-| "Riesgo" column and status chips                       | None                       | **Planned**   | Slice 3; needs the risk rule (**Decision**).                    |
-| Summary cards per food (price, variation, level)       | None                       | **Proposed**  | Without the level until slice 3.                                |
-| Lima potato chart (FrutiData daily series)             | None                       | **Planned**   | Slice 2.                                                        |
-| Lemon chart with the "Piura sube antes que Lima" note  | None                       | **Decision**  | The note is an interpretation; needs a rule or must be dropped. |
-| "Descargar CSV"                                        | None                       | **Proposed**  |                                                                 |
-| "Pescado" in the food filter                           | Six key foods              | **Decision**  | SISAP has no fish; needs another source.                        |
+| Design element                                         | App today                                   | Status        | Notes                                                                                        |
+| ------------------------------------------------------ | ------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| Region filter                                          | Built ("Región", GET form)                  | **Built**     | The canvas also offers "Todas".                                                              |
+| Filters "Alimento" and "Precio" (mayorista, minorista) | `PriceFilterForm`, `?alimento=`, `?precio=` | **Built**     | Slice 2.                                                                                     |
+| Table with a "Región" column across regions ("Todas")  | One region at a time                        | **Planned**   | Slice 2 ("a food across regions").                                                           |
+| Variation against October                              | Against the previous month                  | **Different** | Developer decision (2026-12-13).                                                             |
+| "Riesgo" column and status chips                       | None                                        | **Planned**   | Slice 3; needs the risk rule (**Decision**).                                                 |
+| Summary cards per food (price, variation, level)       | None                                        | **Proposed**  | Rule decided: the variety and market with the largest rise. Without the level until slice 3. |
+| Lima potato chart (FrutiData daily series)             | None                                        | **Planned**   | Slice 2.                                                                                     |
+| Lemon chart with the "Piura sube antes que Lima" note  | None                                        | **Decision**  | The note is an interpretation; needs a rule or must be dropped.                              |
+| "Descargar CSV"                                        | `/precios.csv` with the shown selection     | **Built**     | Slice 2.                                                                                     |
+| "Pescado" in the food filter                           | Six key foods                               | **Decision**  | SISAP has no fish; needs another source.                                                     |
 
 ## 5 · Ficha regional (`region-profile`, not started)
 
@@ -124,7 +124,7 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
    Done on 2026-12-13 (`feature/app-shell-design`). Eyebrow and update date moved to decisions.
 2. ~~**El Niño hoy layout:** four-tile KPI row and the official forecast timeline.~~ Done on
    2026-12-13 (`feature/el-nino-design-layout`).
-3. **Precios slice 2:** "Alimento" and "Precio" filters, "Todas las regiones", summary cards,
-   CSV.
+3. ~~**Precios slice 2:** "Alimento" and "Precio" filters and CSV.~~ Done on 2026-12-13
+   (`feature/prices-filters-csv`). Summary cards and "Todas las regiones" stay proposed.
 4. **Zonas afectadas slice 1:** INDECI open data (KPIs, by month, by region) with the lag notice.
 5. The rest after decisions 3–7.

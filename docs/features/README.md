@@ -10,7 +10,7 @@ open questions, and links to its ADRs.
 | `national-dashboard`    | Designed, not started |
 | [`el-nino`](el-nino.md) | Slices 1–3 done       |
 | `emergencies`           | Designed, not started |
-| [`prices`](prices.md)   | Slice 1 done          |
+| [`prices`](prices.md)   | Slices 1–2 done       |
 | `region-profile`        | Designed, not started |
 
 What the reference canvas shows and the app does not yet: [design gap inventory](../project/design-gap-inventory.md).
