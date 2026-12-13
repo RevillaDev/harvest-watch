@@ -20,6 +20,8 @@ const SITE_SECTIONS = [
   { label: "Precios", href: "/precios" },
 ] as const;
 
+const DATA_SOURCES = ["ENFEN", "NOAA CPC", "MIDAGRI (SISAP)", "CENEPRED (SIGRID)"] as const;
+
 export async function loader() {
   return { enfenAlertNotice: await getEnfenAlertNotice() };
 }
@@ -48,6 +50,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   return (
     <AppShell
       sections={SITE_SECTIONS}
+      dataSources={DATA_SOURCES}
       notice={enfenAlertNotice ? <EnfenAlertBanner notice={enfenAlertNotice} /> : null}
     >
       <Outlet />
