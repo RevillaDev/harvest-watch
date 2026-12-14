@@ -24,6 +24,7 @@ function toEmergencyRecord(row: IndeciEmergencyRow): EmergencyRecord {
     province: toProperName(row.PROV),
     district: toProperName(row.DIST),
     hazard: toSentence(row.PELIGRO),
+    hazardCatalogue: "detailed",
     deaths: row.FALLECIDOS,
     homelessPeople: row.DAMNIFICADOS,
     affectedPeople: row.AFECTADOS,

@@ -6,9 +6,8 @@ import {
 } from "~/shared/domain/value-objects/calendar-month";
 
 import type { EmergencyRecord } from "../entities/emergency-record";
+import { HEAVY_RAIN_HAZARD_TYPE, isOfHazardType } from "../value-objects/hazard-type";
 import { toRegionCode } from "../value-objects/region-code";
-
-const HEAVY_RAIN_HAZARD = "lluvias intensas";
 
 export type EmergencyPeriod = Readonly<{ from: CalendarDate; until: CalendarDate }>;
 
@@ -20,6 +19,8 @@ export type EmergencyTotals = Readonly<{
 }>;
 
 export type MonthlyEmergencies = Readonly<{ month: CalendarMonth; emergencies: number }>;
+
+export type YearlyEmergencies = Readonly<{ year: number; emergencies: number }>;
 
 export type HazardEmergencies = Readonly<{ hazard: string; emergencies: number }>;
 
@@ -89,8 +90,18 @@ export function summarizeDistricts(records: readonly EmergencyRecord[]): Distric
   );
 }
 
-export function isHeavyRainHazard(hazard: string): boolean {
-  return hazard.toLowerCase() === HEAVY_RAIN_HAZARD;
+export function countPerYear(
+  records: readonly EmergencyRecord[],
+  { from, until }: EmergencyPeriod,
+): YearlyEmergencies[] {
+  const counts = new Map<number, number>();
+  for (const { occurredOn } of records) {
+    counts.set(occurredOn.year, (counts.get(occurredOn.year) ?? 0) + 1);
+  }
+  return Array.from({ length: until.year - from.year + 1 }, (_, offset) => {
+    const year = from.year + offset;
+    return { year, emergencies: counts.get(year) ?? 0 };
+  });
 }
 
 function countPerMonth(
@@ -123,7 +134,8 @@ function countPerHazard(records: readonly EmergencyRecord[]): HazardEmergencies[
 function addUpDamage(records: readonly EmergencyRecord[]): DamageFigures {
   return {
     emergencies: records.length,
-    heavyRainEmergencies: records.filter((record) => isHeavyRainHazard(record.hazard)).length,
+    heavyRainEmergencies: records.filter((record) => isOfHazardType(record, HEAVY_RAIN_HAZARD_TYPE))
+      .length,
     affectedPeople: sum(records.map((record) => record.affectedPeople)),
     homelessPeople: sum(records.map((record) => record.homelessPeople)),
     cropHectaresDestroyed: sumToThousandths(records.map((record) => record.cropHectaresDestroyed)),

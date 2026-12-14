@@ -43,7 +43,7 @@ export async function selectEmergencies(
 
   const hazardType = resolveHazardType(hazardCode);
   const records = hazardType
-    ? published.records.filter((record) => isOfHazardType(record.hazard, hazardType))
+    ? published.records.filter((record) => isOfHazardType(record, hazardType))
     : published.records;
   const regions = regionsOf(published.records);
   const region = regions.find((option) => option.code === regionCode) ?? null;
