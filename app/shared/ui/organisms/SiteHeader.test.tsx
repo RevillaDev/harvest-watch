@@ -21,7 +21,7 @@ describe("SiteHeader", () => {
   it("links the product name to the home page", () => {
     renderHeaderAt("/el-nino");
 
-    expect(screen.getByRole("link", { name: "Harvest Watch" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Monitor El Niño Perú" })).toHaveAttribute("href", "/");
   });
 
   it("lists every section in the main navigation", () => {
