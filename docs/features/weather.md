@@ -99,3 +99,27 @@ dates.
   and in a new ERA5 request.
 - The average has its own source tag wherever it is shown (`RainfallAverageSourceTag`): "Fuente:
   Open-Meteo, ERA5 · 2020–2025 · Calculado por Harvest Watch".
+
+## Temperature day by day (2026-12-14)
+
+- Port `DailyTemperatureRepository`, adapter `open-meteo-daily-temperature-repository.server.ts`:
+  ERA5 `temperature_2m_max` and `temperature_2m_min` of the 25 capitals in one request (Lima time),
+  cached 24 h with the rain reanalysis client. Fixture recorded from the real API on 2026-12-14
+  (`open-meteo-era5-temperature-2026-10-30-2026-12-13.json`). Kind `model`, dated by the last day
+  with both values.
+- Use case `getDepartmentTemperatures`: the last 30 days with ERA5 data (same 45-day look-back and
+  30-day window as the rain).
+- `DailyTemperatureChart` ("Temperatura día a día", region profile, after "Lluvia día a día"):
+  highest (`chart-2`, orange) and lowest (`chart-1`, blue) temperature as 2 px lines; observed days
+  solid, the 7-day forecast dashed, days without data break the line; axis every 5 °C; "Hoy" marks
+  the first forecast day. The highest maximum and the lowest minimum are written out, with
+  "(pronóstico)" when they fall on a forecast day, so values do not rely on the orange line (below
+  3:1 on white). Hover shows each day; "Ver los datos en tabla" lists them all. Two source tags (ERA5
+  and the forecast).
+- Not shown: the canvas line "Máxima normal para la época". It would need a temperature average
+  record like the rain one; not built without the developer's decision.
+- Day helpers shared by both daily charts: `presentation/components/chart-days.ts`.
+- Real data, 2026-12-14 (window 8 nov – 7 dic, forecast 14–20 dic): Piura 8 nov 34,2 / 25,3 °C,
+  hottest day 14 nov at 35 °C (ERA5, same as a direct request), lowest 24,3 °C on 20 dic
+  (forecast, same as Open-Meteo); Cusco today 19,8 / 8,5 °C, hottest 26,4 °C on 17 nov. Seen in
+  light and dark mode and at 375 px.

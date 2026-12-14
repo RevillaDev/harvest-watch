@@ -39,11 +39,11 @@ The feature owns no adapter. It composes other features through their public API
 - Region selector (GET form, URL state).
 - Four key figures, the 7-day strip, the regional price table with risk, the most affected districts.
 - Each block fails on its own with its unavailable notice.
+- Daily rain and daily temperature charts of the capital (2026-12-14, see `weather.md`).
 
 ## Not built yet
 
 - Province and district selectors (need a UBIGEO list source).
-- Daily temperature chart (the daily rain chart is built, see `weather.md`).
 - "Recibe alertas de {región}" (alerts ADR).
 
 ## Manual record: SIEA production (2026-12-14)
