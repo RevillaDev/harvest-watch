@@ -57,6 +57,37 @@ const CUSCO_FLOODS_DATA = {
 
 const CUSCO_FLOODS: AffectedZonesBlock = { status: "available", data: CUSCO_FLOODS_DATA };
 
+const HISTORY_DATA = {
+  ...AFFECTED_ZONES_2026_I,
+  period: { from: { year: 2003, month: 1, day: 1 }, until: { year: 2025, month: 12, day: 31 } },
+  timeline: {
+    unit: "year",
+    points: [
+      { year: 2003, emergencies: 3306 },
+      { year: 2004, emergencies: 4045 },
+    ],
+  },
+  filters: { period: { code: "2003-2025", label: "2003–2025" }, hazardType: null, region: null },
+} satisfies Extract<AffectedZonesBlock, { status: "available" }>["data"];
+
+const HISTORY: AffectedZonesBlock = { status: "available", data: HISTORY_DATA };
+
+const HISTORY_FROST: AffectedZonesBlock = {
+  status: "available",
+  data: {
+    ...HISTORY_DATA,
+    filters: {
+      ...HISTORY_DATA.filters,
+      hazardType: {
+        code: "helada",
+        label: "Helada",
+        coveredHazards: [],
+        isRecordedInPeriod: false,
+      },
+    },
+  },
+};
+
 async function renderPage(affectedZones: AffectedZonesBlock = AVAILABLE) {
   const Stub = createRoutesStub([
     {
@@ -161,6 +192,12 @@ describe("AffectedZonesPage", () => {
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual(["Todos", "Lluvias intensas", "Inundación"]);
+    expect(
+      within(within(form).getByRole("combobox", { name: "Periodo" }))
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Ene–jun 2026", "2003–2025"]);
+    expect(selectedOptionOf("Periodo")).toBe("Ene–jun 2026");
     expect(
       within(within(form).getByRole("combobox", { name: "Ver distritos de" }))
         .getAllByRole("option")
@@ -303,6 +340,50 @@ describe("AffectedZonesPage", () => {
     );
 
     expect(screen.getByRole("region", { name: "Daños por región" })).toHaveTextContent(sentence);
+  });
+
+  it("counts the history per year and says its hazard types are broader", async () => {
+    await renderPage(HISTORY);
+
+    expect(selectedOptionOf("Periodo")).toBe("2003–2025");
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Historial de INDECI del 1 ene 2003 al 31 dic 2025. En este archivo INDECI agrupa los peligros en tipos más amplios que desde 2026.",
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Emergencias por año y por peligro" }),
+    ).toBeVisible();
+    expect(
+      within(screen.getByRole("list", { name: "Emergencias por año" }))
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["20033\u00a0306", "20044\u00a0045"]);
+    expect(tile("Fallecidos")).toHaveTextContent(
+      "Fuente: INDECI, datos abiertos · 1 ene 2003 – 31 dic 2025 · Calculado por Harvest Watch",
+    );
+  });
+
+  it("keeps the period in the region links and the CSV link", async () => {
+    await renderPage(HISTORY);
+
+    expect(screen.getByRole("link", { name: "Cusco" })).toHaveAttribute(
+      "href",
+      "/zonas-afectadas?periodo=2003-2025&region=cusco",
+    );
+    expect(screen.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      "/zonas-afectadas.csv?periodo=2003-2025",
+    );
+  });
+
+  it("explains, instead of showing figures, that 2003–2025 has no frost category", async () => {
+    await renderPage(HISTORY_FROST);
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "INDECI separa las heladas solo desde 2026. En 2003–2025 las agrupa con el friaje, las nevadas y los descensos de temperatura en «Bajas temperaturas».",
+    );
+    expect(screen.queryByRole("region", { name: "Indicadores clave" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByText("Solo emergencias de tipo Helada.")).not.toBeInTheDocument();
   });
 
   it("says the totals could not be obtained when INDECI fails", async () => {
