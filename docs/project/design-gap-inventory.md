@@ -41,7 +41,7 @@ is built.
 | Filters "Fecha" (hoy, 7 días, 30 días) and "Región"                | **Proposed** | URL search params, as in Precios.                                                      |
 | KPI: Niño 1+2 anomaly with level chip                              | **Built**    | Slice 1. No chip: the weekly anomaly has no official threshold (decision, 2026-12-14). |
 | KPI: ONI with comparison to past peaks                             | **Built**    | Against the 2 strongest past peaks, with the NOAA strength category.                   |
-| KPI: rain in a city, last 30 days vs normal                        | **Proposed** | Open-Meteo, one point per department capital (decision 5).                             |
+| KPI: rain in a city, last 30 days vs normal                        | **Built**    | `weather`: capital with the most rain against its 1991–2020 normal (ERA5).             |
 | KPI: Lima inflation, 12 months                                     | **Built**    | Slice 2, BCRP API, 24 h cache, with "Sobre la meta del BCRP (1 % – 3 %)".              |
 | Region cartogram with layers (tabs) and region detail panel        | **Decision** | Needs Open-Meteo and INDECI per region, and a tile layout for 25 departments.          |
 | "Últimas novedades" feed (CENEPRED, ENFEN, prices, weather events) | **Decision** | Needs a rule for what becomes a news item.                                             |

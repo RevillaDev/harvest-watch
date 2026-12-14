@@ -1,0 +1,63 @@
+# Feature: weather
+
+## Purpose
+
+Rain and temperature at the capital of each of the 25 departments, from Open-Meteo, so the national
+dashboard, the region map and the region profile can say where it rains more than usual and what is
+expected in the next days. Every figure is **model data** ("Modelo (estimación)"): ERA5 reanalysis
+for the past days and the Open-Meteo forecast models for the next ones.
+
+## Developer decisions (2026-12-14)
+
+- Decision 5: Open-Meteo, one point per department capital; rain over 30 days against the 1991–2020
+  normal, and a 7-day forecast.
+- The app is **non-commercial**, so it uses the free Open-Meteo plan (no key). Attribution: the
+  footer lists "Open-Meteo (CC BY 4.0)"; the normals record carries the ERA5 / Copernicus credit.
+- The 1991–2020 normal is **generated once into a record** (see below), not computed live.
+
+## Why the normal is a record
+
+Open-Meteo weighs each request by locations and days (a request longer than 14 days counts as
+several calls). The normal of one 30-day window for 25 capitals over 30 years costs about 1 600
+weighted calls, and the free plan allows 600 a minute, 5 000 an hour and 10 000 a day. Computing it
+live answered HTTP 429 "Minutely API request limit exceeded" on 2026-12-14.
+
+`docs/research/generate_rainfall_normals.py` downloads ERA5 daily precipitation 1991–2020 for each
+capital, one year per request, every 20 s, and waits when Open-Meteo asks it to (about 19 600
+weighted calls over two days). It writes the average rain of each day of the year per capital to
+`app/features/weather/infrastructure/records/rainfall-normals-1991-2020.json`. While the record is
+empty (`"generatedOn": null`), the app shows the rain without the comparison.
+
+## Data
+
+| Data                  | Source                                                                     | Kind                  | Cache |
+| --------------------- | -------------------------------------------------------------------------- | --------------------- | ----- |
+| Daily rain, past days | `archive-api.open-meteo.com/v1/archive`, `models=era5`, 25 capitals        | model                 | 24 h  |
+| 7-day forecast        | `api.open-meteo.com/v1/forecast`: rain, max probability, max and min temp. | model                 | 3 h   |
+| Normal 1991–2020      | Record generated from ERA5                                                 | calculated from model | —     |
+| Capitals' coordinates | GeoNames through the Open-Meteo geocoding API (PPLA / PPLC), 2026-12-14    | reference             | —     |
+
+ERA5 arrives with about 6 days of delay: the 30-day window ends on the last day with data for every
+capital (7 dic 2026 on 2026-12-14), and the screen says so. Lima and Callao fall in the same 0,25°
+ERA5 cell, so their rain is the same.
+
+## Use cases
+
+- `getDepartmentRainfall({ today })`: one ERA5 request for the 45 days before today; the last
+  30 days with data per capital; the recorded normal of the same dates; how many times the normal
+  fell. Unavailable on any error.
+- `getDepartmentForecast()`: the next 7 days per capital and the total rain.
+
+## Screens
+
+- National dashboard, key figure "Lluvia en {capital} · últimos 30 días": the capital with the most
+  rain against its normal (with the normal) or in millimetres (without it).
+
+## Built (2026-12-14)
+
+- Domain: `DEPARTMENT_CAPITALS`, `sumRainfallBetween`, `sumNormalRainfallBetween`,
+  `findLastDayWithRainfall`, `calculateMultipleOfNormal`; shared `addDaysToDate`, `moveDateToYear`.
+- Adapters: `open-meteo-daily-rainfall-repository`, `open-meteo-daily-weather-forecast-repository`,
+  `recorded-rainfall-normal-repository`; fixtures recorded from the real API on 2026-12-14.
+- Real data, 2026-12-14: 8 nov – 7 dic 2026, Piura 340,5 mm, Tumbes 407,3 mm, Cajamarca 585,9 mm,
+  Lima 22,8 mm; forecast Piura 14–20 dic 230,2 mm.

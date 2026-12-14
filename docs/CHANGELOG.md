@@ -4,6 +4,18 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: rain and forecast from Open-Meteo
+
+- New feature `weather` (`docs/features/weather.md`): ERA5 daily rain of the 25 department
+  capitals, the last 30 days with data, the 7-day forecast, and the 1991–2020 normal from a record
+  generated once by `docs/research/generate_rainfall_normals.py` (live computation hit Open-Meteo's
+  600 calls a minute limit).
+- National dashboard: key figure "Lluvia en {capital} · últimos 30 días". Footer adds
+  "Open-Meteo (CC BY 4.0)". Commit scope `weather` added to commitlint.
+- Correction: the body of commit `3ace8db` says Piura 354,5 mm; the 30 days to 7 dic 2026 are
+  340,5 mm (354,5 mm is 1 nov – 7 dic).
+- Real data, 2026-12-14: Piura 340,5 mm, Cajamarca 585,9 mm (8 nov – 7 dic, ERA5).
+
 ## 2026-12-14 — feat: price risk level
 
 - `prices` slice 3: "Riesgo" column, risk chip on each summary card and "Riesgo de alza" in the CSV,
