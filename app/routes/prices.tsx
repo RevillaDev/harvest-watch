@@ -1,6 +1,7 @@
 import { PricesPage } from "~/features/prices";
 import {
   getFishPrices,
+  getLimaPotatoPrices,
   getPricesDataDownloadedAt,
   getPricesPage,
 } from "~/features/prices/composition.server";
@@ -20,21 +21,29 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const searchParams = new URL(request.url).searchParams;
-  const [pricesScreen, fishPrices] = await Promise.all([
+  const [pricesScreen, fishPrices, limaPotatoPrices] = await Promise.all([
     getPricesPage({
       regionCode: searchParams.get("region"),
       foodCode: searchParams.get("alimento"),
       marketLevel: searchParams.get("precio"),
     }),
     getFishPrices(),
+    getLimaPotatoPrices(),
   ]);
   return {
     pricesScreen,
     fishPrices,
+    limaPotatoPrices,
     dataDownloadedAt: getPricesDataDownloadedAt(),
   };
 }
 
 export default function Prices({ loaderData }: Route.ComponentProps) {
-  return <PricesPage pricesScreen={loaderData.pricesScreen} fishPrices={loaderData.fishPrices} />;
+  return (
+    <PricesPage
+      pricesScreen={loaderData.pricesScreen}
+      fishPrices={loaderData.fishPrices}
+      limaPotatoPrices={loaderData.limaPotatoPrices}
+    />
+  );
 }
