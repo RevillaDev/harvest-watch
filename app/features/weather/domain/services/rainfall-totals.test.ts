@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateMultipleOfNormal,
   findLastDayWithRainfall,
+  sumNormalRainfallBetween,
   sumRainfallBetween,
 } from "./rainfall-totals";
 
@@ -62,5 +63,32 @@ describe("calculateMultipleOfNormal", () => {
 
   it("gives null when the normal is zero", () => {
     expect(calculateMultipleOfNormal(4, 0)).toBeNull();
+  });
+});
+
+describe("sumNormalRainfallBetween", () => {
+  it("adds the normal rain of each day of the period by month and day, across the new year", () => {
+    const dailyNormals = [
+      { month: 12, day: 31, millimeters: 1.5 },
+      { month: 1, day: 1, millimeters: 2 },
+    ];
+
+    expect(
+      sumNormalRainfallBetween(
+        dailyNormals,
+        { year: 2026, month: 12, day: 31 },
+        { year: 2027, month: 1, day: 1 },
+      ),
+    ).toBeCloseTo(3.5, 6);
+  });
+
+  it("gives null when a day of the period has no normal", () => {
+    expect(
+      sumNormalRainfallBetween(
+        [{ month: 12, day: 31, millimeters: 1.5 }],
+        { year: 2026, month: 12, day: 31 },
+        { year: 2027, month: 1, day: 1 },
+      ),
+    ).toBeNull();
   });
 });
