@@ -4,7 +4,9 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 
 import { makeGetDepartmentForecast } from "./application/use-cases/get-department-forecast";
 import { makeGetDepartmentRainfall } from "./application/use-cases/get-department-rainfall";
+import { makeGetDepartmentTemperatures } from "./application/use-cases/get-department-temperatures";
 import { createOpenMeteoDailyRainfallRepository } from "./infrastructure/adapters/open-meteo-daily-rainfall-repository.server";
+import { createOpenMeteoDailyTemperatureRepository } from "./infrastructure/adapters/open-meteo-daily-temperature-repository.server";
 import { createOpenMeteoDailyWeatherForecastRepository } from "./infrastructure/adapters/open-meteo-daily-weather-forecast-repository.server";
 import { createRecordedRainfallNormalRepository } from "./infrastructure/adapters/recorded-rainfall-normal-repository.server";
 import rainfallAverageRecord from "./infrastructure/records/rainfall-average-2020-2025.json";
@@ -36,6 +38,13 @@ const getDepartmentRainfallAsOf = makeGetDepartmentRainfall({
   }),
 });
 
+const getDepartmentTemperaturesAsOf = makeGetDepartmentTemperatures({
+  dailyTemperatureRepository: createOpenMeteoDailyTemperatureRepository({
+    httpClient: reanalysisHttpClient,
+    clock,
+  }),
+});
+
 const getDepartmentForecastNow = makeGetDepartmentForecast({
   dailyWeatherForecastRepository: createOpenMeteoDailyWeatherForecastRepository({
     httpClient: forecastHttpClient,
@@ -45,6 +54,10 @@ const getDepartmentForecastNow = makeGetDepartmentForecast({
 
 export function getDepartmentRainfall() {
   return getDepartmentRainfallAsOf({ today: clock.today() });
+}
+
+export function getDepartmentTemperatures() {
+  return getDepartmentTemperaturesAsOf({ today: clock.today() });
 }
 
 export function getDepartmentForecast() {

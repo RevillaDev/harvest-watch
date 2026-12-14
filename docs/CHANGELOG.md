@@ -4,6 +4,23 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — fix: a busy SISAP no longer reads as "no prices"
+
+- `prices`: only SISAP's exact no-data page means "no varieties"; any other page without the
+  report is a failed read (unavailable notice, region not counted, not cached). It showed "SISAP
+  no publica precios en esta región" for every food of Piura when SISAP was busy.
+- Docs: `features/prices.md` (correction of the no-data rule, Apurímac note).
+
+## 2026-12-14 — feat: daily temperature chart on the region profile
+
+- `weather`: ERA5 temperature adapter (`open-meteo-daily-temperature-repository.server.ts`, recorded
+  fixture), use case `getDepartmentTemperatures`, organism `DailyTemperatureChart` ("Temperatura
+  día a día": highest and lowest, observed and forecast, table and sources), shared
+  `chart-days.ts` helpers (refactor of `DailyRainfallChart`).
+- `region-profile`: the page shows the chart after "Lluvia día a día"; route `ficha-regional`
+  loads the temperatures.
+- Docs: `features/weather.md`, inventory row Built.
+
 ## 2026-12-14 — feat: map of regions on the Panel nacional
 
 - `national-dashboard`: "Mapa por región", a cartogram of the 25 departments with the layers

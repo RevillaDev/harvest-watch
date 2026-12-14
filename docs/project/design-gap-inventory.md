@@ -91,16 +91,16 @@ is built.
 
 ## 5 · Ficha regional (`region-profile`, slice 1)
 
-| Design element                                                           | Status       | Notes                                                                                                                                       |
-| ------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Region, province and district selectors                                  | **Partial**  | Region selector (25 departments by UBIGEO). Province and district need a UBIGEO list (HDX COD-AB or INEI).                                  |
-| KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Built**    | Open-Meteo at the capital (model); INDECI emergencies and crops of the latest file (to 30 jun 2026).                                        |
-| 7-day forecast strip, daily rain and temperature charts                  | **Partial**  | Strip and "Lluvia día a día" (ERA5 + forecast, gap shown as "Sin dato") built. Temperature chart not built: needs ERA5 temperatures.        |
-| "Qué produce y cómo le afecta": national share and harvest calendar      | **Built**    | "Qué produce {región}" block, MIDAGRI SIEA. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry. |
-| Same table: prices and variation per crop                                | **Built**    | `RegionalPriceTable` of `prices` for the region (SISAP).                                                                                    |
-| Same table: risk and reason                                              | **Built**    | Risk column of Precios slice 3; no "reason" text (no source states it).                                                                     |
-| Most affected districts                                                  | **Built**    | INDECI, sorted by affected people, with UBIGEO.                                                                                             |
-| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Proposed** | ADR 0018 (Proposed): feed per region first, no personal data; email or WhatsApp in later ADRs.                                              |
+| Design element                                                           | Status       | Notes                                                                                                                                          |
+| ------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region, province and district selectors                                  | **Partial**  | Region selector (25 departments by UBIGEO). Province and district need a UBIGEO list (HDX COD-AB or INEI).                                     |
+| KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Built**    | Open-Meteo at the capital (model); INDECI emergencies and crops of the latest file (to 30 jun 2026).                                           |
+| 7-day forecast strip, daily rain and temperature charts                  | **Built**    | Strip, "Lluvia día a día" and "Temperatura día a día" (ERA5 + forecast, gap as "Sin dato"). No "máxima normal": no temperature average record. |
+| "Qué produce y cómo le afecta": national share and harvest calendar      | **Built**    | "Qué produce {región}" block, MIDAGRI SIEA. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry.    |
+| Same table: prices and variation per crop                                | **Built**    | `RegionalPriceTable` of `prices` for the region (SISAP).                                                                                       |
+| Same table: risk and reason                                              | **Built**    | Risk column of Precios slice 3; no "reason" text (no source states it).                                                                        |
+| Most affected districts                                                  | **Built**    | INDECI, sorted by affected people, with UBIGEO.                                                                                                |
+| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Proposed** | ADR 0018 (Proposed): feed per region first, no personal data; email or WhatsApp in later ADRs.                                                 |
 
 ## Developer decisions (2026-12-14)
 

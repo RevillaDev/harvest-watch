@@ -14,6 +14,13 @@ export const openMeteoRainfallResponseSchema = z.array(
   openMeteoLocationSchema({ precipitation_sum: z.array(OPTIONAL_NUMBER) }),
 );
 
+export const openMeteoTemperatureResponseSchema = z.array(
+  openMeteoLocationSchema({
+    temperature_2m_max: z.array(OPTIONAL_NUMBER),
+    temperature_2m_min: z.array(OPTIONAL_NUMBER),
+  }),
+);
+
 export const openMeteoForecastResponseSchema = z.array(
   openMeteoLocationSchema({
     precipitation_sum: z.array(OPTIONAL_NUMBER),
