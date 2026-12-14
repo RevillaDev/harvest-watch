@@ -1,7 +1,7 @@
-import { useId } from "react";
 import { Form } from "react-router";
 
 import { Button } from "~/shared/ui/atoms/button";
+import { FilterSelect } from "~/shared/ui/molecules/FilterSelect";
 
 import type { PriceFilters } from "../../../application/use-cases/get-prices-screen";
 import { MARKET_LEVEL_SEARCH_VALUES } from "../market-level-search-values";
@@ -10,9 +10,6 @@ type MarketLevel = NonNullable<PriceFilters["marketLevel"]>;
 
 type RegionOption = Readonly<{ code: string; name: string }>;
 type FoodOption = Readonly<{ productCode: string; name: string }>;
-
-const SELECT_CLASS_NAME =
-  "h-9 rounded-lg border border-input bg-background px-2.5 text-sm text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none dark:bg-input/30";
 
 type PriceFilterFormProps = {
   regions: readonly RegionOption[];
@@ -64,36 +61,5 @@ export function PriceFilterForm({
         Ver precios
       </Button>
     </Form>
-  );
-}
-
-function FilterSelect({
-  label,
-  name,
-  defaultValue,
-  children,
-}: {
-  label: string;
-  name: string;
-  defaultValue: string;
-  children: React.ReactNode;
-}) {
-  const selectId = useId();
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={selectId} className="text-sm font-medium">
-        {label}
-      </label>
-      <select
-        key={defaultValue}
-        id={selectId}
-        name={name}
-        defaultValue={defaultValue}
-        className={SELECT_CLASS_NAME}
-      >
-        {children}
-      </select>
-    </div>
   );
 }

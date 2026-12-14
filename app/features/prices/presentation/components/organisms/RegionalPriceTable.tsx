@@ -1,8 +1,8 @@
-import { Download } from "lucide-react";
 import { Fragment, useId } from "react";
 
 import { formatDecimal } from "~/shared/lib/format-decimal";
 import { formatMonthName, formatShortDate } from "~/shared/lib/format-date";
+import { CsvDownloadLink } from "~/shared/ui/molecules/CsvDownloadLink";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type {
@@ -54,14 +54,7 @@ export function RegionalPriceTable({
             compara el mes en curso con el anterior.
           </p>
         </div>
-        <a
-          href={downloadHref}
-          download
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          <Download aria-hidden="true" className="size-4" />
-          Descargar CSV
-        </a>
+        <CsvDownloadLink href={downloadHref} />
       </div>
       <div
         role="group"
