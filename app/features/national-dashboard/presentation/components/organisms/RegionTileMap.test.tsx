@@ -151,7 +151,7 @@ describe("RegionTileMap", () => {
 
     expect(
       within(map).getByRole("button", {
-        name: "Cusco: 11 754 hectáreas de cultivo dañadas en 2026",
+        name: "Cusco: 11\u00a0754 hectáreas de cultivo dañadas en 2026",
       }),
     ).toBeInTheDocument();
     expect(
