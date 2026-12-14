@@ -17,10 +17,7 @@ export function EmergencyKeyFigures({ affectedZones, periodLabel }: EmergencyKey
   );
 
   return (
-    <section
-      aria-label="Indicadores clave"
-      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-    >
+    <section aria-label="Indicadores clave" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <KeyFigureTile
         title="Emergencias registradas"
         value={formatGroupedDecimal(totals.emergencies, 0)}
