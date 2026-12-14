@@ -2,8 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
+import type { RainRiskScenariosBlock } from "~/features/el-nino";
+
 import type { AffectedZonesBlock } from "../../application/use-cases/get-affected-zones";
 import { AFFECTED_ZONES_2026_I } from "../affected-zones.fixture";
+
 import { AffectedZonesPage } from "./AffectedZonesPage";
 
 const SOURCE_LINE =
@@ -88,11 +91,30 @@ const HISTORY_FROST: AffectedZonesBlock = {
   },
 };
 
-async function renderPage(affectedZones: AffectedZonesBlock = AVAILABLE) {
+const RAIN_RISK_SCENARIOS: RainRiskScenariosBlock = {
+  status: "available",
+  data: {
+    validToday: [],
+    upcoming: [],
+    provenance: {
+      source: "CENEPRED, SIGRID",
+      observedAt: { year: 2026, month: 12, day: 15 },
+      retrievedAt: { year: 2026, month: 12, day: 14 },
+      kind: "official",
+    },
+  },
+};
+
+async function renderPage(
+  affectedZones: AffectedZonesBlock = AVAILABLE,
+  rainRiskScenarios: RainRiskScenariosBlock = RAIN_RISK_SCENARIOS,
+) {
   const Stub = createRoutesStub([
     {
       path: "/zonas-afectadas",
-      Component: () => <AffectedZonesPage affectedZones={affectedZones} />,
+      Component: () => (
+        <AffectedZonesPage affectedZones={affectedZones} rainRiskScenarios={rainRiskScenarios} />
+      ),
     },
   ]);
   render(<Stub initialEntries={["/zonas-afectadas"]} />);
@@ -408,5 +430,26 @@ describe("AffectedZonesPage", () => {
         name: "Dónde golpean las lluvias y cuántos cultivos se pierden",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("shows the CENEPRED rain risk scenarios, without a level", async () => {
+    await renderPage();
+
+    expect(
+      screen.getByRole("region", { name: "Zonas en riesgo por lluvias según CENEPRED" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says when the CENEPRED scenarios could not be read, apart from INDECI", async () => {
+    await renderPage(AVAILABLE, { status: "unavailable" });
+
+    expect(
+      within(
+        screen.getByRole("region", { name: "Zonas en riesgo por lluvias según CENEPRED" }),
+      ).getByText(
+        "No pudimos obtener los escenarios de CENEPRED. Vuelve a intentarlo en unos minutos.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Emergencias registradas" })).toBeInTheDocument();
   });
 });
