@@ -3,6 +3,7 @@ import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import type { OceanKeyFigures } from "~/features/el-nino";
+import type { LimaInflationBlock } from "~/features/prices";
 
 import { NationalDashboardPage } from "./NationalDashboardPage";
 
@@ -39,11 +40,29 @@ const OCEAN_KEY_FIGURES: OceanKeyFigures = {
   },
 };
 
+const LIMA_INFLATION: LimaInflationBlock = {
+  status: "available",
+  data: {
+    month: { year: 2026, month: 11 },
+    twelveMonthInflationPercentage: 6.27,
+    foodAndBeveragesMonthlyChangePercentage: 2.29,
+    provenance: {
+      source: "BCRP, BCRPData",
+      observedAt: { year: 2026, month: 11, day: 30 },
+      retrievedAt: { year: 2026, month: 12, day: 14 },
+      kind: "official",
+    },
+    foodChangeKind: "calculated",
+  },
+};
+
 async function renderPage() {
   const Stub = createRoutesStub([
     {
       path: "/",
-      Component: () => <NationalDashboardPage oceanKeyFigures={OCEAN_KEY_FIGURES} />,
+      Component: () => (
+        <NationalDashboardPage oceanKeyFigures={OCEAN_KEY_FIGURES} limaInflation={LIMA_INFLATION} />
+      ),
     },
   ]);
   render(<Stub initialEntries={["/"]} />);
@@ -61,6 +80,15 @@ describe("NationalDashboardPage", () => {
     expect(
       within(keyFigures).getByRole("article", { name: "Índice ONI (Pacífico central)" }),
     ).toHaveTextContent("+2,73 °C");
+  });
+
+  it("shows the inflation of Lima next to the ocean figures", async () => {
+    await renderPage();
+
+    const keyFigures = screen.getByRole("region", { name: "Indicadores clave" });
+    expect(
+      within(keyFigures).getByRole("article", { name: "Inflación Lima · 12 meses" }),
+    ).toHaveTextContent("6,27 %");
   });
 
   it("leads to the El Niño screen for the details", async () => {
