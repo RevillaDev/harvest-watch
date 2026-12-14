@@ -50,4 +50,27 @@ describe("SiteHeader", () => {
       "aria-current",
     );
   });
+
+  it("offers the search of regions and foods when it has entries", async () => {
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => (
+          <SiteHeader
+            sections={SECTIONS}
+            searchEntries={[
+              { label: "Piura", category: "Región", href: "/ficha-regional?region=20" },
+            ]}
+          />
+        ),
+      },
+    ]);
+    render(<Stub initialEntries={["/"]} />);
+
+    expect(
+      within(await screen.findByRole("banner")).getByRole("combobox", {
+        name: "Buscar región o alimento",
+      }),
+    ).toBeInTheDocument();
+  });
 });
