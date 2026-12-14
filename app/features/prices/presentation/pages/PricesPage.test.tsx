@@ -78,6 +78,33 @@ describe("PricesPage", () => {
     );
   });
 
+  it("shows the largest rise of each food above the table when there is one", () => {
+    renderPage(AVAILABLE);
+    expect(
+      screen.queryByRole("region", { name: "Mayor alza del mes por alimento" }),
+    ).not.toBeInTheDocument();
+
+    renderPage({
+      ...AVAILABLE,
+      regionalPrices: {
+        ...AVAILABLE.regionalPrices,
+        status: "available",
+        largestRises: [
+          {
+            productCode: "0611",
+            foodName: "Limón",
+            varietyName: "Limon sutil bolsa",
+            marketLevel: "wholesale",
+            pricePerKilogram: 1.5,
+            variationPercentage: 24.85,
+          },
+        ],
+      },
+    });
+
+    expect(screen.getByRole("region", { name: "Mayor alza del mes por alimento" })).toBeVisible();
+  });
+
   it("keeps the picker and says the prices could not be obtained when SISAP fails", () => {
     renderPage({ ...AVAILABLE, regionalPrices: { status: "unavailable" } });
 
