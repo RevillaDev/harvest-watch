@@ -108,4 +108,6 @@ Oct | Nov | Dic` (one column per requested month, after `Anual`).
   dato" ("Calculado por Harvest Watch a partir de dato oficial"). File
   `precios-<region>-<YYYY-MM-DD>.csv`. HTTP 503 with a plain message when SISAP fails.
 - Presentation: `PriceFilterForm` (replaces `RegionPicker`: Región, Alimento "Todos", Precio
-  "Mayorista y minorista") and the "Descargar CSV" link in the table header.
+  "Mayorista y minorista") and the "Descargar CSV" link in the table header. Since 2026-12-14 the
+  selects, the link and the CSV writer are the shared `FilterSelect`, `CsvDownloadLink` and
+  `writeCsvDocument`.

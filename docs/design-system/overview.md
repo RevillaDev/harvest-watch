@@ -88,6 +88,8 @@ Built:
 | `SiteFooter`            | organism | `app/shared/ui/organisms/SiteFooter.tsx`            | Reminder that every figure shows source, date and data kind                                                                   |
 | `SourceTag`             | molecule | `app/shared/ui/molecules/SourceTag.tsx`             | "Fuente: NOAA CPC · 2 dic 2026 · Dato oficial"; kind in words: Dato oficial, Modelo (estimación), Calculado por Harvest Watch |
 | `UnavailableDataNotice` | molecule | `app/shared/ui/molecules/UnavailableDataNotice.tsx` | Block title + icon + message when a source did not answer; dashed border                                                      |
+| `FilterSelect`          | molecule | `app/shared/ui/molecules/FilterSelect.tsx`          | Labelled native select for GET filter forms; remounts when its default value changes                                          |
+| `CsvDownloadLink`       | molecule | `app/shared/ui/molecules/CsvDownloadLink.tsx`       | "Descargar CSV" link with a download icon, for a resource route                                                               |
 | `AppShell`              | template | `app/shared/ui/templates/AppShell.tsx`              | Header, optional `notice` slot (e.g. the ENFEN alert, filled by a feature), `main`, footer; `bg-page`                         |
 
 Formatting helpers in `app/shared/lib` (no `Intl`, so server and browser render the same text):

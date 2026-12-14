@@ -104,7 +104,6 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - Real data, 2026-12-13: Inundación 303 emergencies, 13 217,14 ha, 25 regions; Cusco 9 districts
   with floods; Cusco 84 districts in all (Layo first, 2 921,52 ha); CSVs with 26 regions, 9 and 34
   districts (Lima Metropolitana). Browser: 1280 px light, 375 px dark, no horizontal scroll.
-- Not done: prices still has its own filter select and CSV link markup (move to the shared ones).
 
 ## Built (slice 1)
 

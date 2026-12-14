@@ -8,8 +8,9 @@ Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `
 
 - `emergencies` slice 2: "Tipo de peligro" filter (`?peligro=`, strict groups), districts of a
   region (`?region=`), `/zonas-afectadas.csv` with every region or district.
-- `shared-application`: `writeCsvDocument` (prices refactored to it). `shared-ui`: `FilterSelect`,
-  `CsvDownloadLink`.
+- `shared-application`: `writeCsvDocument`. `shared-ui`: `FilterSelect`, `CsvDownloadLink`. Prices
+  now uses all three; its screen and CSV are unchanged (checked 2026-12-14: Piura, limón mayorista
+  S/ 2,00 / 2,02 / 2,50, +24 %).
 - Real data, 2026-12-13: Inundación 303 emergencies and 13 217 ha; 9 Cusco districts with floods.
 - Docs: slice 2 decisions and the 2003–2025 file in `docs/features/emergencies.md`; inventory.
 
