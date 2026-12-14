@@ -21,7 +21,7 @@
    (`#e8f1fc`, `#b6d5f8`, `#6aabf1`, `#2370cd`, `#0e3d7e`); dark theme goes dark → light, so the
    largest value is always the one that stands out from the surface
    (`#1d2b3f`, `#0f4a96`, `#1b64be`, `#338ced`, `#84b9f3`). Text on a filled cell picks white or
-   near-black by contrast against that cell, never by step index alone.
+   near-black by contrast against that cell, never by step index alone. Tokens: `scale-1`…`scale-5` for the fill and `on-scale-1`…`on-scale-5` for its text (light: near-black on steps 1–3, white on 4–5; dark: white on 1–3, near-black on 4–5; every pair at least 4.5:1). Used by the region map.
    Observed / today / forecast bars (rain chart): light `#257de0` / `#1757ac` / `#9dc8f7`,
    dark `#338ced` / `#84b9f3` / `#1b4f8f`; the legend names each.
 5. **Status colors are reserved** for risk levels and always shipped with icon + label. Their dot/icon
