@@ -48,7 +48,7 @@ export function summarizeEmergencies(records: readonly EmergencyRecord[]): Emerg
     period,
     totals: {
       emergencies: records.length,
-      cropHectaresDamaged: sumToHundredths(records.map(cropHectaresDamaged)),
+      cropHectaresDamaged: sumToThousandths(records.map(cropHectaresDamaged)),
       homelessPeople: sum(records.map((record) => record.homelessPeople)),
       deaths: sum(records.map((record) => record.deaths)),
     },
@@ -116,11 +116,11 @@ function damagePerDepartment(records: readonly EmergencyRecord[]): DepartmentDam
         .length,
       affectedPeople: sum(departmentRecords.map((record) => record.affectedPeople)),
       homelessPeople: sum(departmentRecords.map((record) => record.homelessPeople)),
-      cropHectaresDestroyed: sumToHundredths(
+      cropHectaresDestroyed: sumToThousandths(
         departmentRecords.map((record) => record.cropHectaresDestroyed),
       ),
-      cropHectaresDamaged: sumToHundredths(departmentRecords.map(cropHectaresDamaged)),
-      roadKilometersDamaged: sumToHundredths(
+      cropHectaresDamaged: sumToThousandths(departmentRecords.map(cropHectaresDamaged)),
+      roadKilometersDamaged: sumToThousandths(
         departmentRecords.map(
           (record) => record.roadKilometersDestroyed + record.roadKilometersAffected,
         ),
@@ -141,8 +141,8 @@ function sum(values: readonly number[]): number {
   return values.reduce((total, value) => total + value, 0);
 }
 
-function sumToHundredths(values: readonly number[]): number {
-  return sum(values.map((value) => Math.round(value * 100))) / 100;
+function sumToThousandths(values: readonly number[]): number {
+  return sum(values.map((value) => Math.round(value * 1000))) / 1000;
 }
 
 function compareDates(a: CalendarDate, b: CalendarDate): number {
