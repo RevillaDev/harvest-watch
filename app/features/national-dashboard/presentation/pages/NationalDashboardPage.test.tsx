@@ -64,10 +64,10 @@ const RAINFALL: DepartmentRainfallBlock = {
   status: "available",
   data: {
     window: { from: { year: 2026, month: 11, day: 8 }, until: { year: 2026, month: 12, day: 7 } },
-    normalPeriod: { firstYear: 1991, lastYear: 2020 },
+    normalPeriod: { firstYear: 2020, lastYear: 2025 },
     normalProvenance: {
       source: "Open-Meteo, ERA5",
-      observedAt: { year: 2020, month: 12, day: 31 },
+      observedAt: { year: 2025, month: 12, day: 31 },
       retrievedAt: { year: 2026, month: 12, day: 15 },
       kind: "calculated",
     },

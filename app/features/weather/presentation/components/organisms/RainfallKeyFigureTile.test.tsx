@@ -31,10 +31,10 @@ function rainfall(departments: DepartmentRainfallSummary[]): DepartmentRainfallB
     status: "available",
     data: {
       window: { from: { year: 2026, month: 11, day: 8 }, until: { year: 2026, month: 12, day: 7 } },
-      normalPeriod: { firstYear: 1991, lastYear: 2020 },
+      normalPeriod: { firstYear: 2020, lastYear: 2025 },
       normalProvenance: {
         source: "Open-Meteo, ERA5",
-        observedAt: { year: 2020, month: 12, day: 31 },
+        observedAt: { year: 2025, month: 12, day: 31 },
         retrievedAt: { year: 2026, month: 12, day: 15 },
         kind: "calculated",
       },
@@ -50,7 +50,7 @@ function rainfall(departments: DepartmentRainfallSummary[]): DepartmentRainfallB
 }
 
 describe("RainfallKeyFigureTile", () => {
-  it("shows the capital that got the most rain against its normal", () => {
+  it("shows the capital that got the most rain against its 2020–2025 average", () => {
     render(
       <RainfallKeyFigureTile
         rainfall={rainfall([
@@ -63,10 +63,10 @@ describe("RainfallKeyFigureTile", () => {
     const tile = screen.getByRole("article", { name: "Lluvia en Piura · últimos 30 días" });
     expect(tile).toHaveTextContent("341 mm");
     expect(tile).toHaveTextContent("Del 8 nov al 7 dic 2026.");
-    expect(tile).toHaveTextContent("La referencia 1991–2020 para las mismas fechas es 8 mm.");
-    expect(tile).toHaveTextContent("41 veces lo normal");
+    expect(tile).toHaveTextContent("El promedio 2020–2025 para las mismas fechas es 8 mm.");
+    expect(tile).toHaveTextContent("41 veces el promedio");
     expect(tile).toHaveTextContent(
-      "La capital con más lluvia frente a lo normal entre las 25 capitales.",
+      "La capital con más lluvia frente a su promedio 2020–2025 entre las 25 capitales.",
     );
     expect(tile).toHaveTextContent("Fuente: Open-Meteo, ERA5 · 7 dic 2026 · Modelo (estimación)");
   });
@@ -83,10 +83,10 @@ describe("RainfallKeyFigureTile", () => {
 
     expect(
       screen.getByRole("article", { name: "Lluvia en Trujillo (La Libertad) · últimos 30 días" }),
-    ).toHaveTextContent("50 veces lo normal");
+    ).toHaveTextContent("50 veces el promedio");
   });
 
-  it("shows the capital with the most rain while the normals are not recorded", () => {
+  it("shows the capital with the most rain while the average is not recorded", () => {
     render(
       <RainfallKeyFigureTile
         rainfall={rainfall([
@@ -99,8 +99,8 @@ describe("RainfallKeyFigureTile", () => {
     const tile = screen.getByRole("article", { name: "Lluvia en Cajamarca · últimos 30 días" });
     expect(tile).toHaveTextContent("586 mm");
     expect(tile).toHaveTextContent("La capital con más lluvia entre las 25 capitales.");
-    expect(tile).toHaveTextContent("Todavía no hay normal 1991–2020 para comparar.");
-    expect(tile).not.toHaveTextContent("veces lo normal");
+    expect(tile).toHaveTextContent("Todavía no hay promedio 2020–2025 para comparar.");
+    expect(tile).not.toHaveTextContent("veces el promedio");
   });
 
   it("says when Open-Meteo could not be read", () => {

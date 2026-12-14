@@ -6,7 +6,7 @@ import { ForecastStrip } from "./ForecastStrip";
 import { RegionWeatherTiles } from "./RegionWeatherTiles";
 
 describe("RegionWeatherTiles", () => {
-  it("shows the rain of the last 30 days of the capital against its normal", () => {
+  it("shows the rain of the last 30 days of the capital against its 2020–2025 average", () => {
     render(
       <RegionWeatherTiles
         departmentCode="20"
@@ -17,8 +17,8 @@ describe("RegionWeatherTiles", () => {
 
     const tile = screen.getByRole("article", { name: "Lluvia últimos 30 días" });
     expect(tile).toHaveTextContent("341 mm");
-    expect(tile).toHaveTextContent("41 veces lo normal");
-    expect(tile).toHaveTextContent("Lo normal para esas fechas es 8 mm (1991–2020).");
+    expect(tile).toHaveTextContent("41 veces el promedio");
+    expect(tile).toHaveTextContent("El promedio 2020–2025 para esas fechas es 8 mm.");
     expect(tile).toHaveTextContent("Ciudad de Piura · del 8 nov al 7 dic 2026.");
     expect(tile).toHaveTextContent("Fuente: Open-Meteo, ERA5 · 7 dic 2026 · Modelo (estimación)");
   });

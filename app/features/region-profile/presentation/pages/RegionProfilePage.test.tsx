@@ -14,10 +14,10 @@ const RAINFALL: DepartmentRainfallBlock = {
   status: "available",
   data: {
     window: { from: { year: 2026, month: 11, day: 8 }, until: { year: 2026, month: 12, day: 7 } },
-    normalPeriod: { firstYear: 1991, lastYear: 2020 },
+    normalPeriod: { firstYear: 2020, lastYear: 2025 },
     normalProvenance: {
       source: "Open-Meteo, ERA5",
-      observedAt: { year: 2020, month: 12, day: 31 },
+      observedAt: { year: 2025, month: 12, day: 31 },
       retrievedAt: { year: 2026, month: 12, day: 15 },
       kind: "calculated",
     },
@@ -92,19 +92,19 @@ async function renderPage(rainfall: DepartmentRainfallBlock = RAINFALL) {
 }
 
 describe("RegionProfilePage", () => {
-  it("states the rain of the region against its normal in the headline", async () => {
+  it("states the rain of the region against its 2020–2025 average in the headline", async () => {
     await renderPage();
 
     expect(screen.getByText("Ficha regional · Perú › Piura")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Piura: 341 mm de lluvia en 30 días, donde lo normal son 8",
+        name: "Piura: 341 mm de lluvia en 30 días; el promedio 2020–2025 es 8",
       }),
     ).toBeInTheDocument();
   });
 
-  it("names only the rain while there is no normal, and the region when there is no rain", async () => {
+  it("names only the rain while there is no average, and the region when there is no rain", async () => {
     if (RAINFALL.status !== "available") throw new Error();
     await renderPage({
       status: "available",

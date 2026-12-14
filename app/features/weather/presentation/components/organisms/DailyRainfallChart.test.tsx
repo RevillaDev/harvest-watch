@@ -45,7 +45,7 @@ describe("DailyRainfallChart", () => {
         name: "Lluvia diaria en la ciudad de Piura del 8 nov al 20 dic 2026. Día más lluvioso: 7 dic, 100,5 mm.",
       }),
     ).toBeInTheDocument();
-    expect(section).toHaveTextContent("Normal 1991–2020: 0,3 mm por día");
+    expect(section).toHaveTextContent("Promedio 2020–2025: 0,3 mm por día");
   });
 
   it("offers the same values as a table", () => {
