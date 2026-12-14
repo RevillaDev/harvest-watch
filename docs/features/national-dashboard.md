@@ -16,7 +16,8 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | ----- | ------------------------------------------------------------------------------------------ | ---------------------------- | ----------- |
 | 1     | Key figures: Niño 1+2 weekly anomaly, ONI of the latest season against the strongest peaks | NOAA CPC (through `el-nino`) | Done        |
 | 2     | Key figure: Lima inflation over 12 months and the food and beverages index of the month    | BCRP (through `prices`)      | Done        |
-| Later | Rain (Open-Meteo, decision 5), region map, news feed, price risk                           | Open-Meteo, INDECI, SISAP    | Not started |
+| 4     | "Mapa por región": cartogram of the 25 departments with two layers and a region summary    | Open-Meteo, INDECI           | Done        |
+| Later | News feed, date and region filters                                                         | ADR 0018 (alerts rule)       | Not started |
 
 ## Slice 1 decisions (2026-12-14, agent proposal within the existing rules)
 
@@ -97,3 +98,36 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - Real data, 2026-12-14: Papa yungay Junín mayorista S/ 1,50 → 3,50 (+133 %, Muy alto; the same row
   as `/precios?region=120000`), Tomate Piura +86 %, Cebolla Piura +69 %, Plátano Piura +51 %, Limón
   Huánuco +30 % (Alto), Arroz Lambayeque +12 % (Vigilar).
+
+## Slice 4 — "Mapa por región" (2026-12-14)
+
+What the canvas shows, built with real data:
+
+- **Cartogram**: 25 tiles (24 departments and Callao) on a 6-column grid, each at its approximate
+  position, with the layout and abbreviations of the canvas
+  (`presentation/region-tile-layout.ts`). Each tile is a button named in full for screen readers
+  ("Piura: 173 mm de lluvia pronosticada en 7 días") and shows its abbreviation and value; the unit
+  is hidden on phones to fit the tile.
+- **Layers** (Base UI tabs): "Lluvia 7 días" = Open-Meteo 7-day forecast at the department capital
+  (`weather.getDepartmentForecast`, kind `model`); "Cultivos dañados {year}" = hectares of cropland
+  destroyed or affected in the latest INDECI dataset (`emergencies.getDepartmentEmergencies`, kind
+  `calculated`). Scale steps from the canvas: rain < 5, 5–20, 20–50, 50–120, > 120 mm; cropland
+  < 50, 50–500, 500–2 000, 2 000–5 000, > 5 000 ha. Each layer shows its legend and its source
+  tag. A department with no INDECI record reads "sin emergencias registradas"; a missing forecast
+  reads "Sin dato" ("—" on the tile, dashed muted tile).
+- **Region summary**: rain today, rain over 7 days and today's temperature (forecast), emergencies,
+  affected people and cropland damaged (INDECI), with both source tags, the INDECI period and a link
+  "Ver ficha completa de {región}" to `/ficha-regional?region={code}`. It opens on the department
+  with the most forecast rain (derived during render, not stored); picking a tile keeps local state in
+  `RegionTileMap`, so only the map re-renders.
+- **Table view**: "Ver los datos en tabla" lists the 25 departments with rain, emergencies and
+  cropland.
+- Not shown: "Principales productos" of the canvas. It needs the SIEA record (ADR 0019), still
+  empty; the region profile shows "Qué produce" with "Fuente por integrar".
+- Colours: tokens `scale-1`…`scale-5` with `on-scale-1`…`on-scale-5` for the text
+  ([data visualization](../design-system/data-visualization.md), rule 4).
+
+Real data, 2026-12-14: forecast checked against a direct Open-Meteo request (Tumbes 228,1 mm in 7
+days, 3,9 mm today, 26–30 °C; Cusco 8,9 mm, 1,1 mm, 9–20 °C). Cropland: Cusco 11 754 ha, Puno
+11 677 ha, Ucayali 7 862 ha, Tumbes 3 748 ha, Loreto and Callao 0 ha; Piura 388 emergencies,
+39 173 affected, 1 640 ha, the same as its region profile. Seen in light and dark mode and at 375 px.
