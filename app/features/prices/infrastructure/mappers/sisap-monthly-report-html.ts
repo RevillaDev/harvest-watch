@@ -18,7 +18,10 @@ export class SisapReportFormatError extends Error {
   }
 }
 
-const NO_DATA_MARKER = "class=mensajeDeError";
+// SISAP answers this exact page when the query has no data (Apurímac, 2026-12-14). Under load it
+// answers other pages with the same class and no report (Cajamarca, 889 bytes), which are failures.
+const NO_DATA_MESSAGE =
+  "<p class=mensajeDeError>EL SISTEMA sugiere para este reporte:<br/><br/>1. Verificar y/o cambiar la fecha seleccionada.<br/>2. Revisar los productos y variables seleccionados.<br/>3. Considerar del menu herramientas, la opci&oacute;n elegida.</p>";
 const ROW_PATTERN = /<tr class=(encabezado|contenido)>([\s\S]*?)<\/tr>/g;
 const CELL_START_PATTERN = /<td\b[^>]*>/;
 const VARIETY_CODE_PATTERN = /^\d{6}$/;
@@ -83,8 +86,11 @@ export function parseSisapMonthlyReportHtml(
   html: string,
   months: readonly CalendarMonth[],
 ): VarietyMonthlyPrices[] {
-  if (html.includes(NO_DATA_MARKER) && !html.includes("<table")) {
-    return [];
+  if (!html.includes("<table")) {
+    if (html.trim() === NO_DATA_MESSAGE) {
+      return [];
+    }
+    throw new SisapReportFormatError("SISAP answered a page without the report");
   }
 
   const rows = [...html.matchAll(ROW_PATTERN)].map(([, kind, content]) => ({
