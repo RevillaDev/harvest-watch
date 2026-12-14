@@ -7,7 +7,7 @@ open questions, and links to its ADRs.
 
 | Feature                                       | Status                    |
 | --------------------------------------------- | ------------------------- |
-| [`national-dashboard`](national-dashboard.md) | Slice 1 done              |
+| [`national-dashboard`](national-dashboard.md) | Slices 1–2 done           |
 | [`el-nino`](el-nino.md)                       | Slices 1–3 done           |
 | [`emergencies`](emergencies.md)               | Slices 1–3 done           |
 | [`prices`](prices.md)                         | Slices 1–2 and cards done |

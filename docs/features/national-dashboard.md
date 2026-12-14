@@ -14,8 +14,8 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 
 | Slice | Content                                                                                    | Sources                      | Status      |
 | ----- | ------------------------------------------------------------------------------------------ | ---------------------------- | ----------- |
-| 1     | Key figures: Niño 1+2 weekly anomaly, ONI of the latest season against the strongest peaks | NOAA CPC (through `el-nino`) | In progress |
-| 2     | Key figure: Lima inflation over 12 months and the food and beverages index of the month    | BCRP (through `prices`)      | In progress |
+| 1     | Key figures: Niño 1+2 weekly anomaly, ONI of the latest season against the strongest peaks | NOAA CPC (through `el-nino`) | Done        |
+| 2     | Key figure: Lima inflation over 12 months and the food and beverages index of the month    | BCRP (through `prices`)      | Done        |
 | Later | Rain (Open-Meteo, decision 5), region map, news feed, price risk                           | Open-Meteo, INDECI, SISAP    | Not started |
 
 ## Slice 1 decisions (2026-12-14, agent proposal within the existing rules)
@@ -38,6 +38,9 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - BCRPData API, one request for both series, cached 24 h: `PN01273PM` (Lima CPI, % change over 12
   months) and `PN39445PM` (Lima CPI food and beverages, index Dec 2021 = 100). The tile shows the
   latest month with a value, and the food index change against the month before (`calculated`).
+- Developer decision (2026-12-14): read the API with a 24 h cache (about one request a day). When
+  the BCRP answers its bot check or anything that is not the expected JSON, the tile says "No
+  pudimos obtener los datos del BCRP" instead of a figure.
 - No "Sobre la meta 1–3 %" chip: the BCRP target is policy, not data in this response, so it would
   be a hard-coded figure. It needs the developer's decision.
 
@@ -58,3 +61,20 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - Real data, 2026-12-14: Niño 1+2 +6,4 °C (week centred on 9 Dec, 0,0 °C against the previous
   week); ONI SON 2026 +2,73 (to 30 Nov), "Supera los picos de 1997-98 (+2,37) y 2014-16 (+2,59)."
   Browser: 1280 px light, 375 px dark, no horizontal scroll.
+
+## Built (slice 2, 2026-12-14)
+
+- `prices` infrastructure: `createBcrpLimaConsumerPriceRepository` (port
+  `LimaConsumerPriceRepository`; zod schema for the BCRP response; months `Nov.2026`; `"n.d."` is
+  missing; rejects series in another order, non-JSON answers and the bot check page). Fixture: the
+  unmodified answer for Oct 2025 – Nov 2026.
+- `prices` application: `getLimaInflation` (asks the last 3 months and the current one; latest
+  month with a value; food index change against the month before, `calculated`; `unavailable`
+  when the BCRP fails). Composition: its own cached client named `HarvestWatch/1.0`.
+- `shared-infrastructure`: `createFetchHttpClient({ clientName })` sends it as User-Agent. The BCRP
+  server appends a PHP notice to its JSON when the User-Agent has no "/" (Node sends "node").
+- `shared-ui`: `KeyFigureTile` and `KeyFigureValue` moved from `el-nino` (now used by `prices`).
+- `prices` presentation, exported in `index.ts`: `LimaInflationTile`. The dashboard shows it after
+  the ocean tiles; the footer lists "BCRP".
+- Real data, 2026-12-14: Nov 2026, 6,27 % over 12 months; food and beverages index 128,04 → 130,97,
+  +2,3 % in the month (the canvas has the same values). Browser: 1280 px light, 375 px dark.

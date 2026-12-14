@@ -24,8 +24,9 @@ estimate, not a measurement · **calculated** = derived by Harvest Watch from ot
 BCRP, checked 2026-12-14: the API answers JSON as `text/html; charset=UTF-8`, months as
 `Nov.2026`, values as strings (`"n.d."` when missing). Two problems seen from a script: one answer
 had the JSON followed by an HTML PHP notice ("Undefined offset: 1"), and after four requests in a
-row the server answered a 155-byte HTML bot check instead of data. The adapter rejects both. Not
-bypassed: how to use this source is pending the developer's decision.
+row the server answered a 155-byte HTML bot check instead of data. The adapter rejects both; the
+bot check is not bypassed. The notice comes from User-Agents without "/": the app names itself
+`HarvestWatch/1.0`. Developer decision: read it with a 24 h cache.
 
 SISAP codes: products `0104` potato, `0401` rice, `0611` lemon, `0212` onion, `0228` tomato,
 `0629` plantain, `0105` cassava, `0403` corn, `0405` quinoa. Regions: department UBIGEO + `0000`

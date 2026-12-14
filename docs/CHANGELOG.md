@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: lima inflation on the national dashboard
+
+- `national-dashboard` slice 2: tile "Inflación Lima · 12 meses" from the BCRP API (`PN01273PM`
+  and `PN39445PM`), with the food and beverages change of the month, cached 24 h.
+- `prices`: BCRP adapter, `getLimaInflation`, `LimaInflationTile` in its public API.
+- `shared-infrastructure`: the fetch client can send a client name (`HarvestWatch/1.0` for the
+  BCRP, whose API breaks its JSON with User-Agents without "/"). `shared-ui`: `KeyFigureTile`.
+- Footer sources add "BCRP".
+- Real data, 2026-12-14: Nov 2026, 6,27 %; food and beverages +2,3 % in the month.
+- Docs: `docs/features/national-dashboard.md` (also marks slice 1 done), data sources, inventory.
+
 ## 2026-12-14 — feat: national dashboard with the ocean key figures
 
 - `national-dashboard` slice 1 on `/` (replaces "Esta pantalla está en construcción"): Niño 1+2

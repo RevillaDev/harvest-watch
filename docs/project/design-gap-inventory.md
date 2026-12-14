@@ -42,7 +42,7 @@ is built.
 | KPI: Niño 1+2 anomaly with level chip                              | **Built**    | Slice 1, without the level chip: it needs a rule (**Decision**).               |
 | KPI: ONI with comparison to past peaks                             | **Built**    | Slice 1: against the 2 strongest past peaks; no level chip.                    |
 | KPI: rain in a city, last 30 days vs normal                        | **Decision** | Open-Meteo (model data) is not integrated yet; which city or region?           |
-| KPI: Lima inflation, 12 months                                     | **Proposed** | BCRP API (official), not integrated.                                           |
+| KPI: Lima inflation, 12 months                                     | **Built**    | Slice 2, BCRP API, 24 h cache; no "Sobre la meta" chip (**Decision**).         |
 | Region cartogram with layers (tabs) and region detail panel        | **Decision** | Needs Open-Meteo and INDECI per region, and a tile layout for 25 departments.  |
 | "Últimas novedades" feed (CENEPRED, ENFEN, prices, weather events) | **Decision** | Needs a rule for what becomes a news item.                                     |
 | "Alimentos con riesgo de alza" table with risk and reason          | **Decision** | Needs the price risk rule (same as Precios slice 3) and prices across regions. |
