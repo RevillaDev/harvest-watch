@@ -17,7 +17,7 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | ----- | -------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
 | 1     | Totals (emergencies, crop hectares damaged, homeless people, deaths), lag notice, per month, hazards, top 12 regions | INDECI open data | Done        |
 | 2     | Filter "Tipo de peligro", districts of a region, CSV                                                                 | INDECI open data | Done        |
-| 3     | Filter "Periodo" with the 2003–2025 file                                                                             | INDECI open data | In progress |
+| 3     | Filter "Periodo" with the 2003–2025 file                                                                             | INDECI open data | Done        |
 | Later | CENEPRED scenarios on this screen (decision 4), current season (COEN PDFs), rivers (SENAMHI Phisis)                  | —                | Not started |
 
 ## Source access (2026-12-13)
@@ -113,6 +113,29 @@ All 142 139 rows: every date agrees with `AÑO` and `MES` in its format, every `
 digits, every figure used parses. Totals: 3 595 deaths, 2 463 550 homeless, 1 109 454,9 ha
 destroyed + 3 112 591,8 ha affected; 16 142,37 km of road destroyed + 69 295,59 km affected.
 Emergencies per year go from 3 306 (2003) to 16 401 (2025).
+
+## Built (slice 3)
+
+- Domain: `HazardType.matchIn` per catalogue (`detailed` for the semester file, `grouped` for
+  2003–2025); `EmergencyRecord.hazardCatalogue`; `isRecordedInCatalogue`; heavy rain counted with
+  the record's catalogue; `countPerYear`; `toDepartmentName`. Sums keep five decimals (the history
+  file has kilometres such as 0,00025).
+- Infrastructure: `indeciHistoryRowSchema` and `parseIndeciHistoryCsv` (shared row parsing in
+  `indeci-csv.ts`); the repository takes a `fileLayout` (`semester` or `history`) and parses each
+  downloaded text once. Fixture: header and 8 unmodified lines of `BD_2003-2025_EMERGENCIAS.csv`.
+- Application: `EmergencyDatasets` (`code`, `label`, repository) chosen by `periodCode`, unknown
+  codes fall back to the first; `periods`, `filters.period`, `filters.hazardType.isRecordedInPeriod`
+  and `timeline` (per month inside one year, per year otherwise). The CSV name adds the period when
+  it is not the latest (`zonas-afectadas-peru-2003-2025-2026-12-14.csv`).
+- Presentation: "Periodo" select; links and CSV keep `?periodo=` only for a period other than the
+  latest; history note instead of the lag note; "Emergencias por año"; the Helada notice instead of
+  figures over 2003–2025.
+- Real data, 2026-12-14: 142 139 emergencies, 4 222 046,6992 ha damaged, 2 463 550 homeless, 3 595
+  deaths, yearly counts 3 306 (2003) … 16 401 (2025), all equal to an exact sum over the file; Puno
+  first (6 327 emergencies, 845 by heavy rain, 818 017 ha); Inundación 7 614; Cusco 106 districts
+  with floods, Challabamba first (8 emergencies, 8 236 ha); Áncash 60 districts with floods in the
+  CSV. The first request of the period takes about 7 s (download and parsing), the next ones 0,25 s.
+  Browser: 1280 px dark, 375 px light, no horizontal scroll.
 
 ## Built (slice 2)
 

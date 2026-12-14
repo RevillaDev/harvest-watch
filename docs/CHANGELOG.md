@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: affected zones over 2003–2025
+
+- `emergencies` slice 3: "Periodo" filter (`?periodo=`) with INDECI's `BD_2003-2025_EMERGENCIAS.csv`
+  next to the semester file; emergencies per year over several years; Helada says that INDECI
+  groups frost under "Bajas temperaturas" before 2026 instead of showing figures; CSV per period.
+- Hazard types map to both INDECI catalogues; department names get their accents; sums keep five
+  decimals; each downloaded file is parsed once.
+- Real data, 2026-12-14: 142 139 emergencies, 3 595 deaths, 2 463 550 homeless, 4 222 046,7 ha;
+  Puno first with 818 017 ha. Browser: 1280 px dark, 375 px light.
+- Docs: `docs/features/emergencies.md` (built, slice 3), feature index, inventory.
+
 ## 2026-12-13 — feat: affected zones filters, districts and CSV
 
 - `emergencies` slice 2: "Tipo de peligro" filter (`?peligro=`, strict groups), districts of a

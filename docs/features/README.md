@@ -9,7 +9,7 @@ open questions, and links to its ADRs.
 | ------------------------------- | --------------------- |
 | `national-dashboard`            | Designed, not started |
 | [`el-nino`](el-nino.md)         | Slices 1–3 done       |
-| [`emergencies`](emergencies.md) | Slice 3 in progress   |
+| [`emergencies`](emergencies.md) | Slices 1–3 done       |
 | [`prices`](prices.md)           | Slice 3 in progress   |
 | `region-profile`                | Designed, not started |
 
