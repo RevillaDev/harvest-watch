@@ -4,6 +4,7 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 
 import { makeGetFoodPricesAcrossRegions } from "./application/use-cases/get-food-prices-across-regions";
 import { makeGetFishPrices } from "./application/use-cases/get-fish-prices";
+import { makeGetLimaPotatoPrices } from "./application/use-cases/get-lima-potato-prices";
 import { makeGetLimaInflation } from "./application/use-cases/get-lima-inflation";
 import { makeGetNationalPriceRisks } from "./application/use-cases/get-national-price-risks";
 import { makeGetPricesCsv } from "./application/use-cases/get-prices-csv";
@@ -12,6 +13,7 @@ import { makeGetPricesScreen } from "./application/use-cases/get-prices-screen";
 import { makeGetRegionalPrices } from "./application/use-cases/get-regional-prices";
 import { createBcrpLimaConsumerPriceRepository } from "./infrastructure/adapters/bcrp-lima-consumer-price-repository.server";
 import { DEPARTMENT_PRICE_REGION_CODES } from "./domain/value-objects/price-region";
+import { createFrutidataLimaPotatoWholesalePriceRepository } from "./infrastructure/adapters/frutidata-lima-potato-wholesale-price-repository.server";
 import { createRecordedFishPriceRepository } from "./infrastructure/adapters/recorded-fish-price-repository.server";
 import { createSisapRegionalPriceRepository } from "./infrastructure/adapters/sisap-regional-price-repository.server";
 import fishPriceRecord from "./infrastructure/records/fish-prices.json";
@@ -101,6 +103,13 @@ const getLimaInflationAsOf = makeGetLimaInflation({
 export function getLimaInflation() {
   return getLimaInflationAsOf({ today: clock.today() });
 }
+
+export const getLimaPotatoPrices = makeGetLimaPotatoPrices({
+  limaPotatoWholesalePriceRepository: createFrutidataLimaPotatoWholesalePriceRepository({
+    httpClient,
+    clock,
+  }),
+});
 
 export function getPricesDataDownloadedAt() {
   return httpClient.oldestFreshDownloadTime();
