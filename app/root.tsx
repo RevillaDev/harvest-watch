@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
 } from "react-router";
 
 import { EnfenAlertBanner } from "~/features/el-nino";
@@ -52,13 +53,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+function useDataDownloadedAt(): number | null {
+  const pageData = useMatches().at(-1)?.loaderData;
+  if (typeof pageData === "object" && pageData !== null && "dataDownloadedAt" in pageData) {
+    return typeof pageData.dataDownloadedAt === "number" ? pageData.dataDownloadedAt : null;
+  }
+  return null;
+}
+
 export default function App({ loaderData }: Route.ComponentProps) {
   const { enfenAlertNotice } = loaderData;
+  const dataDownloadedAt = useDataDownloadedAt();
 
   return (
     <AppShell
       sections={SITE_SECTIONS}
       dataSources={DATA_SOURCES}
+      dataDownloadedAt={dataDownloadedAt}
       notice={enfenAlertNotice ? <EnfenAlertBanner notice={enfenAlertNotice} /> : null}
     >
       <Outlet />

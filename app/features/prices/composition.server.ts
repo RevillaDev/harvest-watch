@@ -61,3 +61,11 @@ const getLimaInflationAsOf = makeGetLimaInflation({
 export function getLimaInflation() {
   return getLimaInflationAsOf({ today: clock.today() });
 }
+
+export function getPricesDataDownloadedAt() {
+  return httpClient.oldestFreshDownloadTime();
+}
+
+export function getLimaInflationDataDownloadedAt() {
+  return bcrpHttpClient.oldestFreshDownloadTime();
+}

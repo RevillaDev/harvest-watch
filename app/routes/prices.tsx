@@ -1,5 +1,5 @@
 import { PricesPage } from "~/features/prices";
-import { getPricesScreen } from "~/features/prices/composition.server";
+import { getPricesDataDownloadedAt, getPricesScreen } from "~/features/prices/composition.server";
 
 import type { Route } from "./+types/prices";
 
@@ -22,6 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       foodCode: searchParams.get("alimento"),
       marketLevel: searchParams.get("precio"),
     }),
+    dataDownloadedAt: getPricesDataDownloadedAt(),
   };
 }
 

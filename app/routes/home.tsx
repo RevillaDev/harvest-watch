@@ -1,6 +1,13 @@
-import { getOceanKeyFigures } from "~/features/el-nino/composition.server";
+import {
+  getDataDownloadedAt as getElNinoDataDownloadedAt,
+  getOceanKeyFigures,
+} from "~/features/el-nino/composition.server";
 import { NationalDashboardPage } from "~/features/national-dashboard";
-import { getLimaInflation } from "~/features/prices/composition.server";
+import {
+  getLimaInflation,
+  getLimaInflationDataDownloadedAt,
+} from "~/features/prices/composition.server";
+import { findEarliestMoment } from "~/shared/lib/earliest-moment";
 
 import type { Route } from "./+types/home";
 
@@ -20,7 +27,14 @@ export async function loader() {
     getOceanKeyFigures(),
     getLimaInflation(),
   ]);
-  return { oceanKeyFigures, limaInflation };
+  return {
+    oceanKeyFigures,
+    limaInflation,
+    dataDownloadedAt: findEarliestMoment([
+      getElNinoDataDownloadedAt(),
+      getLimaInflationDataDownloadedAt(),
+    ]),
+  };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {

@@ -6,16 +6,21 @@ type CachedHttpClientOptions = {
   now: () => number;
 };
 
+export interface CachedHttpClient extends HttpClient {
+  oldestFreshDownloadTime(): number | null;
+}
+
 type CachedText = {
   text: Promise<string>;
   storedAt: number;
+  downloadedAt: number | null;
 };
 
 export function createCachedHttpClient({
   httpClient,
   timeToLiveInMilliseconds,
   now,
-}: CachedHttpClientOptions): HttpClient {
+}: CachedHttpClientOptions): CachedHttpClient {
   const cachedTextsByUrl = new Map<string, CachedText>();
 
   function isFresh(cachedText: CachedText): boolean {
@@ -30,14 +35,28 @@ export function createCachedHttpClient({
       }
 
       const text = httpClient.getText(url, options);
-      const entry = { text, storedAt: now() };
+      const entry: CachedText = { text, storedAt: now(), downloadedAt: null };
       cachedTextsByUrl.set(url, entry);
-      text.catch(() => {
-        if (cachedTextsByUrl.get(url) === entry) {
-          cachedTextsByUrl.delete(url);
-        }
-      });
+      text.then(
+        () => {
+          entry.downloadedAt = now();
+        },
+        () => {
+          if (cachedTextsByUrl.get(url) === entry) {
+            cachedTextsByUrl.delete(url);
+          }
+        },
+      );
       return text;
+    },
+
+    oldestFreshDownloadTime() {
+      const downloadTimes = [...cachedTextsByUrl.values()]
+        .filter((cachedText) => isFresh(cachedText))
+        .flatMap((cachedText) =>
+          cachedText.downloadedAt === null ? [] : [cachedText.downloadedAt],
+        );
+      return downloadTimes.length === 0 ? null : Math.min(...downloadTimes);
     },
   };
 }

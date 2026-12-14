@@ -1,5 +1,5 @@
 import { AffectedZonesPage } from "~/features/emergencies";
-import { getAffectedZones } from "~/features/emergencies/composition.server";
+import { getAffectedZones, getDataDownloadedAt } from "~/features/emergencies/composition.server";
 
 import type { Route } from "./+types/affected-zones";
 
@@ -22,6 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       hazardCode: searchParams.get("peligro"),
       regionCode: searchParams.get("region"),
     }),
+    dataDownloadedAt: getDataDownloadedAt(),
   };
 }
 

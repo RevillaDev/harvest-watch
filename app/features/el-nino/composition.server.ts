@@ -62,6 +62,10 @@ export function getOceanKeyFigures() {
   return getOceanKeyFiguresAsOf({ today: clock.today() });
 }
 
+export function getDataDownloadedAt() {
+  return httpClient.oldestFreshDownloadTime();
+}
+
 export function getEnfenAlertNotice() {
   return getEnfenAlertNoticeAsOf({ today: clock.today() });
 }

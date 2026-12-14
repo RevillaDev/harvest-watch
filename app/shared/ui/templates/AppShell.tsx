@@ -5,10 +5,17 @@ type AppShellProps = {
   sections: readonly SiteSection[];
   notice?: React.ReactNode;
   dataSources?: readonly string[];
+  dataDownloadedAt?: number | null;
   children: React.ReactNode;
 };
 
-export function AppShell({ sections, notice, dataSources, children }: AppShellProps) {
+export function AppShell({
+  sections,
+  notice,
+  dataSources,
+  dataDownloadedAt,
+  children,
+}: AppShellProps) {
   return (
     <div className="flex min-h-svh flex-col bg-page text-foreground">
       <SiteHeader sections={sections} />
@@ -16,7 +23,7 @@ export function AppShell({ sections, notice, dataSources, children }: AppShellPr
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-6 pt-6">
         {children}
       </main>
-      <SiteFooter dataSources={dataSources} />
+      <SiteFooter dataSources={dataSources} dataDownloadedAt={dataDownloadedAt} />
     </div>
   );
 }

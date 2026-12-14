@@ -62,6 +62,10 @@ export const getAffectedZones = makeGetAffectedZones({
 
 const getAffectedZonesCsvAsOf = makeGetAffectedZonesCsv({ datasets });
 
+export function getDataDownloadedAt() {
+  return httpClient.oldestFreshDownloadTime();
+}
+
 export function getAffectedZonesCsv(selection: AffectedZonesSearch) {
   return getAffectedZonesCsvAsOf({ ...selection, today: clock.today() });
 }
