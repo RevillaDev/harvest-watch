@@ -19,7 +19,8 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | 2     | Filters "Alimento" and "Precio" (URL `?alimento=`, `?precio=`) and "Descargar CSV" of the shown table    | MIDAGRI SISAP | Done        |
 | 3     | Price risk level from the variation against the previous month (developer decision 3)                    | MIDAGRI SISAP | Done        |
 | Cards | Summary card per food: the variety and market with the largest rise of the month                         | MIDAGRI SISAP | Done        |
-| Later | A food across every region; Lima daily chart (FrutiData)                                                 | —             | Not started |
+| All   | "Región: Todas" (URL `?region=todas`): one food in the 25 departments, largest rise first, and its CSV   | MIDAGRI SISAP | Done        |
+| Later | Lima daily chart (FrutiData)                                                                             | —             | Not started |
 
 ## Decisions (developer, 2026-12-13)
 
@@ -150,6 +151,30 @@ sugiere para este reporte…</p>` (245 bytes, `__fixtures__/sisap-no-data.html`)
   alza".
 - Real data (SISAP Lima, 2026-12-14): papa única mayorista +79,8 % Muy alto; limón sutil +24,9 %
   Alto; cebolla roja +31,5 % Alto; tomate +6,4 % Vigilar; arroz superior +3,8 % Estable.
+
+## Built ("Todas las regiones", 2026-12-14)
+
+- URL `?region=todas`. The region picker offers "Todas" first; the food and market filters still
+  apply. Only the 25 departments are read (not Andahuaylas, Chota or Jaén), one at a time like the
+  national table.
+- Application: `getFoodPricesAcrossRegions` (the food's rows of every department that answered,
+  largest variation first, rows without variation last, ties by region name; counts regions asked,
+  read and with prices; dated by the oldest answer, kind `official`). `getPricesPage` picks the view:
+  a region code gives the existing `getPricesScreen`; `todas` with a food gives the table, without a
+  food asks to choose one, and a failure gives the unavailable notice. The batch reading is shared
+  with the national table (`application/read-regional-prices-in-batches.ts`).
+- Presentation: `FoodPricesAcrossRegionsTable` ("{Alimento} en todas las regiones": Región, Variedad,
+  Mercado, three months, Variación, Riesgo; each region links to its own prices of the food; a line
+  says in how many regions SISAP publishes the food and how many did not answer). Without a food,
+  "Todas las regiones" lists the six foods as links. The headline names the largest rise.
+- CSV: `/precios.csv?region=todas&alimento=…` downloads the same rows
+  (`precios-{alimento}-todas-las-regiones-{fecha}.csv`); without a food there is no file.
+- Real data (SISAP, 2026-12-14): potato gives 201 rows, 24 of 25 regions with prices, first Junín
+  papa yungay mayorista S/ 1,13 / 1,50 / 3,50 (+133,3 %); retail lemon starts with Huánuco
+  S/ 3,05 / 3,08 / 3,54; wholesale rice CSV has 45 rows (Lambayeque arroz extra 2,72 / 2,73 /
+  2,86 per kg). All equal the raw SISAP report.
+- Differences with the canvas: "Todas" with "Todos" asks for a food instead of listing ~400 rows;
+  the variation is against the previous month (decision of 2026-12-13).
 
 ## Manual record: fish prices (2026-12-14)
 

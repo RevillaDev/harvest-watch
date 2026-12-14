@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: a food's prices across all regions
+
+- `prices`: "Región: Todas" (`?region=todas`) shows one food in the 25 departments, largest rise
+  first, with a link to each region and its CSV; without a food the page asks to choose one.
+  Use cases `getFoodPricesAcrossRegions` and `getPricesPage`, organism
+  `FoodPricesAcrossRegionsTable`, shared `read-regional-prices-in-batches.ts` (refactor of the
+  national table). The CSV use case now reads `getPricesPage`; route `precios` loads it.
+- Docs: `features/prices.md`, inventory rows Built.
+
 ## 2026-12-14 — fix: a busy SISAP no longer reads as "no prices"
 
 - `prices`: only SISAP's exact no-data page means "no varieties"; any other page without the
