@@ -30,7 +30,7 @@ type TemperatureDay = Readonly<{
   maximumTemperatureCelsius: number | null;
 }>;
 type ChartDay = TemperatureDay & Readonly<{ kind: ChartDayKind }>;
-type Extreme = Readonly<{ date: Day; celsius: number }>;
+type Extreme = Readonly<{ date: Day; celsius: number; isForecast: boolean }>;
 
 const KIND_LABELS: Record<ChartDayKind, string> = {
   observed: "Observado",
@@ -396,7 +396,11 @@ function findExtreme(
       extreme === null ||
       (direction === "highest" ? celsius > extreme.celsius : celsius < extreme.celsius);
     if (isMoreExtreme) {
-      extreme = { date: chartDay.date, celsius };
+      extreme = {
+        date: chartDay.date,
+        celsius,
+        isForecast: chartDay.kind === "today" || chartDay.kind === "forecast",
+      };
     }
   }
   return extreme;
@@ -406,7 +410,12 @@ function describeExtremes(hottest: Extreme | null, coldest: Extreme | null): str
   if (!hottest || !coldest) {
     return null;
   }
-  return `Máxima más alta: ${formatCelsius(hottest.celsius)} el ${formatShortDay(hottest.date)}. Mínima más baja: ${formatCelsius(coldest.celsius)} el ${formatShortDay(coldest.date)}.`;
+  return `Máxima más alta: ${describeExtreme(hottest)}. Mínima más baja: ${describeExtreme(coldest)}.`;
+}
+
+function describeExtreme(extreme: Extreme): string {
+  const description = `${formatCelsius(extreme.celsius)} el ${formatShortDay(extreme.date)}`;
+  return extreme.isForecast ? `${description} (pronóstico)` : description;
 }
 
 function formatCelsius(celsius: number): string {
