@@ -59,6 +59,7 @@ describe("createIndeciEmergencyRecordRepository", () => {
       province: "Chachapoyas",
       district: "Chachapoyas",
       hazard: "Lluvias intensas",
+      hazardCatalogue: "detailed",
       deaths: 0,
       homelessPeople: 5,
       affectedPeople: 7,

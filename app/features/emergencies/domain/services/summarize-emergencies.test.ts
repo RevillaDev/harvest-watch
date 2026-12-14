@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { EmergencyRecord } from "../entities/emergency-record";
 import {
+  countPerYear,
   findEmergencyPeriod,
   summarizeDistricts,
   summarizeEmergencies,
@@ -15,6 +16,7 @@ function emergency(overrides: Partial<EmergencyRecord>): EmergencyRecord {
     province: "Chachapoyas",
     district: "Chachapoyas",
     hazard: "Lluvias intensas",
+    hazardCatalogue: "detailed",
     deaths: 0,
     homelessPeople: 0,
     affectedPeople: 0,
@@ -159,6 +161,36 @@ describe("summarizeEmergencies", () => {
     );
 
     expect(summary.departments[0].roadKilometersDamaged).toBe(2.132);
+  });
+});
+
+describe("counting the history", () => {
+  it("counts the emergencies of every year of the period, with no gap", () => {
+    const history = [
+      emergency({ occurredOn: { year: 2003, month: 2, day: 11 } }),
+      emergency({ occurredOn: { year: 2003, month: 12, day: 31 } }),
+      emergency({ occurredOn: { year: 2005, month: 1, day: 1 } }),
+    ];
+
+    expect(
+      countPerYear(history, {
+        from: { year: 2003, month: 1, day: 1 },
+        until: { year: 2005, month: 12, day: 31 },
+      }),
+    ).toEqual([
+      { year: 2003, emergencies: 2 },
+      { year: 2004, emergencies: 0 },
+      { year: 2005, emergencies: 1 },
+    ]);
+  });
+
+  it("counts the broad heavy rain category of 2003–2025 as heavy rain", () => {
+    const summary = summarizeEmergencies(
+      [emergency({ hazard: "Lluvia intensa", hazardCatalogue: "grouped" })],
+      FIRST_HALF_OF_2026,
+    );
+
+    expect(summary.departments[0].heavyRainEmergencies).toBe(1);
   });
 });
 

@@ -14,6 +14,7 @@ function emergency(overrides: Partial<EmergencyRecord>): EmergencyRecord {
     province: "Cusco",
     district: "Cusco",
     hazard: "Lluvias intensas",
+    hazardCatalogue: "detailed",
     deaths: 0,
     homelessPeople: 0,
     affectedPeople: 0,
