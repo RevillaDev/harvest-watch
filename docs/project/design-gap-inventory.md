@@ -102,20 +102,31 @@ is built.
 | Most affected districts                                                  | **Proposed** | INDECI open data.                                                                    |
 | "Recibe alertas de Piura" form (email or WhatsApp)                       | **Decision** | Collects personal data; needs a backend and a privacy decision.                      |
 
-## Decisions needed from the developer
+## Developer decisions (2026-12-14)
 
-1. Product name in the header: Harvest Watch or "Monitor El Niño Perú".
-2. Data-driven headlines: yes or no, and the rule for each screen (the eyebrow line comes with them).
-3. Price risk rule (levels "Muy alto", "Alto", "Vigilar", "Estable"), used by Precios, the national
-   dashboard and the region profile.
-4. Where the CENEPRED scenarios live (El Niño hoy, Zonas afectadas or both), and whether to
-   transcribe each scenario's level from its PDF.
-5. Open-Meteo (model data) for rain and temperature: when, and for which points (capital of each
-   department?).
-6. Search, alerts and subscriptions: in scope or not.
-7. Sources for the current emergency season (COEN PDFs), rivers (Phisis), crop production (SIEA) and
-   fish prices.
-8. Footer "Datos actualizados el …": store the real fetch time with each cached response first.
+The developer asked to finish everything the canvas shows and answered every open decision:
+
+1. **Name**: the header and page titles say "Monitor El Niño Perú". (The codebase and the docs keep
+   "Harvest Watch" as the project name; `CLAUDE.md` is not changed without asking.)
+2. **Headlines**: yes, with a fixed template per screen that only quotes figures the screen already
+   shows with their source. Without the figure, the fixed title stays. The eyebrow line comes with
+   them.
+3. **Price risk**: from the variation against the previous month only: **Muy alto** ≥ +50 %,
+   **Alto** +20 % to +50 %, **Vigilar** +5 % to +20 %, **Estable** below +5 %.
+4. **CENEPRED scenarios**: on "El Niño hoy" and "Zonas afectadas", without a level.
+5. **Open-Meteo** (model data): one point per department capital; rain over 30 days against the
+   1991–2020 normal and a 7-day forecast.
+6. **Search** (regions, districts, foods, in the browser) and **alerts and subscriptions**: in
+   scope. Alerts need a backend, message sending and personal data handling: they start with a
+   `Proposed` ADR and the dependencies the developer installs.
+7. **Manual records** for sources without an API: current emergency season (COEN reports), rivers
+   (SENAMHI Phisis), crop production (MIDAGRI SIEA) and fish prices. The developer transcribes them;
+   the agent never fills them.
+8. **"Datos actualizados el …"**: store the real fetch time with each cached response and show it.
+
+Level labels: the ONI shows the usual NOAA strength categories (débil 0,5, moderado 1,0, fuerte 1,5,
+muy fuerte 2,0 °C); the inflation is compared with the BCRP target range (1 % – 3 %); the weekly
+Niño 1+2 anomaly has no official weekly threshold, so it has no label.
 
 ## Suggested order (proposal)
 
