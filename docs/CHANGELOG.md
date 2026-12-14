@@ -4,6 +4,11 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — docs: propose alerts and subscriptions
+
+- ADR 0018 (Proposed): alerts per region start as a public feed with no personal data; email or
+  WhatsApp come later in their own ADRs (Ley 29733 duties, provider, database).
+
 ## 2026-12-14 — feat: national headline and foods at risk of rising
 
 - `national-dashboard`: eyebrow and canvas headline; table "Alimentos con riesgo de alza".

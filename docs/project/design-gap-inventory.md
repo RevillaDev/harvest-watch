@@ -100,7 +100,7 @@ is built.
 | Same table: prices and variation per crop                                | **Built**    | `RegionalPriceTable` of `prices` for the region (SISAP).                                                   |
 | Same table: risk and reason                                              | **Built**    | Risk column of Precios slice 3; no "reason" text (no source states it).                                    |
 | Most affected districts                                                  | **Built**    | INDECI, sorted by affected people, with UBIGEO.                                                            |
-| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Decision** | Collects personal data; needs a backend and a privacy decision.                                            |
+| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Proposed** | ADR 0018 (Proposed): feed per region first, no personal data; email or WhatsApp in later ADRs.             |
 
 ## Developer decisions (2026-12-14)
 
