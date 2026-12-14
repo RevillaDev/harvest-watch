@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: Panel filters "Región" and "Fecha"
+
+- `national-dashboard`: `readDashboardFilters` (`?region=` department code, `?fecha=` hoy, 7-dias,
+  30-dias), `DashboardFilterForm`, rain layer and summary by period in `RegionTileMap` and
+  `RegionSummary`, the map opens on the chosen department; route `/` reads the filters.
+- `prices`: `getNationalPriceRisks({ departmentCode })` reads one SISAP region when a department is
+  chosen; `NationalPriceRiskTable` names it.
+- Docs: `features/national-dashboard.md` (slice 5, developer decisions), inventory row Built.
+
 ## 2026-12-14 — feat: a food's prices across all regions
 
 - `prices`: "Región: Todas" (`?region=todas`) shows one food in the 25 departments, largest rise
