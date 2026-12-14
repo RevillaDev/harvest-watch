@@ -9,3 +9,4 @@ export { LimaInflationTile } from "./presentation/components/organisms/LimaInfla
 export { PricesPage } from "./presentation/pages/PricesPage";
 export { RegionalPriceTable } from "./presentation/components/organisms/RegionalPriceTable";
 export { NationalPriceRiskTable } from "./presentation/components/organisms/NationalPriceRiskTable";
+export { FOOD_SEARCH_ENTRIES } from "./application/food-search-entries";

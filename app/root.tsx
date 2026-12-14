@@ -10,10 +10,14 @@ import {
 
 import { EnfenAlertBanner } from "~/features/el-nino";
 import { getEnfenAlertNotice } from "~/features/el-nino/composition.server";
+import { FOOD_SEARCH_ENTRIES } from "~/features/prices";
+import { REGION_SEARCH_ENTRIES } from "~/features/region-profile";
 import { AppShell } from "~/shared/ui/templates/AppShell";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+
+const SEARCH_ENTRIES = [...REGION_SEARCH_ENTRIES, ...FOOD_SEARCH_ENTRIES];
 
 const SITE_SECTIONS = [
   { label: "Panel nacional", href: "/" },
@@ -70,6 +74,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   return (
     <AppShell
       sections={SITE_SECTIONS}
+      searchEntries={SEARCH_ENTRIES}
       dataSources={DATA_SOURCES}
       dataDownloadedAt={dataDownloadedAt}
       notice={enfenAlertNotice ? <EnfenAlertBanner notice={enfenAlertNotice} /> : null}
