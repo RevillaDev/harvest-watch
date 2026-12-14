@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { type RainRiskScenariosBlock, RainRiskScenariosSection } from "~/features/el-nino";
 import { formatShortDate } from "~/shared/lib/format-date";
 import { CsvDownloadLink } from "~/shared/ui/molecules/CsvDownloadLink";
 import { PageHeading } from "~/shared/ui/molecules/PageHeading";
@@ -22,9 +23,10 @@ const CSV_PATH = "/zonas-afectadas.csv";
 
 type AffectedZonesPageProps = {
   affectedZones: AffectedZonesBlock;
+  rainRiskScenarios: RainRiskScenariosBlock;
 };
 
-export function AffectedZonesPage({ affectedZones }: AffectedZonesPageProps) {
+export function AffectedZonesPage({ affectedZones, rainRiskScenarios }: AffectedZonesPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeading
@@ -44,6 +46,7 @@ export function AffectedZonesPage({ affectedZones }: AffectedZonesPageProps) {
           message="No pudimos obtener los datos abiertos de INDECI. Vuelve a intentarlo en unos minutos."
         />
       )}
+      <RainRiskScenariosSection rainRiskScenarios={rainRiskScenarios} />
     </div>
   );
 }
