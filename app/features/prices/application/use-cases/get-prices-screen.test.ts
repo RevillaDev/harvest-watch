@@ -81,7 +81,7 @@ describe("getPricesScreen", () => {
 
     expect(screen.region).toEqual({ code: "120000", name: "Junín" });
     expect(screen.regions).toHaveLength(28);
-    expect(screen.regionalPrices).toEqual({ status: "available", data: JUNIN_PRICES });
+    expect(screen.regionalPrices).toMatchObject({ status: "available", data: JUNIN_PRICES });
     expect(requests).toEqual([{ regionCode: "120000", today: TODAY }]);
   });
 
@@ -152,6 +152,24 @@ describe("getPricesScreen", () => {
     expect(shownRows(screen)).toEqual([
       ["Papa", ["010401 retail"]],
       ["Limón", []],
+    ]);
+  });
+
+  it("gives the largest rise of each shown food, within the chosen market level", async () => {
+    const screen = await screenWith({ marketLevel: "minorista" });
+
+    if (screen.regionalPrices.status !== "available") {
+      throw new Error("expected prices");
+    }
+    expect(screen.regionalPrices.largestRises).toEqual([
+      {
+        productCode: "0104",
+        foodName: "Papa",
+        varietyName: "Variedad 010401",
+        marketLevel: "retail",
+        pricePerKilogram: 3,
+        variationPercentage: 50,
+      },
     ]);
   });
 

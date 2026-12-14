@@ -13,6 +13,7 @@ const PIURA_SCREEN: PricesScreen = {
   filters: { food: null, marketLevel: null },
   regionalPrices: {
     status: "available",
+    largestRises: [],
     data: {
       region: PIURA,
       months: [

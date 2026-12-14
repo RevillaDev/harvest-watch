@@ -17,9 +17,16 @@ estimate, not a measurement · **calculated** = derived by Harvest Watch from ot
 | Emergencies                  | INDECI (open data) | `datosabiertos.gob.pe/sites/default/files/BD_2026_Semestre_I.csv`, `BD_2003-2025_EMERGENCIAS.csv`          | CSV `;` latin-1 (no charset declared)   | official                       | per semester    | Has UBIGEO and crop hectares; **lags** (to 2026-06-30). Used by `emergencies` |
 | Regional food prices         | MIDAGRI SISAP v2   | `sistemas.midagri.gob.pe/sisap/portal2/ciudades/resumenes/filtrar?...`                                     | HTML table                              | official (unofficial endpoint) | daily / monthly | 25 regions + 3 cities, 45 products; consult at most daily                     |
 | Lima wholesale prices        | MIDAGRI FrutiData  | `frutidata.agromercado.gob.pe/api/productos`, `/api/public/cultivos/{slug}`                                | JSON                                    | official (unofficial endpoint) | daily           |                                                                               |
-| Inflation                    | BCRP               | `estadisticas.bcrp.gob.pe/estadisticas/series/api/{codes}/json/{from}/{to}`                                | JSON                                    | official                       | monthly         | `values` follow `config.series` order                                         |
+| Inflation                    | BCRP               | `estadisticas.bcrp.gob.pe/estadisticas/series/api/{codes}/json/{from}/{to}`                                | JSON                                    | official                       | monthly         | `values` follow `config.series` order. See the note below (2026-12-14)        |
 | Boundaries                   | HDX COD-AB Peru    | `data.humdata.org/api/3/action/package_show?id=cod-ab-per`                                                 | GeoJSON / SHP                           | official                       | occasional      | District polygons with UBIGEO                                                 |
 | Crop production              | MIDAGRI SIEA       | Power BI dashboards                                                                                        | manual export                           | official                       | monthly         | No API; Cusco has an open CSV                                                 |
+
+BCRP, checked 2026-12-14: the API answers JSON as `text/html; charset=UTF-8`, months as
+`Nov.2026`, values as strings (`"n.d."` when missing). Two problems seen from a script: one answer
+had the JSON followed by an HTML PHP notice ("Undefined offset: 1"), and after four requests in a
+row the server answered a 155-byte HTML bot check instead of data. The adapter rejects both; the
+bot check is not bypassed. The notice comes from User-Agents without "/": the app names itself
+`HarvestWatch/1.0`. Developer decision: read it with a 24 h cache.
 
 SISAP codes: products `0104` potato, `0401` rice, `0611` lemon, `0212` onion, `0228` tomato,
 `0629` plantain, `0105` cassava, `0403` corn, `0405` quinoa. Regions: department UBIGEO + `0000`

@@ -8,6 +8,8 @@ import { makeGetEnfenStatus } from "./application/use-cases/get-enfen-status";
 import { makeGetRainRiskScenarios } from "./application/use-cases/get-rain-risk-scenarios";
 import { makeGetStrongestElNinoEvents } from "./application/use-cases/get-strongest-el-nino-events";
 import { makeGetLatestOceanAnomalies } from "./application/use-cases/get-latest-ocean-anomalies";
+import { makeGetLatestOceanicNinoIndex } from "./application/use-cases/get-latest-oceanic-nino-index";
+import { makeGetOceanKeyFigures } from "./application/use-cases/get-ocean-key-figures";
 import { makeGetWeeklyOceanAnomalySeries } from "./application/use-cases/get-weekly-ocean-anomaly-series";
 import { createNoaaOceanicNinoIndexRepository } from "./infrastructure/adapters/noaa-oceanic-nino-index-repository.server";
 import { createRecordedEnfenCommuniqueRepository } from "./infrastructure/adapters/recorded-enfen-communique-repository.server";
@@ -32,6 +34,7 @@ const enfenCommuniqueRepository = createRecordedEnfenCommuniqueRepository({
 });
 
 const STRONGEST_PAST_EVENTS_TO_COMPARE = 4;
+const STRONGEST_PAST_PEAKS_ON_THE_NATIONAL_DASHBOARD = 2;
 
 const getEnfenStatus = makeGetEnfenStatus({ enfenCommuniqueRepository });
 const getEnfenAlertNoticeAsOf = makeGetEnfenAlertNotice({ getEnfenStatus });
@@ -47,6 +50,16 @@ const getElNinoTodayAsOf = makeGetElNinoToday({
 
 export function getElNinoToday() {
   return getElNinoTodayAsOf({ today: clock.today() });
+}
+
+const getOceanKeyFiguresAsOf = makeGetOceanKeyFigures({
+  getLatestOceanAnomalies: makeGetLatestOceanAnomalies({ weeklyAnomalyRepository }),
+  getLatestOceanicNinoIndex: makeGetLatestOceanicNinoIndex({ oceanicNinoIndexRepository }),
+  strongestPastEventCount: STRONGEST_PAST_PEAKS_ON_THE_NATIONAL_DASHBOARD,
+});
+
+export function getOceanKeyFigures() {
+  return getOceanKeyFiguresAsOf({ today: clock.today() });
 }
 
 export function getEnfenAlertNotice() {

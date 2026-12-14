@@ -8,6 +8,7 @@ import {
   type PriceRegion,
   resolvePriceRegion,
 } from "../../domain/value-objects/price-region";
+import { type FoodPriceRise, findLargestPriceRises } from "../largest-price-rises";
 import type { RegionalPrices } from "./get-regional-prices";
 
 export type PriceFilters = Readonly<{
@@ -21,7 +22,12 @@ export type PricesScreen = Readonly<{
   foods: readonly KeyFood[];
   filters: PriceFilters;
   regionalPrices:
-    Readonly<{ status: "available"; data: RegionalPrices }> | Readonly<{ status: "unavailable" }>;
+    | Readonly<{
+        status: "available";
+        data: RegionalPrices;
+        largestRises: readonly FoodPriceRise[];
+      }>
+    | Readonly<{ status: "unavailable" }>;
 }>;
 
 type Dependencies = {
@@ -51,10 +57,17 @@ export function makeGetPricesScreen({ getRegionalPrices }: Dependencies) {
     };
 
     try {
-      const regionalPrices = await getRegionalPrices({ regionCode, today });
+      const shownPrices = applyFilters(
+        await getRegionalPrices({ regionCode, today }),
+        screen.filters,
+      );
       return {
         ...screen,
-        regionalPrices: { status: "available", data: applyFilters(regionalPrices, screen.filters) },
+        regionalPrices: {
+          status: "available",
+          data: shownPrices,
+          largestRises: findLargestPriceRises(shownPrices.foods),
+        },
       };
     } catch {
       return { ...screen, regionalPrices: { status: "unavailable" } };

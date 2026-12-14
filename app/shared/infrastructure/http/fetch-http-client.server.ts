@@ -6,14 +6,21 @@ const CHARSET_PATTERN = /charset=["']?([\w-]+)/i;
 
 type FetchHttpClientOptions = {
   timeoutInMilliseconds?: number;
+  clientName?: string;
 };
 
 export function createFetchHttpClient({
   timeoutInMilliseconds = DEFAULT_TIMEOUT_IN_MILLISECONDS,
+  clientName,
 }: FetchHttpClientOptions = {}): HttpClient {
+  const headers = clientName ? { "User-Agent": clientName } : undefined;
+
   return {
     async getText(url, { fallbackCharset = DEFAULT_CHARSET } = {}) {
-      const response = await fetch(url, { signal: AbortSignal.timeout(timeoutInMilliseconds) });
+      const response = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(timeoutInMilliseconds),
+      });
       if (!response.ok) {
         throw new HttpRequestError(url, response.status);
       }

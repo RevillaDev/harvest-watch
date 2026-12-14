@@ -23,6 +23,20 @@ describe("createFetchHttpClient", () => {
     await expect(httpClient.getText(SOURCE_URL)).resolves.toBe(" 02DEC2026     28.7 6.4");
   });
 
+  it("names itself with the client name it is given", async () => {
+    const userAgents: (string | null)[] = [];
+    server.use(
+      http.get(SOURCE_URL, ({ request }) => {
+        userAgents.push(request.headers.get("User-Agent"));
+        return HttpResponse.text("ok");
+      }),
+    );
+
+    await createFetchHttpClient({ clientName: "HarvestWatch/1.0" }).getText(SOURCE_URL);
+
+    expect(userAgents).toEqual(["HarvestWatch/1.0"]);
+  });
+
   it("decodes the body with the charset the source declares", async () => {
     const latin1Body = Uint8Array.from([
       0x45, 0x6c, 0x61, 0x62, 0x6f, 0x72, 0x61, 0x63, 0x69, 0xf3, 0x6e,

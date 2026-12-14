@@ -18,7 +18,8 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | 1     | One region (URL `?region=`): key foods by variety, wholesale and retail, last 3 months per kg, variation | MIDAGRI SISAP | Done        |
 | 2     | Filters "Alimento" and "Precio" (URL `?alimento=`, `?precio=`) and "Descargar CSV" of the shown table    | MIDAGRI SISAP | Done        |
 | 3     | Price risk level (needs a documented rule, linked to zones at risk and production)                       | —             | Not started |
-| Later | Summary cards per food; a food across every region; Lima daily chart (FrutiData)                         | —             | Not started |
+| Cards | Summary card per food: the variety and market with the largest rise of the month                         | MIDAGRI SISAP | Done        |
+| Later | A food across every region; Lima daily chart (FrutiData)                                                 | —             | Not started |
 
 ## Decisions (developer, 2026-12-13)
 
@@ -111,3 +112,20 @@ Oct | Nov | Dic` (one column per requested month, after `Anual`).
   "Mayorista y minorista") and the "Descargar CSV" link in the table header. Since 2026-12-14 the
   selects, the link and the CSV writer are the shared `FilterSelect`, `CsvDownloadLink` and
   `writeCsvDocument`.
+
+## Built (summary cards, 2026-12-14)
+
+- Application: `findLargestPriceRises(foods)` (`application/largest-price-rises.ts`) picks, for
+  each food, the row with the largest variation against the previous month; with no rise it gives
+  the smallest fall, ties keep the table order, and a food without two prices to compare has no
+  card. `getPricesScreen` gives `largestRises` next to the filtered prices, so the cards follow the
+  "Alimento" and "Precio" filters.
+- Presentation: `LargestPriceRises` above the table, "Mayor alza del mes por alimento": food, price
+  per kg of the current month, variety, market, month "(en curso)" and the variation "frente a"
+  the previous month. Source tag "Calculado por Harvest Watch", dated by the SISAP report. No risk
+  level until slice 3.
+- Fix: the table's scroll box is `relative`, so the hidden "Sube"/"Baja" labels no longer widen
+  the page on phones (706 px at 375 px since slice 1).
+- Real data, 2026-12-14: Lima, papa única mayorista S/ 4,71 (+80 %), limón sutil bolsa mayorista
+  S/ 1,50 (+25 %), plátano isla minorista S/ 4,13 (+3 %); Piura minorista, tomate S/ 8,48 (+81 %).
+  Each card matches its row in the table. Browser: 1280 px light, 375 px dark.

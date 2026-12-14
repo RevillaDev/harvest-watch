@@ -4,6 +4,38 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: lima inflation on the national dashboard
+
+- `national-dashboard` slice 2: tile "Inflación Lima · 12 meses" from the BCRP API (`PN01273PM`
+  and `PN39445PM`), with the food and beverages change of the month, cached 24 h.
+- `prices`: BCRP adapter, `getLimaInflation`, `LimaInflationTile` in its public API.
+- `shared-infrastructure`: the fetch client can send a client name (`HarvestWatch/1.0` for the
+  BCRP, whose API breaks its JSON with User-Agents without "/"). `shared-ui`: `KeyFigureTile`.
+- Footer sources add "BCRP".
+- Real data, 2026-12-14: Nov 2026, 6,27 %; food and beverages +2,3 % in the month.
+- Docs: `docs/features/national-dashboard.md` (also marks slice 1 done), data sources, inventory.
+
+## 2026-12-14 — feat: national dashboard with the ocean key figures
+
+- `national-dashboard` slice 1 on `/` (replaces "Esta pantalla está en construcción"): Niño 1+2
+  weekly anomaly and the ONI of the latest season against the two strongest past El Niño peaks,
+  with a link to "El Niño hoy". No level chips until there is a rule.
+- `el-nino`: `getLatestOceanicNinoIndex`, `getOceanKeyFigures` and `OceanKeyFigureTiles` in its
+  public API; key figure tiles and ONI season months moved to their own files.
+- Real data, 2026-12-14: Niño 1+2 +6,4 °C; ONI SON 2026 +2,73, above 1997-98 (+2,37) and 2014-16
+  (+2,59). Browser: 1280 px light, 375 px dark.
+- Docs: `docs/features/national-dashboard.md`, feature index, inventory.
+
+## 2026-12-14 — feat: largest price rise of each food
+
+- `prices`: cards "Mayor alza del mes por alimento" above the table: for each food, the variety and
+  market whose price per kg rose the most against the previous month (`findLargestPriceRises`).
+  They follow the "Alimento" and "Precio" filters.
+- Fix: the price table no longer widens the page on phones (hidden labels escaped its scroll box).
+- Real data, 2026-12-14: Lima, papa única mayorista S/ 4,71 (+80 %); Piura minorista, tomate
+  S/ 8,48 (+81 %). Browser: 1280 px light, 375 px dark.
+- Docs: `docs/features/prices.md`, feature index, inventory.
+
 ## 2026-12-14 — feat: affected zones over 2003–2025
 
 - `emergencies` slice 3: "Periodo" filter (`?periodo=`) with INDECI's `BD_2003-2025_EMERGENCIAS.csv`

@@ -1,3 +1,7 @@
+import { getOceanKeyFigures } from "~/features/el-nino/composition.server";
+import { NationalDashboardPage } from "~/features/national-dashboard";
+import { getLimaInflation } from "~/features/prices/composition.server";
+
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
@@ -11,11 +15,19 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
+export async function loader() {
+  const [oceanKeyFigures, limaInflation] = await Promise.all([
+    getOceanKeyFigures(),
+    getLimaInflation(),
+  ]);
+  return { oceanKeyFigures, limaInflation };
+}
+
+export default function Home({ loaderData }: Route.ComponentProps) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <h1 className="text-3xl font-semibold tracking-tight">Panel nacional</h1>
-      <p className="text-muted-foreground">Esta pantalla está en construcción.</p>
-    </div>
+    <NationalDashboardPage
+      oceanKeyFigures={loaderData.oceanKeyFigures}
+      limaInflation={loaderData.limaInflation}
+    />
   );
 }
