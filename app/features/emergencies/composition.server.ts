@@ -28,6 +28,7 @@ const emergencyRecordRepository = createIndeciEmergencyRecordRepository({
   httpClient,
   clock,
   fileUrl: INDECI_LATEST_OPEN_DATA_FILE_URL,
+  fileLayout: "semester",
 });
 
 export const getAffectedZones = makeGetAffectedZones({

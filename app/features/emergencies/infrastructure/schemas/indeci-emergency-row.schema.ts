@@ -11,17 +11,17 @@ const shortUsDate = z
   })
   .pipe(z.iso.date());
 
-const wholeCount = z
+export const wholeCount = z
   .string()
   .regex(/^\d+$/)
   .transform((text) => Number(text));
 
-const decimalAmount = z
+export const decimalAmount = z
   .string()
   .regex(/^\d+(\.\d+)?$/)
   .transform((text) => Number(text));
 
-const name = z.string().trim().min(1);
+export const name = z.string().trim().min(1);
 
 export const indeciEmergencyRowSchema = z.object({
   "FECHA DE EMERGENCIA": shortUsDate,
