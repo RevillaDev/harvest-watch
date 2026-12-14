@@ -42,6 +42,7 @@ function fetchRecords() {
     httpClient: createFetchHttpClient(),
     clock: { today: () => READ_ON },
     fileUrl: FILE_URL,
+    fileLayout: "semester",
   }).fetchEmergencyRecords();
 }
 
