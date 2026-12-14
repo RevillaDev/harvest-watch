@@ -43,7 +43,7 @@ The feature owns no adapter. It composes other features through their public API
 ## Not built yet
 
 - Province and district selectors (need a UBIGEO list source).
-- Daily rain and temperature charts.
+- Daily temperature chart (the daily rain chart is built, see `weather.md`).
 - "Recibe alertas de {región}" (alerts ADR).
 
 ## Manual record: SIEA production (2026-12-14)

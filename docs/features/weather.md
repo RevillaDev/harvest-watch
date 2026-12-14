@@ -61,3 +61,17 @@ ERA5 cell, so their rain is the same.
   `recorded-rainfall-normal-repository`; fixtures recorded from the real API on 2026-12-14.
 - Real data, 2026-12-14: 8 nov – 7 dic 2026, Piura 340,5 mm, Tumbes 407,3 mm, Cajamarca 585,9 mm,
   Lima 22,8 mm; forecast Piura 14–20 dic 230,2 mm.
+
+## Rain day by day (2026-12-14)
+
+- `getDepartmentRainfall` now also returns `days` (the daily ERA5 values of the 30-day window) for
+  each capital; the request and the cache are the same.
+- `DailyRainfallChart` (Ficha regional): one bar per day from the first day of the window to the
+  last forecast day. Observed ERA5 days, the days ERA5 does not cover yet ("Sin dato", about 6 days),
+  today and the forecast each have their own token (`--rain-observed`, `--rain-today`,
+  `--rain-forecast`, values from `docs/design-system/data-visualization.md`) and are named in the
+  legend; hover shows the value; the same values are in a table. Dashed line: the 1991–2020 normal
+  per day (window normal / 30) once the normals record exists.
+- Real data, Piura, 2026-12-14: 4 dic 23,5, 5 dic 98,7 (wettest), 6 dic 23,4, 7 dic 8,2 mm — the same
+  as the ERA5 archive; 8–13 dic "Sin dato"; forecast 14–20 dic.
+- Not built: the temperature chart (needs ERA5 daily temperatures in the reanalysis request).

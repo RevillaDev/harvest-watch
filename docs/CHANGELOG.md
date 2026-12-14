@@ -4,6 +4,11 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: rain day by day on the ficha regional
+
+- `weather`: daily values in `getDepartmentRainfall`; `DailyRainfallChart` (observed, without data,
+  today, forecast; legend, hover, table). `app.css`: rain tokens for light and dark.
+
 ## 2026-12-14 — feat: manual records for SIEA, fish, COEN and rivers
 
 - `shared-ui`: `PendingSourceNotice` ("Fuente por integrar").
