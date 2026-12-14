@@ -192,7 +192,7 @@ describe("AffectedZonesPage", () => {
 
     expect(
       await screen.findByText(
-        "Solo emergencias de tipo Inundación. Incluye estos tipos de INDECI: Inundación por desborde de canales y Inundación por desborde de rio.",
+        "Solo emergencias de tipo Inundación. Incluye estos tipos de INDECI: Inundación por desborde de canales e Inundación por desborde de rio.",
       ),
     ).toBeVisible();
     expect(selectedOptionOf("Tipo de peligro")).toBe("Inundación");

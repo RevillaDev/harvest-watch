@@ -70,10 +70,8 @@ function BarItem({
   const barWidthPercent = largestValue > 0 ? (value / largestValue) * 100 : 0;
 
   return (
-    <li className="grid grid-cols-[minmax(6rem,10rem)_1fr_3.5rem] items-center gap-3 text-sm">
-      <span className="truncate" title={label}>
-        {label}
-      </span>
+    <li className="grid grid-cols-[1fr_3.5rem] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[minmax(6rem,12rem)_1fr_3.5rem]">
+      <span className="col-span-2 leading-snug sm:col-span-1">{label}</span>
       <span aria-hidden="true" className="h-3 rounded-full bg-muted">
         <span
           className="block h-full rounded-full bg-chart-1"
