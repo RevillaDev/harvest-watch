@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+
+import type {
+  LimaPotatoWholesalePriceRepository,
+  PublishedDailyPotatoPrices,
+  VarietyDailyPrices,
+} from "../../domain/ports/lima-potato-wholesale-price-repository";
+import { makeGetLimaPotatoPrices } from "./get-lima-potato-prices";
+
+const OBSERVED_ON = { year: 2026, month: 3, day: 2 };
+
+function variety(
+  varietyName: string,
+  prices: readonly [string, number | null][],
+): VarietyDailyPrices {
+  return {
+    varietyName,
+    days: prices.map(([isoDate, pricePerKilogram]) => {
+      const [year, month, day] = isoDate.split("-").map(Number);
+      return { date: { year, month, day }, pricePerKilogram };
+    }),
+  };
+}
+
+const PUBLISHED: PublishedDailyPotatoPrices = {
+  varieties: [
+    variety("Papa Blanca", [
+      ["2025-12-31", 9],
+      ["2026-01-01", 1],
+      ["2026-01-02", 2],
+      ["2026-02-01", null],
+      ["2026-03-01", 3],
+    ]),
+    variety("Papa Yungay", [["2026-01-01", 7]]),
+    variety("Papa Canchan", [
+      ["2026-01-01", 1.5],
+      ["2026-01-02", 2.5],
+      ["2026-02-10", 5.95],
+      ["2026-02-11", 4],
+      ["2026-03-02", 4.95],
+    ]),
+  ],
+  provenance: {
+    source: "MIDAGRI, FrutiData (con datos de SISAP)",
+    observedAt: OBSERVED_ON,
+    retrievedAt: OBSERVED_ON,
+    kind: "official",
+  },
+};
+
+function createGetLimaPotatoPrices(
+  fetchDailyPotatoPrices: LimaPotatoWholesalePriceRepository["fetchDailyPotatoPrices"],
+) {
+  return makeGetLimaPotatoPrices({
+    limaPotatoWholesalePriceRepository: { fetchDailyPotatoPrices },
+  });
+}
+
+describe("getLimaPotatoPrices", () => {
+  it("averages each shown variety by month of the year of the latest price", async () => {
+    const block = await createGetLimaPotatoPrices(async () => PUBLISHED)();
+
+    if (block.status !== "available") throw new Error("expected prices");
+    const { year, months, firstDay, lastDay, varieties } = block.data;
+    expect(year).toBe(2026);
+    expect(months).toEqual([
+      { year: 2026, month: 1 },
+      { year: 2026, month: 2 },
+      { year: 2026, month: 3 },
+    ]);
+    expect(firstDay).toEqual({ year: 2026, month: 1, day: 1 });
+    expect(lastDay).toEqual(OBSERVED_ON);
+    expect(varieties.map((shown) => [shown.name, shown.monthlyAverages])).toEqual([
+      ["Canchán", [2, 4.975, 4.95]],
+      ["Blanca", [1.5, null, 3]],
+    ]);
+  });
+
+  it("gives each variety its latest and its highest daily price of the year", async () => {
+    const block = await createGetLimaPotatoPrices(async () => PUBLISHED)();
+
+    if (block.status !== "available") throw new Error("expected prices");
+    const [canchan, blanca] = block.data.varieties;
+    expect(canchan.latestPrice).toEqual({ date: OBSERVED_ON, pricePerKilogram: 4.95 });
+    expect(canchan.highestPrice).toEqual({
+      date: { year: 2026, month: 2, day: 10 },
+      pricePerKilogram: 5.95,
+    });
+    expect(blanca.highestPrice).toEqual({
+      date: { year: 2026, month: 3, day: 1 },
+      pricePerKilogram: 3,
+    });
+  });
+
+  it("marks the monthly averages as calculated from the official daily prices", async () => {
+    const block = await createGetLimaPotatoPrices(async () => PUBLISHED)();
+
+    if (block.status !== "available") throw new Error("expected prices");
+    expect(block.data.provenance).toEqual({ ...PUBLISHED.provenance, kind: "calculated" });
+  });
+
+  it("is unavailable when FrutiData fails or has none of the shown varieties", async () => {
+    const failing = await createGetLimaPotatoPrices(() =>
+      Promise.reject(new Error("FrutiData did not answer")),
+    )();
+    const withoutShownVarieties = await createGetLimaPotatoPrices(async () => ({
+      ...PUBLISHED,
+      varieties: [variety("Papa Yungay", [["2026-03-02", 2]])],
+    }))();
+
+    expect(failing).toEqual({ status: "unavailable" });
+    expect(withoutShownVarieties).toEqual({ status: "unavailable" });
+  });
+});
