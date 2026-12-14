@@ -13,7 +13,10 @@ function emergencyIn(
 ): EmergencyRecord {
   return {
     occurredOn: { year: 2026, month: 6, day: 30 },
+    districtUbigeo: "080101",
     department,
+    province: department,
+    district: department,
     hazard,
     deaths: 0,
     homelessPeople: 0,

@@ -54,7 +54,10 @@ describe("createIndeciEmergencyRecordRepository", () => {
     expect(records).toHaveLength(9);
     expect(records[1]).toEqual({
       occurredOn: { year: 2026, month: 1, day: 16 },
+      districtUbigeo: "010101",
       department: "Amazonas",
+      province: "Chachapoyas",
+      district: "Chachapoyas",
       hazard: "Lluvias intensas",
       deaths: 0,
       homelessPeople: 5,
@@ -75,6 +78,26 @@ describe("createIndeciEmergencyRecordRepository", () => {
       new Set(["Amazonas", "Cusco", "Áncash", "Lima Metropolitana", "Madre de Dios", "Puno"]),
     );
     expect(records.map((record) => record.hazard)).toContain("Inundación por desborde de canales");
+  });
+
+  it("places each emergency in its province and district", async () => {
+    serveFile(RECORDED_EXCERPT);
+
+    const { records } = await fetchRecords();
+
+    expect(records[8]).toMatchObject({
+      districtUbigeo: "021304",
+      department: "Áncash",
+      province: "Mariscal Luzuriaga",
+      district: "Fidel Olivas Escudero",
+    });
+  });
+
+  it("rejects a row whose district code is not a six-digit UBIGEO", async () => {
+    const [header, firstRow] = new TextDecoder("iso-8859-1").decode(RECORDED_EXCERPT).split("\r\n");
+    serveFile(latin1(`${header}\r\n${firstRow.replace(";010101;", ";10101;")}\r\n`));
+
+    await expect(fetchRecords()).rejects.toThrow(InvalidSourcePayloadError);
   });
 
   it("reads hectares and kilometres with their decimals", async () => {
