@@ -23,7 +23,7 @@ is built.
 | Design element                                                                                     | App today                                                                          | Status        | Notes                                                                                                                                                        |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Brand "Monitor El Niño Perú"                                                                       | "Monitor El Niño Perú" in the header and page titles                               | **Built**     | Developer decision 1 (2026-12-14).                                                                                                                           |
-| Menu with 5 sections (adds "Zonas afectadas", "Ficha regional")                                    | 4 sections ("Zonas afectadas" added)                                               | **Planned**   | "Ficha regional" arrives with its screen.                                                                                                                    |
+| Menu with 5 sections (adds "Zonas afectadas", "Ficha regional")                                    | 5 sections                                                                         | **Built**     | "Ficha regional" added with its screen.                                                                                                                      |
 | Search "Buscar región, distrito o alimento"                                                        | None                                                                               | **Proposed**  | In scope (decision 6).                                                                                                                                       |
 | Light/dark switch button                                                                           | Theme follows the system                                                           | **Different** | ADR 0014: the switch only exists in the canvas; a toggle needs a new ADR.                                                                                    |
 | "Configurar alertas" button                                                                        | None                                                                               | **Proposed**  | In scope (decision 6); starts with a `Proposed` ADR (backend, sending, personal data).                                                                       |
@@ -89,18 +89,18 @@ is built.
 | "Descargar CSV"                                        | `/precios.csv` with the shown selection     | **Built**     | Slice 2.                                                                                       |
 | "Pescado" in the food filter                           | Six key foods                               | **Decision**  | SISAP has no fish; needs another source.                                                       |
 
-## 5 · Ficha regional (`region-profile`, not started)
+## 5 · Ficha regional (`region-profile`, slice 1)
 
-| Design element                                                           | Status       | Notes                                                                                |
-| ------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------ |
-| Region, province and district selectors                                  | **Proposed** | UBIGEO list (HDX COD-AB or INEI).                                                    |
-| KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Decision** | Open-Meteo (model) not integrated; INDECI to 30 jun 2026.                            |
-| 7-day forecast strip, daily rain and temperature charts                  | **Decision** | Open-Meteo, labelled as model data.                                                  |
-| "Qué produce y cómo le afecta": national share and harvest calendar      | **Decision** | MIDAGRI SIEA has no API (Power BI); the canvas itself marks these fields as pending. |
-| Same table: prices and variation per crop                                | **Proposed** | Reuse `prices` (SISAP) for the region.                                               |
-| Same table: risk and reason                                              | **Proposed** | Rule of Precios slice 3.                                                             |
-| Most affected districts                                                  | **Proposed** | INDECI open data.                                                                    |
-| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Decision** | Collects personal data; needs a backend and a privacy decision.                      |
+| Design element                                                           | Status       | Notes                                                                                                      |
+| ------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------- |
+| Region, province and district selectors                                  | **Partial**  | Region selector (25 departments by UBIGEO). Province and district need a UBIGEO list (HDX COD-AB or INEI). |
+| KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Built**    | Open-Meteo at the capital (model); INDECI emergencies and crops of the latest file (to 30 jun 2026).       |
+| 7-day forecast strip, daily rain and temperature charts                  | **Partial**  | Strip built (rain, probability, min/max temperature). Daily charts not built yet.                          |
+| "Qué produce y cómo le afecta": national share and harvest calendar      | **Decision** | MIDAGRI SIEA has no API (Power BI); the canvas itself marks these fields as pending.                       |
+| Same table: prices and variation per crop                                | **Built**    | `RegionalPriceTable` of `prices` for the region (SISAP).                                                   |
+| Same table: risk and reason                                              | **Built**    | Risk column of Precios slice 3; no "reason" text (no source states it).                                    |
+| Most affected districts                                                  | **Built**    | INDECI, sorted by affected people, with UBIGEO.                                                            |
+| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Decision** | Collects personal data; needs a backend and a privacy decision.                                            |
 
 ## Developer decisions (2026-12-14)
 

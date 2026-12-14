@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: ficha regional, slice 1
+
+- New feature `region-profile` (`docs/features/region-profile.md`), route `/ficha-regional`, menu
+  entry "Ficha regional".
+- `emergencies`: use case `getRegionEmergencies`, `RegionEmergencyTiles`, `MostAffectedDistrictsTable`.
+- `weather`: `RegionWeatherTiles`, `ForecastStrip`. `prices` exposes `RegionalPriceTable`.
+- Real data for Piura, 2026-12-14: rain 340 mm (8 nov – 7 dic), forecast 230 mm (14–20 dic),
+  388 emergencies, 1 640 ha damaged, Paimas 5 480 affected people first.
+
 ## 2026-12-14 — feat: cenepred scenarios on zonas afectadas
 
 - `emergencies`: "Zonas en riesgo por lluvias según CENEPRED" below the INDECI blocks (decision 4),
