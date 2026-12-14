@@ -9,7 +9,7 @@ import type { EnfenStatus } from "../../../application/use-cases/get-enfen-statu
 import type { LatestOceanAnomalies } from "../../../application/use-cases/get-latest-ocean-anomalies";
 import { COASTAL_EVENT_MAGNITUDE_PRESENTATION } from "../coastal-event-magnitude-presentation";
 import { ALERT_STATUS_PRESENTATION } from "../enfen-alert-status-presentation";
-import { KeyFigureTile, KeyFigureValue } from "../molecules/KeyFigureTile";
+import { KeyFigureTile, KeyFigureValue } from "~/shared/ui/molecules/KeyFigureTile";
 import { SHORT_MONTH_NAMES } from "../short-month-names";
 import { OceanAnomalyTile } from "./OceanAnomalyTile";
 

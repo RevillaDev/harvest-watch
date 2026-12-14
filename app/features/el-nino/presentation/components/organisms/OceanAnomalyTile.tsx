@@ -3,7 +3,7 @@ import { formatSignedDecimal } from "~/shared/lib/format-decimal";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type { LatestOceanAnomalies } from "../../../application/use-cases/get-latest-ocean-anomalies";
-import { KeyFigureTile, KeyFigureValue } from "../molecules/KeyFigureTile";
+import { KeyFigureTile, KeyFigureValue } from "~/shared/ui/molecules/KeyFigureTile";
 import { NINO_REGION_LABELS } from "../nino-region-labels";
 
 type LatestWeeklyAnomaly = LatestOceanAnomalies["regions"][number];

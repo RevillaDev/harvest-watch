@@ -5,7 +5,7 @@ import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNoti
 
 import type { LatestOceanicNinoIndex } from "../../../application/use-cases/get-latest-oceanic-nino-index";
 import type { OceanKeyFigures } from "../../../application/use-cases/get-ocean-key-figures";
-import { KeyFigureTile, KeyFigureValue } from "../molecules/KeyFigureTile";
+import { KeyFigureTile, KeyFigureValue } from "~/shared/ui/molecules/KeyFigureTile";
 import { NINO_REGION_LABELS } from "../nino-region-labels";
 import { firstMonthOf, formatMonthRange, formatYearSpan, lastMonthOf } from "../oni-season-months";
 import { OceanAnomalyTile } from "./OceanAnomalyTile";
