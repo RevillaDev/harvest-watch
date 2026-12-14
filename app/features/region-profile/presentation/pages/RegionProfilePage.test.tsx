@@ -80,6 +80,7 @@ async function renderPage(rainfall: DepartmentRainfallBlock = RAINFALL) {
           regions={[PIURA, { code: "15", name: "Lima", priceRegionCode: "150000" }]}
           rainfall={rainfall}
           forecast={UNAVAILABLE_FORECAST}
+          temperatures={{ status: "unavailable" }}
           regionEmergencies={UNAVAILABLE_EMERGENCIES}
           pricesScreen={PRICES}
           cropProduction={{ status: "not-recorded" }}
@@ -92,6 +93,14 @@ async function renderPage(rainfall: DepartmentRainfallBlock = RAINFALL) {
 }
 
 describe("RegionProfilePage", () => {
+  it("shows the daily temperature of the capital", async () => {
+    await renderPage();
+
+    expect(screen.getByRole("region", { name: "Temperatura día a día" })).toHaveTextContent(
+      "No pudimos obtener la temperatura diaria de Open-Meteo.",
+    );
+  });
+
   it("states the rain of the region against its 2020–2025 average in the headline", async () => {
     await renderPage();
 
