@@ -5,6 +5,7 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 import { makeGetAffectedZones } from "./application/use-cases/get-affected-zones";
 import { makeGetAffectedZonesCsv } from "./application/use-cases/get-affected-zones-csv";
 import { makeGetCurrentSeasonEmergencies } from "./application/use-cases/get-current-season-emergencies";
+import { makeGetDepartmentEmergencies } from "./application/use-cases/get-department-emergencies";
 import { makeGetRegionEmergencies } from "./application/use-cases/get-region-emergencies";
 import { makeGetRiverAlerts } from "./application/use-cases/get-river-alerts";
 import type { EmergencyDatasets } from "./application/select-emergencies";
@@ -79,6 +80,8 @@ export const getCurrentSeasonEmergencies = makeGetCurrentSeasonEmergencies({
 export const getRiverAlerts = makeGetRiverAlerts({
   riverAlertRepository: createRecordedRiverAlertRepository({ record: riverAlertsRecord }),
 });
+
+export const getDepartmentEmergencies = makeGetDepartmentEmergencies({ datasets });
 
 export const getRegionEmergencies = makeGetRegionEmergencies({
   datasets,
