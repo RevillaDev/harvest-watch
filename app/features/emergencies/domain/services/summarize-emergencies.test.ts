@@ -194,6 +194,21 @@ describe("counting the history", () => {
   });
 });
 
+describe("exact sums", () => {
+  it("keeps the five decimals INDECI publishes for kilometres in 2003–2025", () => {
+    const summary = summarizeEmergencies(
+      [
+        emergency({ roadKilometersAffected: 0.00025 }),
+        emergency({ roadKilometersAffected: 0.00025 }),
+        emergency({ roadKilometersDestroyed: 13.41896 }),
+      ],
+      FIRST_HALF_OF_2026,
+    );
+
+    expect(summary.departments[0].roadKilometersDamaged).toBe(13.41946);
+  });
+});
+
 describe("summarizeDistricts", () => {
   it("gives the damage of each district, the most cropland damaged first", () => {
     const cusco = RECORDS.filter((record) => record.department === "Cusco");
