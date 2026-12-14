@@ -14,8 +14,14 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader() {
-  return { affectedZones: await getAffectedZones() };
+export async function loader({ request }: Route.LoaderArgs) {
+  const searchParams = new URL(request.url).searchParams;
+  return {
+    affectedZones: await getAffectedZones({
+      hazardCode: searchParams.get("peligro"),
+      regionCode: searchParams.get("region"),
+    }),
+  };
 }
 
 export default function AffectedZones({ loaderData }: Route.ComponentProps) {

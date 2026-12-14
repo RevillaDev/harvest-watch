@@ -11,6 +11,7 @@ const INDECI_FILE_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const INDECI_FILE_DOWNLOAD_TIMEOUT_IN_MILLISECONDS = 60_000;
 const MAIN_HAZARD_COUNT = 5;
 const MOST_DAMAGED_DEPARTMENT_COUNT = 12;
+const MOST_DAMAGED_DISTRICT_COUNT = 15;
 
 const httpClient = createCachedHttpClient({
   httpClient: createFetchHttpClient({
@@ -28,4 +29,5 @@ export const getAffectedZones = makeGetAffectedZones({
   }),
   mainHazardCount: MAIN_HAZARD_COUNT,
   mostDamagedDepartmentCount: MOST_DAMAGED_DEPARTMENT_COUNT,
+  mostDamagedDistrictCount: MOST_DAMAGED_DISTRICT_COUNT,
 });

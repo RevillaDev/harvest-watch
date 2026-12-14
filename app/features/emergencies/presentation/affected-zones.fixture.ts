@@ -32,6 +32,16 @@ export const AFFECTED_ZONES_2026_I: AffectedZones = {
   ],
   mostDamagedDepartments: [department("Cusco", 774, 11753.81), department("Puno", 266, 11677.27)],
   departmentCount: 26,
+  hazardTypes: [
+    { code: "lluvias-intensas", label: "Lluvias intensas" },
+    { code: "inundacion", label: "Inundación" },
+  ],
+  regions: [
+    { code: "cusco", name: "Cusco" },
+    { code: "puno", name: "Puno" },
+  ],
+  filters: { hazardType: null, region: null },
+  selectedRegion: null,
   provenance: {
     source: "INDECI, datos abiertos",
     observedAt: { year: 2026, month: 6, day: 30 },
