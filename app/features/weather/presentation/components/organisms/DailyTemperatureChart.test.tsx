@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { addDaysToDate } from "~/shared/domain/value-objects/calendar-date";
+import { addDays } from "../chart-days";
 
 import type { DepartmentForecastBlock } from "../../../application/use-cases/get-department-forecast";
 import type { DepartmentTemperaturesBlock } from "../../../application/use-cases/get-department-temperatures";
@@ -19,7 +19,7 @@ const TEMPERATURES: DepartmentTemperaturesBlock = {
         departmentCode: "20",
         capitalName: "Piura",
         days: Array.from({ length: 30 }, (_, offset) => ({
-          date: addDaysToDate(WINDOW_START, offset),
+          date: addDays(WINDOW_START, offset),
           minimumTemperatureCelsius: offset === 24 ? 23.9 : 25.3,
           maximumTemperatureCelsius: offset === 6 ? 35 : 32,
         })),
@@ -43,7 +43,7 @@ const FORECAST: DepartmentForecastBlock = {
         departmentName: "Piura",
         capitalName: "Piura",
         days: Array.from({ length: 7 }, (_, offset) => ({
-          date: addDaysToDate({ year: 2026, month: 12, day: 14 }, offset),
+          date: addDays({ year: 2026, month: 12, day: 14 }, offset),
           precipitationMillimeters: 5,
           precipitationProbabilityPercentage: 60,
           minimumTemperatureCelsius: 25.2,

@@ -7,6 +7,8 @@ import { type PricesScreen, RegionalPriceTable } from "~/features/prices";
 import {
   type DepartmentForecastBlock,
   DailyRainfallChart,
+  DailyTemperatureChart,
+  type DepartmentTemperaturesBlock,
   type DepartmentRainfallBlock,
   ForecastStrip,
   RegionWeatherTiles,
@@ -26,6 +28,7 @@ type RegionProfilePageProps = {
   regions: readonly ProfileRegion[];
   rainfall: DepartmentRainfallBlock;
   forecast: DepartmentForecastBlock;
+  temperatures: DepartmentTemperaturesBlock;
   regionEmergencies: RegionEmergenciesBlock;
   pricesScreen: PricesScreen;
   cropProduction: RegionCropProductionBlock;
@@ -36,6 +39,7 @@ export function RegionProfilePage({
   regions,
   rainfall,
   forecast,
+  temperatures,
   regionEmergencies,
   pricesScreen,
   cropProduction,
@@ -65,6 +69,11 @@ export function RegionProfilePage({
       </section>
       <ForecastStrip departmentCode={region.code} forecast={forecast} />
       <DailyRainfallChart departmentCode={region.code} rainfall={rainfall} forecast={forecast} />
+      <DailyTemperatureChart
+        departmentCode={region.code}
+        temperatures={temperatures}
+        forecast={forecast}
+      />
       {regionalPrices.status === "available" &&
       pricesScreen.region.code === region.priceRegionCode ? (
         <RegionalPriceTable
