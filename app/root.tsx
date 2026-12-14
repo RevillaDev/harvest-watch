@@ -17,10 +17,17 @@ import "./app.css";
 const SITE_SECTIONS = [
   { label: "Panel nacional", href: "/" },
   { label: "El Niño hoy", href: "/el-nino" },
+  { label: "Zonas afectadas", href: "/zonas-afectadas" },
   { label: "Precios", href: "/precios" },
 ] as const;
 
-const DATA_SOURCES = ["ENFEN", "NOAA CPC", "MIDAGRI (SISAP)", "CENEPRED (SIGRID)"] as const;
+const DATA_SOURCES = [
+  "ENFEN",
+  "NOAA CPC",
+  "INDECI",
+  "MIDAGRI (SISAP)",
+  "CENEPRED (SIGRID)",
+] as const;
 
 export async function loader() {
   return { enfenAlertNotice: await getEnfenAlertNotice() };

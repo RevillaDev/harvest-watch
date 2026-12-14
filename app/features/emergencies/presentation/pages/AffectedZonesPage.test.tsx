@@ -44,7 +44,7 @@ describe("AffectedZonesPage", () => {
       within(screen.getByRole("list", { name: "Emergencias por mes" }))
         .getAllByRole("listitem")
         .map((item) => item.textContent),
-    ).toEqual(["Enero1 848", "Febrero2 498", "Marzo2 629"]);
+    ).toEqual(["Enero1\u00a0848", "Febrero2\u00a0498", "Marzo2\u00a0629"]);
   });
 
   it("lists the main hazards", () => {
@@ -54,7 +54,7 @@ describe("AffectedZonesPage", () => {
       within(screen.getByRole("list", { name: "Principales peligros" }))
         .getAllByRole("listitem")
         .map((item) => item.textContent),
-    ).toEqual(["Lluvias intensas5 510", "Incendios urbanos904"]);
+    ).toEqual(["Lluvias intensas5\u00a0510", "Incendios urbanos904"]);
   });
 
   it("shows the damage of the most affected regions in a table", () => {
@@ -80,7 +80,7 @@ describe("AffectedZonesPage", () => {
       within(cusco)
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["774", "446", "85 707", "4 795", "2 039", "11 754", "143,9"]);
+    ).toEqual(["774", "446", "85\u00a0707", "4\u00a0795", "2\u00a0039", "11\u00a0754", "143,9"]);
     expect(screen.getByRole("region", { name: "Daños por región" })).toHaveTextContent(
       "Las 2 regiones con más hectáreas de cultivo dañadas, de 26 con emergencias.",
     );
