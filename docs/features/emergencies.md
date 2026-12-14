@@ -179,3 +179,20 @@ Lluvias intensas 5 510, Incendios urbanos 904, Deslizamiento 635, Vientos fuerte
 249; Cusco first (11 753,81 ha), then Puno (11 677,27) and Ucayali (7 861,85). All match the file
 and the canvas, except the rain column noted above. Browser: 1280 px light and 375 px dark; the page
 has no horizontal scroll and the table scrolls inside its box.
+
+## CENEPRED scenarios (2026-12-14)
+
+Developer decision 4: "Zonas afectadas" also shows the CENEPRED rain risk scenarios, without a level
+(the SIGRID list has none). The block comes from the `el-nino` public API
+(`RainRiskScenariosSection`, `getRainRiskScenarios`); it fails on its own without hiding the INDECI
+blocks.
+
+## Manual records: COEN season and rivers (2026-12-14)
+
+ADR 0019. `infrastructure/records/coen-season-reports.json` and `river-alerts.json`, validated by
+`recorded-coen-season-report-repository.server.ts` and `recorded-river-alert-repository.server.ts`.
+Use cases `getCurrentSeasonEmergencies` (latest report by `publishedOn`, kind `official`, source
+"COEN, {reportName}") and `getRiverAlerts` (alerts of the latest `observedOn`, red → orange →
+yellow, source "SENAMHI, Phisis"). Blocks "Temporada de lluvias actual" and "Ríos en alerta" on
+Zonas afectadas; both records are empty today, so both show "Fuente por integrar". Only the developer
+adds entries.

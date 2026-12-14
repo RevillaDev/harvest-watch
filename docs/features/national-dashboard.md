@@ -78,3 +78,22 @@ Differences with the reference canvas: [design gap inventory](../project/design-
   the ocean tiles; the footer lists "BCRP".
 - Real data, 2026-12-14: Nov 2026, 6,27 % over 12 months; food and beverages index 128,04 → 130,97,
   +2,3 % in the month (the canvas has the same values). Browser: 1280 px light, 375 px dark.
+
+## Slice 3 — headline and foods at risk of rising (2026-12-14)
+
+- Eyebrow "Panel nacional · Perú" and the canvas title "El Niño hoy: dónde llueve, qué se daña y qué
+  sube de precio" (it states no figure, so it needs no data).
+- `prices` application: `getNationalPriceRisks` asks SISAP for the 25 department regions
+  (`DEPARTMENT_PRICE_REGION_CODES`, codes ending in `0000`) and keeps, for each key food, the
+  variety and market of the region where the price per kg rose the most against the previous month.
+  Rows sorted by that rise; regions that fail are skipped and counted ("entre N de 25 regiones");
+  `unavailable` when none answers. Provenance `calculated`, observed on the earliest SISAP date.
+- SISAP dropped most requests when asked 5 regions at a time (only 5 of 25 answered, 75 s); one at
+  a time all 25 answer in about 15 s cold, then the 24 h cache serves them. **Known limit:** the
+  first visit of the day waits those 15 s; streaming this block (loader promise + `<Await>`) is a
+  possible next step.
+- `prices` presentation: `NationalPriceRiskTable` (Alimento, Mercado, previous and current month per
+  kg, Variación, Riesgo, source and risk rule, link "Ver todos los precios").
+- Real data, 2026-12-14: Papa yungay Junín mayorista S/ 1,50 → 3,50 (+133 %, Muy alto; the same row
+  as `/precios?region=120000`), Tomate Piura +86 %, Cebolla Piura +69 %, Plátano Piura +51 %, Limón
+  Huánuco +30 % (Alto), Arroz Lambayeque +12 % (Vigilar).

@@ -5,20 +5,26 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
 } from "react-router";
 
 import { EnfenAlertBanner } from "~/features/el-nino";
 import { getEnfenAlertNotice } from "~/features/el-nino/composition.server";
+import { FOOD_SEARCH_ENTRIES } from "~/features/prices";
+import { REGION_SEARCH_ENTRIES } from "~/features/region-profile";
 import { AppShell } from "~/shared/ui/templates/AppShell";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+
+const SEARCH_ENTRIES = [...REGION_SEARCH_ENTRIES, ...FOOD_SEARCH_ENTRIES];
 
 const SITE_SECTIONS = [
   { label: "Panel nacional", href: "/" },
   { label: "El Niño hoy", href: "/el-nino" },
   { label: "Zonas afectadas", href: "/zonas-afectadas" },
   { label: "Precios", href: "/precios" },
+  { label: "Ficha regional", href: "/ficha-regional" },
 ] as const;
 
 const DATA_SOURCES = [
@@ -28,6 +34,7 @@ const DATA_SOURCES = [
   "MIDAGRI (SISAP)",
   "CENEPRED (SIGRID)",
   "BCRP",
+  "Open-Meteo (CC BY 4.0)",
 ] as const;
 
 export async function loader() {
@@ -52,13 +59,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+function useDataDownloadedAt(): number | null {
+  const pageData = useMatches().at(-1)?.loaderData;
+  if (typeof pageData === "object" && pageData !== null && "dataDownloadedAt" in pageData) {
+    return typeof pageData.dataDownloadedAt === "number" ? pageData.dataDownloadedAt : null;
+  }
+  return null;
+}
+
 export default function App({ loaderData }: Route.ComponentProps) {
   const { enfenAlertNotice } = loaderData;
+  const dataDownloadedAt = useDataDownloadedAt();
 
   return (
     <AppShell
       sections={SITE_SECTIONS}
+      searchEntries={SEARCH_ENTRIES}
       dataSources={DATA_SOURCES}
+      dataDownloadedAt={dataDownloadedAt}
       notice={enfenAlertNotice ? <EnfenAlertBanner notice={enfenAlertNotice} /> : null}
     >
       <Outlet />

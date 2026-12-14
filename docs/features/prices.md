@@ -17,7 +17,7 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | ----- | -------------------------------------------------------------------------------------------------------- | ------------- | ----------- |
 | 1     | One region (URL `?region=`): key foods by variety, wholesale and retail, last 3 months per kg, variation | MIDAGRI SISAP | Done        |
 | 2     | Filters "Alimento" and "Precio" (URL `?alimento=`, `?precio=`) and "Descargar CSV" of the shown table    | MIDAGRI SISAP | Done        |
-| 3     | Price risk level (needs a documented rule, linked to zones at risk and production)                       | —             | Not started |
+| 3     | Price risk level from the variation against the previous month (developer decision 3)                    | MIDAGRI SISAP | Done        |
 | Cards | Summary card per food: the variety and market with the largest rise of the month                         | MIDAGRI SISAP | Done        |
 | Later | A food across every region; Lima daily chart (FrutiData)                                                 | —             | Not started |
 
@@ -129,3 +129,23 @@ Oct | Nov | Dic` (one column per requested month, after `Anual`).
 - Real data, 2026-12-14: Lima, papa única mayorista S/ 4,71 (+80 %), limón sutil bolsa mayorista
   S/ 1,50 (+25 %), plátano isla minorista S/ 4,13 (+3 %); Piura minorista, tomate S/ 8,48 (+81 %).
   Each card matches its row in the table. Browser: 1280 px light, 375 px dark.
+
+## Built (slice 3, price risk, 2026-12-14)
+
+- Rule (developer decision 3, 2026-12-14): the variation against the previous month only.
+  **Muy alto** ≥ +50 %, **Alto** +20 % to +50 %, **Vigilar** +5 % to +20 %, **Estable** below +5 %
+  (falls included). Zones at risk and production are not part of the rule: SIEA has no API.
+- Domain: `classifyPriceRisk` (`domain/value-objects/price-risk.ts`). Application: every
+  `VarietyPriceRow` and `FoodPriceRise` carries `riskLevel` (null without a variation).
+- Presentation: `PriceRiskChip` (icon and text, never colour alone) in the "Riesgo" column and on
+  each summary card; the rule is written under the source of both blocks. The CSV adds "Riesgo de
+  alza".
+- Real data (SISAP Lima, 2026-12-14): papa única mayorista +79,8 % Muy alto; limón sutil +24,9 %
+  Alto; cebolla roja +31,5 % Alto; tomate +6,4 % Vigilar; arroz superior +3,8 % Estable.
+
+## Manual record: fish prices (2026-12-14)
+
+ADR 0019. `infrastructure/records/fish-prices.json` (each entry names its own source and document),
+validated by `recorded-fish-price-repository.server.ts`. `getFishPrices` shows the prices of the
+latest `observedOn` (kind `official`). Block "Pescado" at the end of Precios; empty today, so it
+shows "Fuente por integrar". Only the developer adds entries.

@@ -4,6 +4,102 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: rain against the 2020–2025 average
+
+- Developer decision: the rain reference is the ERA5 average of the same dates in 2020–2025, shown
+  as "promedio 2020–2025" (not "normal"); the 1991–2020 download was stopped.
+- `weather`: record `rainfall-average-2020-2025.json` (25 departments × 366 days); labels of the
+  dashboard tile, the region tiles, the region headline and the daily chart.
+- `docs/research/generate_rainfall_normals.py`: `--first-year` / `--last-year`, one request per
+  capital. Real values in `docs/features/weather.md`.
+
+## 2026-12-14 — feat: header search of regions and foods
+
+- `shared-ui`: `SiteSearch` (Base UI Autocomplete) in `SiteHeader`; `AppShell` takes `searchEntries`.
+- `region-profile` and `prices` expose `REGION_SEARCH_ENTRIES` and `FOOD_SEARCH_ENTRIES`; `root.tsx`
+  joins them. Districts are not searchable yet (no UBIGEO list source decided).
+
+## 2026-12-14 — feat: rain day by day on the ficha regional
+
+- `weather`: daily values in `getDepartmentRainfall`; `DailyRainfallChart` (observed, without data,
+  today, forecast; legend, hover, table). `app.css`: rain tokens for light and dark.
+
+## 2026-12-14 — feat: manual records for SIEA, fish, COEN and rivers
+
+- `shared-ui`: `PendingSourceNotice` ("Fuente por integrar").
+- `region-profile`: "Qué produce {región}" (SIEA). `prices`: "Pescado". `emergencies`: "Temporada de
+  lluvias actual" (COEN) and "Ríos en alerta" (SENAMHI Phisis). All four records are empty and wait
+  for the developer's transcription (ADR 0019).
+
+## 2026-12-14 — docs: manual records for sources without an API
+
+- ADR 0019 (Accepted, developer decision 7): JSON records for MIDAGRI SIEA production, fish prices,
+  COEN season reports and SENAMHI Phisis river alerts, with their formats. Empty records show
+  "Fuente por integrar".
+
+## 2026-12-14 — docs: propose alerts and subscriptions
+
+- ADR 0018 (Proposed): alerts per region start as a public feed with no personal data; email or
+  WhatsApp come later in their own ADRs (Ley 29733 duties, provider, database).
+
+## 2026-12-14 — feat: national headline and foods at risk of rising
+
+- `national-dashboard`: eyebrow and canvas headline; table "Alimentos con riesgo de alza".
+- `prices`: `getNationalPriceRisks` over the 25 SISAP departments, one request at a time (SISAP drops
+  parallel requests); `NationalPriceRiskTable`. Details and real values in
+  `docs/features/national-dashboard.md`.
+
+## 2026-12-14 — feat: ficha regional, slice 1
+
+- New feature `region-profile` (`docs/features/region-profile.md`), route `/ficha-regional`, menu
+  entry "Ficha regional".
+- `emergencies`: use case `getRegionEmergencies`, `RegionEmergencyTiles`, `MostAffectedDistrictsTable`.
+- `weather`: `RegionWeatherTiles`, `ForecastStrip`. `prices` exposes `RegionalPriceTable`.
+- Real data for Piura, 2026-12-14: rain 340 mm (8 nov – 7 dic), forecast 230 mm (14–20 dic),
+  388 emergencies, 1 640 ha damaged, Paimas 5 480 affected people first.
+
+## 2026-12-14 — feat: cenepred scenarios on zonas afectadas
+
+- `emergencies`: "Zonas en riesgo por lluvias según CENEPRED" below the INDECI blocks (decision 4),
+  from `el-nino` (`RainRiskScenariosSection`, `getRainRiskScenarios`, extracted in a refactor).
+- Real data, 2026-12-14: two scenarios valid 12–14 dic, one upcoming 15–17 dic.
+
+## 2026-12-14 — feat: rain and forecast from Open-Meteo
+
+- New feature `weather` (`docs/features/weather.md`): ERA5 daily rain of the 25 department
+  capitals, the last 30 days with data, the 7-day forecast, and the 1991–2020 normal from a record
+  generated once by `docs/research/generate_rainfall_normals.py` (live computation hit Open-Meteo's
+  600 calls a minute limit).
+- National dashboard: key figure "Lluvia en {capital} · últimos 30 días". Footer adds
+  "Open-Meteo (CC BY 4.0)". Commit scope `weather` added to commitlint.
+- Correction: the body of commit `3ace8db` says Piura 354,5 mm; the 30 days to 7 dic 2026 are
+  340,5 mm (354,5 mm is 1 nov – 7 dic).
+- Real data, 2026-12-14: Piura 340,5 mm, Cajamarca 585,9 mm (8 nov – 7 dic, ERA5).
+
+## 2026-12-14 — feat: price risk level
+
+- `prices` slice 3: "Riesgo" column, risk chip on each summary card and "Riesgo de alza" in the CSV,
+  from the variation against the previous month (Muy alto ≥ +50 %, Alto ≥ +20 %, Vigilar ≥ +5 %,
+  Estable below). Domain `classifyPriceRisk`; `PriceRiskChip`.
+- Real data, SISAP Lima 2026-12-14: papa +79,8 % Muy alto, limón +24,9 % Alto, tomate +6,4 %
+  Vigilar, arroz +3,8 % Estable.
+- Docs: `docs/features/prices.md`, inventory.
+
+## 2026-12-14 — feat: product name, level labels, headlines and update date
+
+- Developer decisions recorded in `docs/project/design-gap-inventory.md` (all 8 open decisions).
+- Header and page titles say "Monitor El Niño Perú".
+- ONI tile: NOAA strength category ("Muy fuerte" from +2,0 °C) with the rule under the source.
+  Lima inflation tile: "Sobre / Dentro de / Bajo la meta del BCRP (1 % – 3 %)". Domain:
+  `classifyOniStrength` (`el-nino`), `compareWithInflationTarget` (`prices`).
+- Footer "Datos actualizados el … (hora de Lima)": the cached HTTP client keeps the real download
+  time; each page loader returns the oldest download still in use (`shared-infrastructure`,
+  `shared-lib/earliest-moment`, `root.tsx` reads it with `useMatches`).
+- `PageHeading` (`shared-ui`): section line and headline. "El Niño hoy" states the Niño 1+2
+  anomaly; "Precios" names the food with the largest rise; "Zonas afectadas" uses the canvas title.
+- Real data, 2026-12-14: ONI +2,73 "Muy fuerte"; inflation 6,27 % "Sobre la meta"; "El mar frente
+  al Perú está 6,4 °C más caliente de lo normal"; "Papa sube 79,8 % en Lima frente a noviembre".
+
 ## 2026-12-14 — feat: lima inflation on the national dashboard
 
 - `national-dashboard` slice 2: tile "Inflación Lima · 12 meses" from the BCRP API (`PN01273PM`

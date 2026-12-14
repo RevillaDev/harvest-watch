@@ -12,6 +12,8 @@ function inflation(foodAndBeveragesMonthlyChangePercentage: number | null): Lima
     data: {
       month: { year: 2026, month: 11 },
       twelveMonthInflationPercentage: 6.27143253602757,
+      target: { lowestPercentage: 1, highestPercentage: 3 },
+      targetComparison: "above",
       foodAndBeveragesMonthlyChangePercentage,
       provenance: {
         source: "BCRP, BCRPData",
@@ -32,6 +34,14 @@ describe("LimaInflationTile", () => {
     expect(tile).toHaveTextContent("6,27 %");
     expect(tile).toHaveTextContent("Noviembre 2026.");
     expect(tile).toHaveTextContent("Fuente: BCRP, BCRPData · 30 nov 2026 · Dato oficial");
+  });
+
+  it("compares the inflation with the BCRP target range", () => {
+    render(<LimaInflationTile limaInflation={inflation(2.2855)} />);
+
+    expect(screen.getByRole("article", { name: TITLE })).toHaveTextContent(
+      "Sobre la meta del BCRP (1 % – 3 %)",
+    );
   });
 
   it("says how much food and beverages rose in that month, calculated by Harvest Watch", () => {

@@ -8,6 +8,7 @@ function priceRow(
   marketLevel: VarietyPriceRow["marketLevel"],
   pricesPerKilogram: readonly (number | null)[],
   variationPercentage: number | null,
+  riskLevel: VarietyPriceRow["riskLevel"] = null,
 ): VarietyPriceRow {
   return {
     varietyCode: "010401",
@@ -16,6 +17,7 @@ function priceRow(
     publishedUnit: { name: "Kilogramo", kilograms: 1 },
     pricesPerKilogram,
     variationPercentage,
+    riskLevel,
   };
 }
 
@@ -28,11 +30,11 @@ describe("findLargestPriceRises", () => {
     const rises = findLargestPriceRises([
       food("0104", "Papa", [
         priceRow("Papa canchan", "wholesale", [2.16, 2.95, 5.27], 78.64),
-        priceRow("Papa unica", "wholesale", [1.84, 2.62, 4.71], 79.77),
+        priceRow("Papa unica", "wholesale", [1.84, 2.62, 4.71], 79.77, "very-high"),
         priceRow("Papa unica", "retail", [3.25, 3.73, 6.12], 64.08),
       ]),
       food("0611", "Limón", [
-        priceRow("Limon sutil bolsa", "wholesale", [1.32, 1.2, 1.5], 25),
+        priceRow("Limon sutil bolsa", "wholesale", [1.32, 1.2, 1.5], 25, "high"),
         priceRow("Limon sutil bolsa", "retail", [4.74, 4.64, 4.8], 3.45),
       ]),
     ]);
@@ -45,6 +47,7 @@ describe("findLargestPriceRises", () => {
         marketLevel: "wholesale",
         pricePerKilogram: 4.71,
         variationPercentage: 79.77,
+        riskLevel: "very-high",
       },
       {
         productCode: "0611",
@@ -53,6 +56,7 @@ describe("findLargestPriceRises", () => {
         marketLevel: "wholesale",
         pricePerKilogram: 1.5,
         variationPercentage: 25,
+        riskLevel: "high",
       },
     ]);
   });

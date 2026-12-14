@@ -53,6 +53,7 @@ describe("getLatestOceanicNinoIndex", () => {
     ]);
 
     expect(latest.latestSeason).toEqual({ season: "SON", year: 2026, anomalyCelsius: 2.73 });
+    expect(latest.strength).toBe("very-strong-el-nino");
     expect(latest.strongestPastEvents.map(({ peakSeason }) => peakSeason)).toEqual([
       { season: "ASO", year: 1997, anomalyCelsius: 2.37 },
       { season: "ASO", year: 2015, anomalyCelsius: 2.59 },

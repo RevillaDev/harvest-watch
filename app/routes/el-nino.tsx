@@ -1,11 +1,11 @@
-import { getElNinoToday } from "~/features/el-nino/composition.server";
+import { getDataDownloadedAt, getElNinoToday } from "~/features/el-nino/composition.server";
 import { ElNinoTodayPage } from "~/features/el-nino";
 
 import type { Route } from "./+types/el-nino";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "El Niño hoy · Harvest Watch" },
+    { title: "El Niño hoy · Monitor El Niño Perú" },
     {
       name: "description",
       content:
@@ -15,7 +15,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  return { elNinoToday: await getElNinoToday() };
+  return { elNinoToday: await getElNinoToday(), dataDownloadedAt: getDataDownloadedAt() };
 }
 
 export default function ElNinoToday({ loaderData }: Route.ComponentProps) {

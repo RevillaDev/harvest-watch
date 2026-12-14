@@ -3,9 +3,11 @@ import type { DataProvenance } from "~/shared/domain/value-objects/data-provenan
 import type { OceanicNinoIndexSeason } from "../../domain/entities/oceanic-nino-index-season";
 import type { OceanicNinoIndexRepository } from "../../domain/ports/oceanic-nino-index-repository";
 import { type ElNinoEvent, findElNinoEvents } from "../../domain/services/find-el-nino-events";
+import { classifyOniStrength, type OniStrength } from "../../domain/value-objects/oni-strength";
 
 export type LatestOceanicNinoIndex = Readonly<{
   latestSeason: OceanicNinoIndexSeason;
+  strength: OniStrength;
   strongestPastEvents: readonly ElNinoEvent[];
   provenance: DataProvenance;
 }>;
@@ -35,6 +37,7 @@ export function makeGetLatestOceanicNinoIndex({ oceanicNinoIndexRepository }: De
 
     return {
       latestSeason,
+      strength: classifyOniStrength(latestSeason.anomalyCelsius),
       strongestPastEvents: pastEvents.filter((event) => strongestPastEvents.includes(event)),
       provenance,
     };

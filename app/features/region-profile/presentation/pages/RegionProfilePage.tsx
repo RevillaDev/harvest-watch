@@ -1,0 +1,99 @@
+import {
+  MostAffectedDistrictsTable,
+  type RegionEmergenciesBlock,
+  RegionEmergencyTiles,
+} from "~/features/emergencies";
+import { type PricesScreen, RegionalPriceTable } from "~/features/prices";
+import {
+  type DepartmentForecastBlock,
+  DailyRainfallChart,
+  type DepartmentRainfallBlock,
+  ForecastStrip,
+  RegionWeatherTiles,
+} from "~/features/weather";
+import { formatDecimal } from "~/shared/lib/format-decimal";
+import { PageHeading } from "~/shared/ui/molecules/PageHeading";
+import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
+
+import type { RegionCropProductionBlock } from "../../application/use-cases/get-region-crop-production";
+import { RegionPickerForm } from "../components/molecules/RegionPickerForm";
+import { RegionCropProduction } from "../components/organisms/RegionCropProduction";
+
+type ProfileRegion = Readonly<{ code: string; name: string; priceRegionCode: string }>;
+
+type RegionProfilePageProps = {
+  region: ProfileRegion;
+  regions: readonly ProfileRegion[];
+  rainfall: DepartmentRainfallBlock;
+  forecast: DepartmentForecastBlock;
+  regionEmergencies: RegionEmergenciesBlock;
+  pricesScreen: PricesScreen;
+  cropProduction: RegionCropProductionBlock;
+};
+
+export function RegionProfilePage({
+  region,
+  regions,
+  rainfall,
+  forecast,
+  regionEmergencies,
+  pricesScreen,
+  cropProduction,
+}: RegionProfilePageProps) {
+  const { regionalPrices } = pricesScreen;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <PageHeading
+          eyebrow={`Ficha regional · Perú › ${region.name}`}
+          title={describeRegionRainfall(region, rainfall)}
+        >
+          <p>
+            Clima día a día, emergencias por distrito y cómo se mueven los precios de los alimentos
+            en la región.
+          </p>
+        </PageHeading>
+        <RegionPickerForm regions={regions} selectedRegionCode={region.code} />
+      </div>
+      <section
+        aria-label="Indicadores de la región"
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        <RegionWeatherTiles departmentCode={region.code} rainfall={rainfall} forecast={forecast} />
+        <RegionEmergencyTiles regionEmergencies={regionEmergencies} />
+      </section>
+      <ForecastStrip departmentCode={region.code} forecast={forecast} />
+      <DailyRainfallChart departmentCode={region.code} rainfall={rainfall} forecast={forecast} />
+      {regionalPrices.status === "available" &&
+      pricesScreen.region.code === region.priceRegionCode ? (
+        <RegionalPriceTable
+          regionalPrices={regionalPrices.data}
+          marketLevelFilter={null}
+          downloadHref={`/precios.csv?region=${region.priceRegionCode}`}
+        />
+      ) : (
+        <UnavailableDataNotice
+          title={`Precios en ${region.name}`}
+          message="No pudimos obtener los precios de MIDAGRI (SISAP) para esta región. Vuelve a intentarlo en unos minutos."
+        />
+      )}
+      <RegionCropProduction regionName={region.name} cropProduction={cropProduction} />
+      <MostAffectedDistrictsTable regionEmergencies={regionEmergencies} />
+    </div>
+  );
+}
+
+function describeRegionRainfall(region: ProfileRegion, rainfall: DepartmentRainfallBlock): string {
+  const department =
+    rainfall.status === "available"
+      ? rainfall.data.departments.find((candidate) => candidate.departmentCode === region.code)
+      : undefined;
+  if (rainfall.status !== "available" || !department || department.rainfallMillimeters === null) {
+    return region.name;
+  }
+  const rain = `${region.name}: ${formatDecimal(department.rainfallMillimeters, 0)} mm de lluvia en 30 días`;
+  return department.normalRainfallMillimeters === null
+    ? rain
+    : `${rain}; el promedio ${rainfall.data.normalPeriod.firstYear}–${rainfall.data.normalPeriod.lastYear} es ${formatDecimal(department.normalRainfallMillimeters, 0)}`;
+}

@@ -26,6 +26,7 @@ const JUNIN_PRICES: RegionalPrices = {
           publishedUnit: KILOGRAM,
           pricesPerKilogram: [1.17, 1.51, 3.1],
           variationPercentage: 105.298,
+          riskLevel: "very-high",
         },
         {
           varietyCode: "010411",
@@ -34,6 +35,7 @@ const JUNIN_PRICES: RegionalPrices = {
           publishedUnit: KILOGRAM,
           pricesPerKilogram: [1.77, 2.01, 3.89],
           variationPercentage: 93.53,
+          riskLevel: "very-high",
         },
       ],
     },
@@ -48,6 +50,7 @@ const JUNIN_PRICES: RegionalPrices = {
           publishedUnit: { name: "Saco", kilograms: 50 },
           pricesPerKilogram: [3.68, 3.69, 3.7],
           variationPercentage: 0.298,
+          riskLevel: "stable",
         },
         {
           varietyCode: "040103",
@@ -56,6 +59,7 @@ const JUNIN_PRICES: RegionalPrices = {
           publishedUnit: KILOGRAM,
           pricesPerKilogram: [4.37, 4.31, null],
           variationPercentage: null,
+          riskLevel: null,
         },
       ],
     },
@@ -103,6 +107,7 @@ describe("RegionalPriceTable", () => {
       "Noviembre 2026",
       "Diciembre 2026 (en curso)",
       "Variación",
+      "Riesgo",
     ]);
   });
 
@@ -117,6 +122,7 @@ describe("RegionalPriceTable", () => {
       "S/ 1,51",
       "S/ 3,10",
       "Sube +105 %",
+      "Muy alto",
     ]);
   });
 
@@ -143,6 +149,7 @@ describe("RegionalPriceTable", () => {
       "Minorista",
       "S/ 4,37",
       "S/ 4,31",
+      "Sin dato",
       "Sin dato",
       "Sin dato",
     ]);
@@ -185,6 +192,16 @@ describe("RegionalPriceTable", () => {
     ).toBeInTheDocument();
     expect(section).toHaveTextContent(
       "El precio por kg y la variación los calcula Harvest Watch con la equivalencia que publica SISAP.",
+    );
+  });
+
+  it("explains the risk rule and leaves the risk empty without a variation", () => {
+    const section = renderTable();
+
+    const riceRetail = within(section).getAllByRole("row")[6];
+    expect(riceRetail && cellTexts(riceRetail).at(-1)).toBe("Sin dato");
+    expect(section).toHaveTextContent(
+      "Riesgo de alza según la variación frente al mes anterior: Muy alto desde +50 %, Alto desde +20 %, Vigilar desde +5 % y Estable por debajo. Lo calcula Harvest Watch.",
     );
   });
 });

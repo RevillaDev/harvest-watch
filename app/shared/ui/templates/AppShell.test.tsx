@@ -61,4 +61,26 @@ describe("AppShell", () => {
 
     expect(screen.getByRole("contentinfo")).not.toHaveTextContent("Fuentes:");
   });
+
+  it("says in the footer when the data was last downloaded from the sources", () => {
+    renderShell(
+      <AppShell sections={SECTIONS} dataDownloadedAt={Date.UTC(2026, 11, 14, 14, 5)}>
+        <h1>Panel nacional</h1>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole("contentinfo")).toHaveTextContent(
+      "Datos actualizados el 14 dic 2026, 09:05 (hora de Lima)",
+    );
+  });
+
+  it("leaves the update date out when the page downloaded nothing", () => {
+    renderShell(
+      <AppShell sections={SECTIONS} dataDownloadedAt={null}>
+        <h1>Panel nacional</h1>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole("contentinfo")).not.toHaveTextContent("Datos actualizados");
+  });
 });

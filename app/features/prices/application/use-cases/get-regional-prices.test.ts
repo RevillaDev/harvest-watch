@@ -153,10 +153,12 @@ describe("getRegionalPrices", () => {
       publishedUnit: SACK,
       pricesPerKilogram: [3.68, 3.69, 3.7],
       variationPercentage: expect.closeTo(0.298, 3),
+      riskLevel: "stable",
     });
     expect(riceRetail).toMatchObject({
       pricesPerKilogram: [4.37, 4.31, null],
       variationPercentage: null,
+      riskLevel: null,
     });
   });
 });

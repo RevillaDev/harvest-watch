@@ -4,6 +4,7 @@ const PROJECT_SCOPES = [
   "emergencies",
   "prices",
   "region-profile",
+  "weather",
   "shared-ui",
   "shared-domain",
   "shared-application",

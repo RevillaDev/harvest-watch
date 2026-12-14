@@ -7,10 +7,11 @@ open questions, and links to its ADRs.
 
 | Feature                                       | Status                    |
 | --------------------------------------------- | ------------------------- |
-| [`national-dashboard`](national-dashboard.md) | Slices 1–2 done           |
+| [`national-dashboard`](national-dashboard.md) | Slices 1–3 done           |
 | [`el-nino`](el-nino.md)                       | Slices 1–3 done           |
 | [`emergencies`](emergencies.md)               | Slices 1–3 done           |
-| [`prices`](prices.md)                         | Slices 1–2 and cards done |
-| `region-profile`                              | Designed, not started     |
+| [`prices`](prices.md)                         | Slices 1–3 and cards done |
+| [`region-profile`](region-profile.md)         | Slice 1 done              |
+| [`weather`](weather.md)                       | Rain and forecast done    |
 
 What the reference canvas shows and the app does not yet: [design gap inventory](../project/design-gap-inventory.md).

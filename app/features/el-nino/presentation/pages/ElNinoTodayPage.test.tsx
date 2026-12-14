@@ -166,4 +166,52 @@ describe("ElNinoTodayPage", () => {
       ).toBeInTheDocument();
     }
   });
+
+  it("states in the headline how much warmer than normal the sea off Peru is", () => {
+    render(<ElNinoTodayPage elNinoToday={EVERY_BLOCK_AVAILABLE} />);
+
+    expect(screen.getByText("El Niño hoy · Pacífico y costa peruana")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "El mar frente al Perú está 6,4 °C más caliente de lo normal",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("says colder than normal when the Niño 1+2 anomaly is negative", () => {
+    if (EVERY_BLOCK_AVAILABLE.latestAnomalies.status !== "available") throw new Error();
+    const [nino12] = EVERY_BLOCK_AVAILABLE.latestAnomalies.data.regions;
+    render(
+      <ElNinoTodayPage
+        elNinoToday={{
+          ...EVERY_BLOCK_AVAILABLE,
+          latestAnomalies: {
+            status: "available",
+            data: {
+              ...EVERY_BLOCK_AVAILABLE.latestAnomalies.data,
+              regions: [{ ...nino12, anomalyCelsius: -1.25 }],
+            },
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "El mar frente al Perú está 1,3 °C más frío de lo normal",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the fixed title when NOAA did not answer", () => {
+    render(
+      <ElNinoTodayPage
+        elNinoToday={{ ...EVERY_BLOCK_AVAILABLE, latestAnomalies: { status: "unavailable" } }}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { level: 1, name: "El Niño hoy" })).toBeInTheDocument();
+  });
 });

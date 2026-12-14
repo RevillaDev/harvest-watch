@@ -39,7 +39,12 @@ const AVAILABLE: PricesScreen = {
 
 function renderPage(pricesScreen: PricesScreen) {
   const Stub = createRoutesStub([
-    { path: "/precios", Component: () => <PricesPage pricesScreen={pricesScreen} /> },
+    {
+      path: "/precios",
+      Component: () => (
+        <PricesPage pricesScreen={pricesScreen} fishPrices={{ status: "not-recorded" }} />
+      ),
+    },
   ]);
   render(<Stub initialEntries={["/precios"]} />);
 }
@@ -98,6 +103,7 @@ describe("PricesPage", () => {
             varietyName: "Limon sutil bolsa",
             marketLevel: "wholesale",
             pricePerKilogram: 1.5,
+            riskLevel: "high",
             variationPercentage: 24.85,
           },
         ],
@@ -113,6 +119,43 @@ describe("PricesPage", () => {
     expect(screen.getByRole("combobox", { name: "Región" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Precios en Junín" })).toHaveTextContent(
       "No pudimos obtener los precios de SISAP. Vuelve a intentarlo en unos minutos.",
+    );
+  });
+
+  it("states in the headline the food that rose the most in the region", () => {
+    if (AVAILABLE.regionalPrices.status !== "available") throw new Error();
+    const rise = {
+      productCode: "0104",
+      varietyName: "Única",
+      marketLevel: "wholesale" as const,
+      pricePerKilogram: 4.71,
+      riskLevel: "very-high" as const,
+    };
+    renderPage({
+      ...AVAILABLE,
+      regionalPrices: {
+        ...AVAILABLE.regionalPrices,
+        largestRises: [
+          { ...rise, productCode: "0611", foodName: "Limón", variationPercentage: 24.85 },
+          { ...rise, foodName: "Papa", variationPercentage: 79.77 },
+        ],
+      },
+    });
+
+    expect(screen.getByText("Precios de alimentos · mayoristas y minoristas")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Papa sube 79,8 % en Junín frente a noviembre",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the fish block, pending while its source is not recorded", async () => {
+    renderPage(AVAILABLE);
+
+    expect(await screen.findByRole("region", { name: "Pescado" })).toHaveTextContent(
+      "Fuente por integrar",
     );
   });
 });

@@ -9,6 +9,7 @@ import type {
   RegionalPrices,
   VarietyPriceRow,
 } from "../../../application/use-cases/get-regional-prices";
+import { PRICE_RISK_RULE, PriceRiskChip } from "../molecules/PriceRiskChip";
 import { PriceVariation } from "../molecules/PriceVariation";
 
 type MarketLevel = VarietyPriceRow["marketLevel"];
@@ -37,7 +38,7 @@ export function RegionalPriceTable({
 }: RegionalPriceTableProps) {
   const headingId = useId();
   const { region, months, foods, provenance } = regionalPrices;
-  const columnCount = months.length + 3;
+  const columnCount = months.length + 4;
 
   return (
     <section
@@ -83,6 +84,9 @@ export function RegionalPriceTable({
               ))}
               <th scope="col" className="px-3 py-2 text-right font-medium">
                 Variación
+              </th>
+              <th scope="col" className="px-3 py-2 text-left font-medium">
+                Riesgo
               </th>
             </tr>
           </thead>
@@ -134,6 +138,13 @@ export function RegionalPriceTable({
                       <td className="px-3 py-2 text-right">
                         <PriceVariation percentage={row.variationPercentage} />
                       </td>
+                      <td className="px-3 py-2">
+                        {row.riskLevel === null ? (
+                          <span className="text-muted-foreground">Sin dato</span>
+                        ) : (
+                          <PriceRiskChip riskLevel={row.riskLevel} />
+                        )}
+                      </td>
                     </tr>
                   ))
                 )}
@@ -152,6 +163,7 @@ export function RegionalPriceTable({
           El precio por kg y la variación los calcula Harvest Watch con la equivalencia que publica
           SISAP.
         </p>
+        <p className="text-xs text-muted-foreground">{PRICE_RISK_RULE}</p>
       </div>
     </section>
   );

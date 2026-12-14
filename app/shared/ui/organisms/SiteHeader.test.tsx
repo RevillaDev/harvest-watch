@@ -21,7 +21,7 @@ describe("SiteHeader", () => {
   it("links the product name to the home page", () => {
     renderHeaderAt("/el-nino");
 
-    expect(screen.getByRole("link", { name: "Harvest Watch" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Monitor El Niño Perú" })).toHaveAttribute("href", "/");
   });
 
   it("lists every section in the main navigation", () => {
@@ -49,5 +49,28 @@ describe("SiteHeader", () => {
     expect(within(navigation).getByRole("link", { name: "Panel nacional" })).not.toHaveAttribute(
       "aria-current",
     );
+  });
+
+  it("offers the search of regions and foods when it has entries", async () => {
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => (
+          <SiteHeader
+            sections={SECTIONS}
+            searchEntries={[
+              { label: "Piura", category: "Región", href: "/ficha-regional?region=20" },
+            ]}
+          />
+        ),
+      },
+    ]);
+    render(<Stub initialEntries={["/"]} />);
+
+    expect(
+      within(await screen.findByRole("banner")).getByRole("combobox", {
+        name: "Buscar región o alimento",
+      }),
+    ).toBeInTheDocument();
   });
 });

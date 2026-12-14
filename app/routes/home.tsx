@@ -1,12 +1,25 @@
-import { getOceanKeyFigures } from "~/features/el-nino/composition.server";
+import {
+  getDataDownloadedAt as getElNinoDataDownloadedAt,
+  getOceanKeyFigures,
+} from "~/features/el-nino/composition.server";
 import { NationalDashboardPage } from "~/features/national-dashboard";
-import { getLimaInflation } from "~/features/prices/composition.server";
+import {
+  getLimaInflation,
+  getLimaInflationDataDownloadedAt,
+  getNationalPriceRisks,
+  getPricesDataDownloadedAt,
+} from "~/features/prices/composition.server";
+import {
+  getDepartmentRainfall,
+  getRainfallDataDownloadedAt,
+} from "~/features/weather/composition.server";
+import { findEarliestMoment } from "~/shared/lib/earliest-moment";
 
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Panel nacional · Harvest Watch" },
+    { title: "Panel nacional · Monitor El Niño Perú" },
     {
       name: "description",
       content:
@@ -16,11 +29,24 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const [oceanKeyFigures, limaInflation] = await Promise.all([
+  const [oceanKeyFigures, limaInflation, rainfall, nationalPriceRisks] = await Promise.all([
     getOceanKeyFigures(),
     getLimaInflation(),
+    getDepartmentRainfall(),
+    getNationalPriceRisks(),
   ]);
-  return { oceanKeyFigures, limaInflation };
+  return {
+    oceanKeyFigures,
+    limaInflation,
+    rainfall,
+    nationalPriceRisks,
+    dataDownloadedAt: findEarliestMoment([
+      getElNinoDataDownloadedAt(),
+      getLimaInflationDataDownloadedAt(),
+      getRainfallDataDownloadedAt(),
+      getPricesDataDownloadedAt(),
+    ]),
+  };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
@@ -28,6 +54,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <NationalDashboardPage
       oceanKeyFigures={loaderData.oceanKeyFigures}
       limaInflation={loaderData.limaInflation}
+      rainfall={loaderData.rainfall}
+      nationalPriceRisks={loaderData.nationalPriceRisks}
     />
   );
 }

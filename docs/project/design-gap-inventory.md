@@ -20,32 +20,32 @@ is built.
 
 ## Shared shell (every screen)
 
-| Design element                                                                                     | App today                                                                          | Status        | Notes                                                                                                                                                                               |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand "Monitor El Niño Perú"                                                                       | "Harvest Watch"                                                                    | **Decision**  | The product name in `docs/project/overview.md` is Harvest Watch. Confirm which one ships.                                                                                           |
-| Menu with 5 sections (adds "Zonas afectadas", "Ficha regional")                                    | 4 sections ("Zonas afectadas" added)                                               | **Planned**   | "Ficha regional" arrives with its screen.                                                                                                                                           |
-| Search "Buscar región, distrito o alimento"                                                        | None                                                                               | **Decision**  | Needs a search index over regions, districts (UBIGEO) and foods; no feature owns it.                                                                                                |
-| Light/dark switch button                                                                           | Theme follows the system                                                           | **Different** | ADR 0014: the switch only exists in the canvas; a toggle needs a new ADR.                                                                                                           |
-| "Configurar alertas" button                                                                        | None                                                                               | **Decision**  | Alerts need a backend, sending (mail/WhatsApp) and personal data handling.                                                                                                          |
-| ENFEN banner with magnitude and "Próximo comunicado: lunes 14 dic 2026"                            | Status, current magnitude "hasta {mes año}", communiqué, next date, "Ver detalles" | **Built**     | Next date without the weekday. Hidden while the ENFEN record is empty, so not seen with real data yet.                                                                              |
-| Footer list of sources                                                                             | "Fuentes: ENFEN · NOAA CPC · MIDAGRI (SISAP) · CENEPRED (SIGRID)"                  | **Built**     | Only the sources the app reads today; the list grows with each one.                                                                                                                 |
-| Footer "Datos actualizados el …"                                                                   | None                                                                               | **Decision**  | Adapters set `retrievedAt` to the day of the request, also for cached responses, so the date would always say "today". Needs the real fetch time stored with the cache entry first. |
-| Eyebrow line above the title (e.g. "Precios de alimentos · mayoristas y minoristas")               | None                                                                               | **Decision**  | In the canvas it names the section above a news headline. With today's fixed titles it would repeat them, so it comes with decision 2 (headlines).                                  |
-| Headline that states the news (e.g. "El mar frente al Perú está 6,4 °C más caliente de lo normal") | Fixed title ("El Niño hoy")                                                        | **Decision**  | Only if generated from the data with its source; needs a rule per screen.                                                                                                           |
-| Cards with a light shadow (`0 1px 2px rgb(0 0 0 / 5%)`)                                            | `shadow-xs` on every solid card                                                    | **Built**     |                                                                                                                                                                                     |
+| Design element                                                                                     | App today                                                                          | Status        | Notes                                                                                                                                                                                                    |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand "Monitor El Niño Perú"                                                                       | "Monitor El Niño Perú" in the header and page titles                               | **Built**     | Developer decision 1 (2026-12-14).                                                                                                                                                                       |
+| Menu with 5 sections (adds "Zonas afectadas", "Ficha regional")                                    | 5 sections                                                                         | **Built**     | "Ficha regional" added with its screen.                                                                                                                                                                  |
+| Search "Buscar región, distrito o alimento"                                                        | "Buscar región o alimento" (25 departments, 6 key foods)                           | **Partial**   | Base UI Autocomplete, in the browser. Districts wait for a UBIGEO list source (developer decision).                                                                                                      |
+| Light/dark switch button                                                                           | Theme follows the system                                                           | **Different** | ADR 0014: the switch only exists in the canvas; a toggle needs a new ADR.                                                                                                                                |
+| "Configurar alertas" button                                                                        | None                                                                               | **Proposed**  | In scope (decision 6); starts with a `Proposed` ADR (backend, sending, personal data).                                                                                                                   |
+| ENFEN banner with magnitude and "Próximo comunicado: lunes 14 dic 2026"                            | Status, current magnitude "hasta {mes año}", communiqué, next date, "Ver detalles" | **Built**     | Next date without the weekday. Hidden while the ENFEN record is empty, so not seen with real data yet.                                                                                                   |
+| Footer list of sources                                                                             | "Fuentes: ENFEN · NOAA CPC · MIDAGRI (SISAP) · CENEPRED (SIGRID)"                  | **Built**     | Only the sources the app reads today; the list grows with each one.                                                                                                                                      |
+| Footer "Datos actualizados el …"                                                                   | "Datos actualizados el 14 dic 2026, 11:01 (hora de Lima)"                          | **Built**     | The cached HTTP client keeps the real download time; the footer shows the oldest download still in use for the page, in Lima time.                                                                       |
+| Eyebrow line above the title (e.g. "Precios de alimentos · mayoristas y minoristas")               | Section line on El Niño hoy, Zonas afectadas and Precios                           | **Built**     | `PageHeading` (decision 2).                                                                                                                                                                              |
+| Headline that states the news (e.g. "El mar frente al Perú está 6,4 °C más caliente de lo normal") | Generated from figures the screen shows                                            | **Built**     | El Niño hoy: Niño 1+2 anomaly; Precios: food with the largest rise; Zonas afectadas: canvas title. Panel nacional: canvas title with the eyebrow; Ficha regional: rain of the region against its normal. |
+| Cards with a light shadow (`0 1px 2px rgb(0 0 0 / 5%)`)                                            | `shadow-xs` on every solid card                                                    | **Built**     |                                                                                                                                                                                                          |
 
-## 1 · Panel nacional (`national-dashboard`, slice 1 done)
+## 1 · Panel nacional (`national-dashboard`, slices 1–3 done)
 
-| Design element                                                     | Status       | Notes                                                                          |
-| ------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------ |
-| Filters "Fecha" (hoy, 7 días, 30 días) and "Región"                | **Proposed** | URL search params, as in Precios.                                              |
-| KPI: Niño 1+2 anomaly with level chip                              | **Built**    | Slice 1, without the level chip: it needs a rule (**Decision**).               |
-| KPI: ONI with comparison to past peaks                             | **Built**    | Slice 1: against the 2 strongest past peaks; no level chip.                    |
-| KPI: rain in a city, last 30 days vs normal                        | **Decision** | Open-Meteo (model data) is not integrated yet; which city or region?           |
-| KPI: Lima inflation, 12 months                                     | **Built**    | Slice 2, BCRP API, 24 h cache; no "Sobre la meta" chip (**Decision**).         |
-| Region cartogram with layers (tabs) and region detail panel        | **Decision** | Needs Open-Meteo and INDECI per region, and a tile layout for 25 departments.  |
-| "Últimas novedades" feed (CENEPRED, ENFEN, prices, weather events) | **Decision** | Needs a rule for what becomes a news item.                                     |
-| "Alimentos con riesgo de alza" table with risk and reason          | **Decision** | Needs the price risk rule (same as Precios slice 3) and prices across regions. |
+| Design element                                                     | Status       | Notes                                                                                                                                     |
+| ------------------------------------------------------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Filters "Fecha" (hoy, 7 días, 30 días) and "Región"                | **Proposed** | URL search params, as in Precios.                                                                                                         |
+| KPI: Niño 1+2 anomaly with level chip                              | **Built**    | Slice 1. No chip: the weekly anomaly has no official threshold (decision, 2026-12-14).                                                    |
+| KPI: ONI with comparison to past peaks                             | **Built**    | Against the 2 strongest past peaks, with the NOAA strength category.                                                                      |
+| KPI: rain in a city, last 30 days vs normal                        | **Built**    | `weather`: capital with the most rain against its 2020–2025 average (ERA5; developer decision 2026-12-14, replaces the 1991–2020 normal). |
+| KPI: Lima inflation, 12 months                                     | **Built**    | Slice 2, BCRP API, 24 h cache, with "Sobre la meta del BCRP (1 % – 3 %)".                                                                 |
+| Region cartogram with layers (tabs) and region detail panel        | **Decision** | Needs Open-Meteo and INDECI per region, and a tile layout for 25 departments.                                                             |
+| "Últimas novedades" feed (CENEPRED, ENFEN, prices, weather events) | **Decision** | Needs a rule for what becomes a news item.                                                                                                |
+| "Alimentos con riesgo de alza" table with risk and reason          | **Built**    | Slice 3: per food, the region with the largest rise against last month over 25 SISAP departments. No "reason" (no source states it).      |
 
 ## 2 · El Niño hoy (`el-nino`, slices 1–3 done)
 
@@ -58,7 +58,7 @@ is built.
 | "Pronóstico oficial" timeline: period, magnitude and a sentence per period | `EnfenForecastTimeline` beside the chart: period and magnitude chip      | **Built**     | Still missing: the sentence per period (needs a transcribed field, **Decision**) and the "Hoy" marker on the current period.                |
 | "¿Qué tan fuerte es frente a otros Niños?" ONI peaks                       | Built (title "Picos de El Niño según el ONI")                            | **Built**     |                                                                                                                                             |
 | "Impacto esperado por zona": typical-pattern table with a level per zone   | "Zonas en riesgo por lluvias según CENEPRED" card                        | **Different** | Developer decision (2026-12-13): CENEPRED scenarios instead of the research pattern.                                                        |
-| —                                                                          | CENEPRED card lives here; the canvas puts scenarios in "Zonas afectadas" | **Decision**  | Keep it here, move it, or show it in both when that screen exists.                                                                          |
+| —                                                                          | CENEPRED card lives here; the canvas puts scenarios in "Zonas afectadas" | **Built**     | Decision 4: shown on both screens.                                                                                                          |
 
 ## 3 · Zonas afectadas (`emergencies`, slices 1–3 done)
 
@@ -67,55 +67,68 @@ is built.
 | Filters "Tipo de peligro" and "Periodo"                                           | **Built** / **Proposed** | Hazard type built (strict groups). Periodo built: "Ene–jun 2026" and "2003–2025"; "Últimos 30 días" not offered. |
 | KPIs: emergencies, crop hectares damaged, people left homeless, deaths            | **Built**                | INDECI open data, sums `calculated`, to 30 jun 2026 (lags a semester).                                           |
 | Note that INDECI data stops at 30 jun 2026                                        | **Built**                | The date comes from the last record, not from code.                                                              |
-| "Escenarios de riesgo vigentes" with a level per scenario (Muy alto, Alto, Medio) | **Decision**             | Scenarios exist (`el-nino`), but the SIGRID list has no level; it is only in each PDF.                           |
+| "Escenarios de riesgo vigentes" with a level per scenario (Muy alto, Alto, Medio) | **Built**                | Decision 4: CENEPRED scenarios also here, without a level (shared from `el-nino`).                               |
 | Emergencies by month chart and main hazards list                                  | **Built**                | Horizontal bars with the value beside each bar.                                                                  |
 | Damage by region table                                                            | **Built**                | Top 12 by hectares damaged. Column "Por lluvias intensas" (Cusco 446; the canvas says 479).                      |
 | District drill-down and "Descargar CSV"                                           | **Built**                | Slice 2. Region names link to their districts.                                                                   |
-| "Ríos en alerta"                                                                  | **Decision**             | SENAMHI Phisis has no automated endpoint validated; the canvas marks it "Fuente por integrar".                   |
-| Current season (from November)                                                    | **Decision**             | Only COEN daily PDF reports exist; needs a manual record or a source decision.                                   |
+| "Ríos en alerta"                                                                  | **Built**                | SENAMHI Phisis. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry.  |
+| Current season (from November)                                                    | **Built**                | COEN reports. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry.    |
 
 ## 4 · Precios (`prices`, slice 1 done)
 
-| Design element                                         | App today                                   | Status        | Notes                                                                                       |
-| ------------------------------------------------------ | ------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------- |
-| Region filter                                          | Built ("Región", GET form)                  | **Built**     | The canvas also offers "Todas".                                                             |
-| Filters "Alimento" and "Precio" (mayorista, minorista) | `PriceFilterForm`, `?alimento=`, `?precio=` | **Built**     | Slice 2.                                                                                    |
-| Table with a "Región" column across regions ("Todas")  | One region at a time                        | **Planned**   | Slice 2 ("a food across regions").                                                          |
-| Variation against October                              | Against the previous month                  | **Different** | Developer decision (2026-12-13).                                                            |
-| "Riesgo" column and status chips                       | None                                        | **Planned**   | Slice 3; needs the risk rule (**Decision**).                                                |
-| Summary cards per food (price, variation, level)       | "Mayor alza del mes por alimento"           | **Built**     | The variety and market with the largest rise, against the previous month. Level in slice 3. |
-| Lima potato chart (FrutiData daily series)             | None                                        | **Planned**   | Slice 2.                                                                                    |
-| Lemon chart with the "Piura sube antes que Lima" note  | None                                        | **Decision**  | The note is an interpretation; needs a rule or must be dropped.                             |
-| "Descargar CSV"                                        | `/precios.csv` with the shown selection     | **Built**     | Slice 2.                                                                                    |
-| "Pescado" in the food filter                           | Six key foods                               | **Decision**  | SISAP has no fish; needs another source.                                                    |
+| Design element                                         | App today                                   | Status        | Notes                                                                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region filter                                          | Built ("Región", GET form)                  | **Built**     | The canvas also offers "Todas".                                                                                                                                |
+| Filters "Alimento" and "Precio" (mayorista, minorista) | `PriceFilterForm`, `?alimento=`, `?precio=` | **Built**     | Slice 2.                                                                                                                                                       |
+| Table with a "Región" column across regions ("Todas")  | One region at a time                        | **Planned**   | Slice 2 ("a food across regions").                                                                                                                             |
+| Variation against October                              | Against the previous month                  | **Different** | Developer decision (2026-12-13).                                                                                                                               |
+| "Riesgo" column and status chips                       | None                                        | **Built**     | Slice 3, rule of decision 3.                                                                                                                                   |
+| Summary cards per food (price, variation, level)       | "Mayor alza del mes por alimento"           | **Built**     | The variety and market with the largest rise, against the previous month, with its risk level.                                                                 |
+| Lima potato chart (FrutiData daily series)             | None                                        | **Planned**   | Slice 2.                                                                                                                                                       |
+| Lemon chart with the "Piura sube antes que Lima" note  | None                                        | **Decision**  | The note is an interpretation; needs a rule or must be dropped.                                                                                                |
+| "Descargar CSV"                                        | `/precios.csv` with the shown selection     | **Built**     | Slice 2.                                                                                                                                                       |
+| "Pescado" in the food filter                           | Six key foods                               | **Built**     | Separate "Pescado" block on Precios (not in the SISAP filter). Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry. |
 
-## 5 · Ficha regional (`region-profile`, not started)
+## 5 · Ficha regional (`region-profile`, slice 1)
 
-| Design element                                                           | Status       | Notes                                                                                |
-| ------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------ |
-| Region, province and district selectors                                  | **Proposed** | UBIGEO list (HDX COD-AB or INEI).                                                    |
-| KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Decision** | Open-Meteo (model) not integrated; INDECI to 30 jun 2026.                            |
-| 7-day forecast strip, daily rain and temperature charts                  | **Decision** | Open-Meteo, labelled as model data.                                                  |
-| "Qué produce y cómo le afecta": national share and harvest calendar      | **Decision** | MIDAGRI SIEA has no API (Power BI); the canvas itself marks these fields as pending. |
-| Same table: prices and variation per crop                                | **Proposed** | Reuse `prices` (SISAP) for the region.                                               |
-| Same table: risk and reason                                              | **Decision** | Same risk rule as Precios slice 3.                                                   |
-| Most affected districts                                                  | **Proposed** | INDECI open data.                                                                    |
-| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Decision** | Collects personal data; needs a backend and a privacy decision.                      |
+| Design element                                                           | Status       | Notes                                                                                                                                       |
+| ------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region, province and district selectors                                  | **Partial**  | Region selector (25 departments by UBIGEO). Province and district need a UBIGEO list (HDX COD-AB or INEI).                                  |
+| KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Built**    | Open-Meteo at the capital (model); INDECI emergencies and crops of the latest file (to 30 jun 2026).                                        |
+| 7-day forecast strip, daily rain and temperature charts                  | **Partial**  | Strip and "Lluvia día a día" (ERA5 + forecast, gap shown as "Sin dato") built. Temperature chart not built: needs ERA5 temperatures.        |
+| "Qué produce y cómo le afecta": national share and harvest calendar      | **Built**    | "Qué produce {región}" block, MIDAGRI SIEA. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry. |
+| Same table: prices and variation per crop                                | **Built**    | `RegionalPriceTable` of `prices` for the region (SISAP).                                                                                    |
+| Same table: risk and reason                                              | **Built**    | Risk column of Precios slice 3; no "reason" text (no source states it).                                                                     |
+| Most affected districts                                                  | **Built**    | INDECI, sorted by affected people, with UBIGEO.                                                                                             |
+| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Proposed** | ADR 0018 (Proposed): feed per region first, no personal data; email or WhatsApp in later ADRs.                                              |
 
-## Decisions needed from the developer
+## Developer decisions (2026-12-14)
 
-1. Product name in the header: Harvest Watch or "Monitor El Niño Perú".
-2. Data-driven headlines: yes or no, and the rule for each screen (the eyebrow line comes with them).
-3. Price risk rule (levels "Muy alto", "Alto", "Vigilar", "Estable"), used by Precios, the national
-   dashboard and the region profile.
-4. Where the CENEPRED scenarios live (El Niño hoy, Zonas afectadas or both), and whether to
-   transcribe each scenario's level from its PDF.
-5. Open-Meteo (model data) for rain and temperature: when, and for which points (capital of each
-   department?).
-6. Search, alerts and subscriptions: in scope or not.
-7. Sources for the current emergency season (COEN PDFs), rivers (Phisis), crop production (SIEA) and
-   fish prices.
-8. Footer "Datos actualizados el …": store the real fetch time with each cached response first.
+The developer asked to finish everything the canvas shows and answered every open decision:
+
+1. **Name**: the header and page titles say "Monitor El Niño Perú". (The codebase and the docs keep
+   "Harvest Watch" as the project name; `CLAUDE.md` is not changed without asking.)
+2. **Headlines**: yes, with a fixed template per screen that only quotes figures the screen already
+   shows with their source. Without the figure, the fixed title stays. The eyebrow line comes with
+   them.
+3. **Price risk**: from the variation against the previous month only: **Muy alto** ≥ +50 %,
+   **Alto** +20 % to +50 %, **Vigilar** +5 % to +20 %, **Estable** below +5 %.
+4. **CENEPRED scenarios**: on "El Niño hoy" and "Zonas afectadas", without a level.
+5. **Open-Meteo** (model data): one point per department capital; rain over 30 days against the
+   1991–2020 normal and a 7-day forecast. **Changed later the same day**: the reference is the
+   2020–2025 average of the same dates, called "promedio 2020–2025" on screen, never "normal"
+   (see `docs/features/weather.md`).
+6. **Search** (regions, districts, foods, in the browser) and **alerts and subscriptions**: in
+   scope. Alerts need a backend, message sending and personal data handling: they start with a
+   `Proposed` ADR and the dependencies the developer installs.
+7. **Manual records** for sources without an API: current emergency season (COEN reports), rivers
+   (SENAMHI Phisis), crop production (MIDAGRI SIEA) and fish prices. The developer transcribes them;
+   the agent never fills them.
+8. **"Datos actualizados el …"**: store the real fetch time with each cached response and show it.
+
+Level labels: the ONI shows the usual NOAA strength categories (débil 0,5, moderado 1,0, fuerte 1,5,
+muy fuerte 2,0 °C); the inflation is compared with the BCRP target range (1 % – 3 %); the weekly
+Niño 1+2 anomaly has no official weekly threshold, so it has no label.
 
 ## Suggested order (proposal)
 

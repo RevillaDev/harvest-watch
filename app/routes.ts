@@ -7,4 +7,5 @@ export default [
   route("zonas-afectadas.csv", "routes/affected-zones-csv.ts"),
   route("precios", "routes/prices.tsx"),
   route("precios.csv", "routes/prices-csv.ts"),
+  route("ficha-regional", "routes/region-profile.tsx"),
 ] satisfies RouteConfig;

@@ -2,29 +2,43 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 
 import { type OceanKeyFigures, OceanKeyFigureTiles } from "~/features/el-nino";
-import { type LimaInflationBlock, LimaInflationTile } from "~/features/prices";
+import {
+  type LimaInflationBlock,
+  LimaInflationTile,
+  type NationalPriceRisksBlock,
+  NationalPriceRiskTable,
+} from "~/features/prices";
+import { type DepartmentRainfallBlock, RainfallKeyFigureTile } from "~/features/weather";
+import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 
 type NationalDashboardPageProps = {
   oceanKeyFigures: OceanKeyFigures;
   limaInflation: LimaInflationBlock;
+  rainfall: DepartmentRainfallBlock;
+  nationalPriceRisks: NationalPriceRisksBlock;
 };
 
 export function NationalDashboardPage({
   oceanKeyFigures,
   limaInflation,
+  rainfall,
+  nationalPriceRisks,
 }: NationalDashboardPageProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex max-w-3xl flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Panel nacional</h1>
-        <p className="text-muted-foreground">
-          Qué tan fuerte es El Niño hoy, según la temperatura del mar que mide NOAA, y cuánto suben
-          los precios en Lima, según el BCRP.
+      <PageHeading
+        eyebrow="Panel nacional · Perú"
+        title="El Niño hoy: dónde llueve, qué se daña y qué sube de precio"
+      >
+        <p>
+          Qué tan fuerte es El Niño según la temperatura del mar, cuánto llueve en cada región y qué
+          alimentos suben de precio.
         </p>
-      </div>
+      </PageHeading>
       <section aria-label="Indicadores clave" className="flex flex-col gap-3">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <OceanKeyFigureTiles oceanKeyFigures={oceanKeyFigures} />
+          <RainfallKeyFigureTile rainfall={rainfall} />
           <LimaInflationTile limaInflation={limaInflation} />
         </div>
         <Link
@@ -35,6 +49,7 @@ export function NationalDashboardPage({
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </section>
+      <NationalPriceRiskTable nationalPriceRisks={nationalPriceRisks} />
     </div>
   );
 }

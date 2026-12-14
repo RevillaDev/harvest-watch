@@ -20,6 +20,7 @@ function pastEvent(firstYear: number, lastYear: number, peakCelsius: number) {
 function latestOni(anomalyCelsius: number): LatestOni {
   return {
     latestSeason: { season: "SON", year: 2026, anomalyCelsius },
+    strength: "very-strong-el-nino",
     strongestPastEvents: [pastEvent(1997, 1998, 2.37), pastEvent(2015, 2016, 2.59)],
     provenance: {
       source: "NOAA CPC",
@@ -81,6 +82,13 @@ describe("OceanKeyFigureTiles", () => {
     expect(oniTile()).toHaveTextContent("Trimestre set – nov 2026.");
     expect(oniTile()).toHaveTextContent("Supera los picos de 1997-98 (+2,37) y 2015-16 (+2,59).");
     expect(oniTile()).toHaveTextContent("Fuente: NOAA CPC · 30 nov 2026 · Dato oficial");
+  });
+
+  it("names the strength of the ONI with the usual NOAA categories", () => {
+    render(<OceanKeyFigureTiles oceanKeyFigures={AVAILABLE} />);
+
+    expect(oniTile()).toHaveTextContent("Muy fuerte");
+    expect(oniTile()).toHaveTextContent("Categorías usuales de NOAA: muy fuerte desde +2,0 °C.");
   });
 
   it("says which past peak it does not reach yet", () => {

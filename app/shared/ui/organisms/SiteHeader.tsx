@@ -1,5 +1,7 @@
 import { Link, NavLink } from "react-router";
 
+import { SiteSearch, type SiteSearchEntry } from "../molecules/SiteSearch";
+
 export type SiteSection = {
   label: string;
   href: string;
@@ -7,11 +9,12 @@ export type SiteSection = {
 
 type SiteHeaderProps = {
   sections: readonly SiteSection[];
+  searchEntries?: readonly SiteSearchEntry[];
 };
 
 const HOME_PATH = "/";
 
-export function SiteHeader({ sections }: SiteHeaderProps) {
+export function SiteHeader({ sections, searchEntries = [] }: SiteHeaderProps) {
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-2.5">
@@ -20,7 +23,7 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
           className="flex min-h-11 items-center gap-2.5 rounded-lg font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <img src="/logo.svg" alt="" width={28} height={28} />
-          Harvest Watch
+          Monitor El Niño Perú
         </Link>
         <nav aria-label="Secciones" className="flex flex-wrap gap-0.5">
           {sections.map((section) => (
@@ -34,6 +37,11 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
             </NavLink>
           ))}
         </nav>
+        {searchEntries.length > 0 ? (
+          <div className="ml-auto">
+            <SiteSearch entries={searchEntries} />
+          </div>
+        ) : null}
       </div>
     </header>
   );

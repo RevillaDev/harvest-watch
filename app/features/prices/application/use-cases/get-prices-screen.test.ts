@@ -39,6 +39,7 @@ function priceRow(
     publishedUnit: { name: "Kilogramo", kilograms: 1 },
     pricesPerKilogram: [1, 2, 3],
     variationPercentage: 50,
+    riskLevel: "very-high",
   };
 }
 
@@ -169,6 +170,7 @@ describe("getPricesScreen", () => {
         marketLevel: "retail",
         pricePerKilogram: 3,
         variationPercentage: 50,
+        riskLevel: "very-high",
       },
     ]);
   });

@@ -2,8 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
+import type { RainRiskScenariosBlock } from "~/features/el-nino";
+
 import type { AffectedZonesBlock } from "../../application/use-cases/get-affected-zones";
 import { AFFECTED_ZONES_2026_I } from "../affected-zones.fixture";
+
 import { AffectedZonesPage } from "./AffectedZonesPage";
 
 const SOURCE_LINE =
@@ -88,15 +91,39 @@ const HISTORY_FROST: AffectedZonesBlock = {
   },
 };
 
-async function renderPage(affectedZones: AffectedZonesBlock = AVAILABLE) {
+const RAIN_RISK_SCENARIOS: RainRiskScenariosBlock = {
+  status: "available",
+  data: {
+    validToday: [],
+    upcoming: [],
+    provenance: {
+      source: "CENEPRED, SIGRID",
+      observedAt: { year: 2026, month: 12, day: 15 },
+      retrievedAt: { year: 2026, month: 12, day: 14 },
+      kind: "official",
+    },
+  },
+};
+
+async function renderPage(
+  affectedZones: AffectedZonesBlock = AVAILABLE,
+  rainRiskScenarios: RainRiskScenariosBlock = RAIN_RISK_SCENARIOS,
+) {
   const Stub = createRoutesStub([
     {
       path: "/zonas-afectadas",
-      Component: () => <AffectedZonesPage affectedZones={affectedZones} />,
+      Component: () => (
+        <AffectedZonesPage
+          affectedZones={affectedZones}
+          rainRiskScenarios={rainRiskScenarios}
+          currentSeason={{ status: "not-recorded" }}
+          riverAlerts={{ status: "not-recorded" }}
+        />
+      ),
     },
   ]);
   render(<Stub initialEntries={["/zonas-afectadas"]} />);
-  await screen.findByRole("heading", { level: 1, name: "Zonas afectadas" });
+  await screen.findByRole("heading", { level: 1 });
 }
 
 function withCuscoFloods(
@@ -118,7 +145,7 @@ describe("AffectedZonesPage", () => {
   it("says until which day INDECI's open data goes", async () => {
     await renderPage();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Zonas afectadas" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
     expect(screen.getByRole("note")).toHaveTextContent(
       "Los datos abiertos de INDECI llegan hasta el 30 jun 2026. Las emergencias de la temporada de lluvias actual todavía no están en esta fuente.",
     );
@@ -393,6 +420,52 @@ describe("AffectedZonesPage", () => {
       screen.getByRole("region", { name: "Emergencias registradas por INDECI" }),
     ).toHaveTextContent(
       "No pudimos obtener los datos abiertos de INDECI. Vuelve a intentarlo en unos minutos.",
+    );
+  });
+
+  it("opens with the section line and the headline of the canvas", async () => {
+    await renderPage();
+
+    expect(
+      screen.getByText("Zonas afectadas · emergencias y escenarios de riesgo"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Dónde golpean las lluvias y cuántos cultivos se pierden",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the CENEPRED rain risk scenarios, without a level", async () => {
+    await renderPage();
+
+    expect(
+      screen.getByRole("region", { name: "Zonas en riesgo por lluvias según CENEPRED" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says when the CENEPRED scenarios could not be read, apart from INDECI", async () => {
+    await renderPage(AVAILABLE, { status: "unavailable" });
+
+    expect(
+      within(
+        screen.getByRole("region", { name: "Zonas en riesgo por lluvias según CENEPRED" }),
+      ).getByText(
+        "No pudimos obtener los escenarios de CENEPRED. Vuelve a intentarlo en unos minutos.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Emergencias registradas" })).toBeInTheDocument();
+  });
+
+  it("shows the current season and the rivers in alert, pending while not recorded", async () => {
+    await renderPage();
+
+    expect(screen.getByRole("region", { name: "Temporada de lluvias actual" })).toHaveTextContent(
+      "Fuente por integrar",
+    );
+    expect(screen.getByRole("region", { name: "Ríos en alerta" })).toHaveTextContent(
+      "Fuente por integrar",
     );
   });
 });

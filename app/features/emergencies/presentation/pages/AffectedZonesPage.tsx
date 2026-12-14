@@ -1,38 +1,54 @@
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { type RainRiskScenariosBlock, RainRiskScenariosSection } from "~/features/el-nino";
 import { formatShortDate } from "~/shared/lib/format-date";
 import { CsvDownloadLink } from "~/shared/ui/molecules/CsvDownloadLink";
+import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type {
   AffectedZones,
   AffectedZonesBlock,
 } from "../../application/use-cases/get-affected-zones";
+import type { CurrentSeasonEmergenciesBlock } from "../../application/use-cases/get-current-season-emergencies";
+import type { RiverAlertsBlock } from "../../application/use-cases/get-river-alerts";
 import { isLatestPeriod, periodCodeInSearch, searchFor } from "../affected-zones-search";
 import { EmergencyFilterForm } from "../components/molecules/EmergencyFilterForm";
+import { CurrentSeasonEmergencies } from "../components/organisms/CurrentSeasonEmergencies";
 import { DepartmentDamageTable } from "../components/organisms/DepartmentDamageTable";
 import { DistrictDamageTable } from "../components/organisms/DistrictDamageTable";
 import { EmergenciesOverTime } from "../components/organisms/EmergenciesOverTime";
 import { EmergencyKeyFigures } from "../components/organisms/EmergencyKeyFigures";
+import { RiverAlerts } from "../components/organisms/RiverAlerts";
 import { formatPeriodRange } from "../format-emergency-period";
 
 const CSV_PATH = "/zonas-afectadas.csv";
 
 type AffectedZonesPageProps = {
   affectedZones: AffectedZonesBlock;
+  rainRiskScenarios: RainRiskScenariosBlock;
+  currentSeason: CurrentSeasonEmergenciesBlock;
+  riverAlerts: RiverAlertsBlock;
 };
 
-export function AffectedZonesPage({ affectedZones }: AffectedZonesPageProps) {
+export function AffectedZonesPage({
+  affectedZones,
+  rainRiskScenarios,
+  currentSeason,
+  riverAlerts,
+}: AffectedZonesPageProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex max-w-3xl flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Zonas afectadas</h1>
-        <p className="text-muted-foreground">
+      <PageHeading
+        eyebrow="Zonas afectadas · emergencias y escenarios de riesgo"
+        title="Dónde golpean las lluvias y cuántos cultivos se pierden"
+      >
+        <p>
           Emergencias que registró INDECI en cada región: cuántas hubo, qué peligros las causaron y
           cuántos cultivos se perdieron.
         </p>
-      </div>
+      </PageHeading>
       {affectedZones.status === "available" ? (
         <AvailableAffectedZones affectedZones={affectedZones.data} />
       ) : (
@@ -41,6 +57,9 @@ export function AffectedZonesPage({ affectedZones }: AffectedZonesPageProps) {
           message="No pudimos obtener los datos abiertos de INDECI. Vuelve a intentarlo en unos minutos."
         />
       )}
+      <CurrentSeasonEmergencies currentSeason={currentSeason} />
+      <RainRiskScenariosSection rainRiskScenarios={rainRiskScenarios} />
+      <RiverAlerts riverAlerts={riverAlerts} />
     </div>
   );
 }

@@ -1,11 +1,15 @@
 import { PricesPage } from "~/features/prices";
-import { getPricesScreen } from "~/features/prices/composition.server";
+import {
+  getFishPrices,
+  getPricesDataDownloadedAt,
+  getPricesScreen,
+} from "~/features/prices/composition.server";
 
 import type { Route } from "./+types/prices";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Precios de alimentos · Harvest Watch" },
+    { title: "Precios de alimentos · Monitor El Niño Perú" },
     {
       name: "description",
       content:
@@ -16,15 +20,21 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const searchParams = new URL(request.url).searchParams;
-  return {
-    pricesScreen: await getPricesScreen({
+  const [pricesScreen, fishPrices] = await Promise.all([
+    getPricesScreen({
       regionCode: searchParams.get("region"),
       foodCode: searchParams.get("alimento"),
       marketLevel: searchParams.get("precio"),
     }),
+    getFishPrices(),
+  ]);
+  return {
+    pricesScreen,
+    fishPrices,
+    dataDownloadedAt: getPricesDataDownloadedAt(),
   };
 }
 
 export default function Prices({ loaderData }: Route.ComponentProps) {
-  return <PricesPage pricesScreen={loaderData.pricesScreen} />;
+  return <PricesPage pricesScreen={loaderData.pricesScreen} fishPrices={loaderData.fishPrices} />;
 }

@@ -2,7 +2,7 @@ import { createSystemClock } from "~/shared/infrastructure/clock/system-clock.se
 import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http-client";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
-import { makeGetElNinoToday } from "./application/use-cases/get-el-nino-today";
+import { makeGetElNinoToday, toScreenBlock } from "./application/use-cases/get-el-nino-today";
 import { makeGetEnfenAlertNotice } from "./application/use-cases/get-enfen-alert-notice";
 import { makeGetEnfenStatus } from "./application/use-cases/get-enfen-status";
 import { makeGetRainRiskScenarios } from "./application/use-cases/get-rain-risk-scenarios";
@@ -39,12 +39,14 @@ const STRONGEST_PAST_PEAKS_ON_THE_NATIONAL_DASHBOARD = 2;
 const getEnfenStatus = makeGetEnfenStatus({ enfenCommuniqueRepository });
 const getEnfenAlertNoticeAsOf = makeGetEnfenAlertNotice({ getEnfenStatus });
 
+const getRainRiskScenariosAsOf = makeGetRainRiskScenarios({ rainRiskScenarioRepository });
+
 const getElNinoTodayAsOf = makeGetElNinoToday({
   getLatestOceanAnomalies: makeGetLatestOceanAnomalies({ weeklyAnomalyRepository }),
   getWeeklyOceanAnomalySeries: makeGetWeeklyOceanAnomalySeries({ weeklyAnomalyRepository }),
   getStrongestElNinoEvents: makeGetStrongestElNinoEvents({ oceanicNinoIndexRepository }),
   getEnfenStatus,
-  getRainRiskScenarios: makeGetRainRiskScenarios({ rainRiskScenarioRepository }),
+  getRainRiskScenarios: getRainRiskScenariosAsOf,
   strongestPastEventCount: STRONGEST_PAST_EVENTS_TO_COMPARE,
 });
 
@@ -60,6 +62,14 @@ const getOceanKeyFiguresAsOf = makeGetOceanKeyFigures({
 
 export function getOceanKeyFigures() {
   return getOceanKeyFiguresAsOf({ today: clock.today() });
+}
+
+export function getRainRiskScenarios() {
+  return toScreenBlock(getRainRiskScenariosAsOf({ today: clock.today() }));
+}
+
+export function getDataDownloadedAt() {
+  return httpClient.oldestFreshDownloadTime();
 }
 
 export function getEnfenAlertNotice() {
