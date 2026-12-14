@@ -57,7 +57,7 @@ export function makeGetElNinoToday({
   };
 }
 
-async function toScreenBlock<Data>(read: Promise<Data>): Promise<ScreenBlock<Data>> {
+export async function toScreenBlock<Data>(read: Promise<Data>): Promise<ScreenBlock<Data>> {
   try {
     return { status: "available", data: await read };
   } catch {
