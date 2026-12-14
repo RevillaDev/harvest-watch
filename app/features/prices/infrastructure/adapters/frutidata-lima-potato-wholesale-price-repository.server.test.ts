@@ -80,6 +80,31 @@ describe("createFrutidataLimaPotatoWholesalePriceRepository", () => {
     ]);
   });
 
+  it("drops a repeated date published out of its place in the series", async () => {
+    serve(
+      withChartData((data) => {
+        const canchan = data.filter((point) => point.txt_nombre_serie === "Papa Canchan");
+        return [
+          ...canchan.slice(0, 7),
+          ...canchan.filter((point) => point.txt_etiqueta_valor === "12/12/2026"),
+        ];
+      }),
+    );
+
+    const { varieties } = await fetchDailyPotatoPrices();
+
+    expect(varieties[0].days.map(({ date }) => `${date.day}/${date.month}`)).toEqual([
+      "1/1",
+      "2/1",
+      "3/1",
+      "4/1",
+      "5/1",
+      "1/12",
+      "12/12",
+    ]);
+    expect(varieties[0].days.at(-1)?.pricePerKilogram).toBe(5.9);
+  });
+
   it("keeps a day without price as no data", async () => {
     serve(RECORDED_RESPONSE);
 
