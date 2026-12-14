@@ -20,6 +20,7 @@ function pastEvent(firstYear: number, lastYear: number, peakCelsius: number) {
 function latestOni(anomalyCelsius: number): LatestOni {
   return {
     latestSeason: { season: "SON", year: 2026, anomalyCelsius },
+    strength: "very-strong-el-nino",
     strongestPastEvents: [pastEvent(1997, 1998, 2.37), pastEvent(2015, 2016, 2.59)],
     provenance: {
       source: "NOAA CPC",

@@ -12,6 +12,8 @@ function inflation(foodAndBeveragesMonthlyChangePercentage: number | null): Lima
     data: {
       month: { year: 2026, month: 11 },
       twelveMonthInflationPercentage: 6.27143253602757,
+      target: { lowestPercentage: 1, highestPercentage: 3 },
+      targetComparison: "above",
       foodAndBeveragesMonthlyChangePercentage,
       provenance: {
         source: "BCRP, BCRPData",

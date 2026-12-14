@@ -16,6 +16,42 @@ const NOAA_UNAVAILABLE_MESSAGE =
 
 type PastEvent = LatestOceanicNinoIndex["strongestPastEvents"][number];
 
+const ONI_STRENGTH_PRESENTATION: Record<
+  LatestOceanicNinoIndex["strength"],
+  Readonly<{ label: string; rule: string; chipClassName: string }>
+> = {
+  "la-nina": {
+    label: "La Niña",
+    rule: "La Niña desde −0,5 °C",
+    chipClassName: "border border-border text-foreground",
+  },
+  neutral: {
+    label: "Neutral",
+    rule: "neutral entre −0,5 y +0,5 °C",
+    chipClassName: "border border-border text-foreground",
+  },
+  "weak-el-nino": {
+    label: "Débil",
+    rule: "débil desde +0,5 °C",
+    chipClassName: "bg-status-warning-surface text-status-warning-text",
+  },
+  "moderate-el-nino": {
+    label: "Moderado",
+    rule: "moderado desde +1,0 °C",
+    chipClassName: "bg-status-warning-surface text-status-warning-text",
+  },
+  "strong-el-nino": {
+    label: "Fuerte",
+    rule: "fuerte desde +1,5 °C",
+    chipClassName: "bg-status-serious-surface text-status-serious-text",
+  },
+  "very-strong-el-nino": {
+    label: "Muy fuerte",
+    rule: "muy fuerte desde +2,0 °C",
+    chipClassName: "bg-status-critical-surface text-status-critical-text",
+  },
+};
+
 type OceanKeyFigureTilesProps = {
   oceanKeyFigures: OceanKeyFigures;
 };
@@ -47,23 +83,32 @@ export function OceanKeyFigureTiles({ oceanKeyFigures }: OceanKeyFigureTilesProp
 }
 
 function OceanicNinoIndexTile({ latestOni }: { latestOni: LatestOceanicNinoIndex }) {
-  const { latestSeason, strongestPastEvents, provenance } = latestOni;
+  const { latestSeason, strongestPastEvents, provenance, strength } = latestOni;
+  const strengthPresentation = ONI_STRENGTH_PRESENTATION[strength];
 
   return (
     <KeyFigureTile title={ONI_TITLE}>
       <KeyFigureValue>{formatSignedDecimal(latestSeason.anomalyCelsius, 2)} °C</KeyFigureValue>
+      <p
+        className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-medium ${strengthPresentation.chipClassName}`}
+      >
+        {strengthPresentation.label}
+      </p>
       <p className="text-sm text-muted-foreground">
         Trimestre {formatMonthRange(firstMonthOf(latestSeason), lastMonthOf(latestSeason))}.
       </p>
       {strongestPastEvents.length > 0 ? (
         <p className="text-sm">{comparePeaks(latestSeason.anomalyCelsius, strongestPastEvents)}</p>
       ) : null}
-      <div className="mt-auto">
+      <div className="mt-auto flex flex-col gap-1">
         <SourceTag
           source={provenance.source}
           dateLabel={formatShortDate(provenance.observedAt)}
           kind={provenance.kind}
         />
+        <p className="text-xs text-muted-foreground">
+          Categorías usuales de NOAA: {strengthPresentation.rule}.
+        </p>
       </div>
     </KeyFigureTile>
   );

@@ -34,6 +34,7 @@ const OCEAN_KEY_FIGURES: OceanKeyFigures = {
     status: "available",
     data: {
       latestSeason: { season: "SON", year: 2026, anomalyCelsius: 2.73 },
+      strength: "very-strong-el-nino",
       strongestPastEvents: [],
       provenance: NOAA,
     },
@@ -45,6 +46,8 @@ const LIMA_INFLATION: LimaInflationBlock = {
   data: {
     month: { year: 2026, month: 11 },
     twelveMonthInflationPercentage: 6.27,
+    target: { lowestPercentage: 1, highestPercentage: 3 },
+    targetComparison: "above",
     foodAndBeveragesMonthlyChangePercentage: 2.29,
     provenance: {
       source: "BCRP, BCRPData",

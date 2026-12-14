@@ -28,6 +28,7 @@ const LATEST_ANOMALIES: LatestOceanAnomalies = {
 
 const LATEST_ONI: LatestOceanicNinoIndex = {
   latestSeason: { season: "SON", year: 2026, anomalyCelsius: 2.73 },
+  strength: "very-strong-el-nino",
   strongestPastEvents: [],
   provenance: PROVENANCE,
 };

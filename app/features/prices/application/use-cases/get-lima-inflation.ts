@@ -11,10 +11,18 @@ import type {
   MonthlyConsumerPrices,
 } from "../../domain/ports/lima-consumer-price-repository";
 import { calculatePriceVariationPercentage } from "../../domain/services/price-per-kilogram";
+import {
+  BCRP_INFLATION_TARGET,
+  compareWithInflationTarget,
+  type InflationTarget,
+  type InflationTargetComparison,
+} from "../../domain/value-objects/inflation-target";
 
 export type LimaInflation = Readonly<{
   month: CalendarMonth;
   twelveMonthInflationPercentage: number;
+  target: InflationTarget;
+  targetComparison: InflationTargetComparison;
   foodAndBeveragesMonthlyChangePercentage: number | null;
   provenance: DataProvenance;
   foodChangeKind: "calculated";
@@ -53,6 +61,8 @@ export function makeGetLimaInflation({ limaConsumerPriceRepository }: Dependenci
         data: {
           month: latest.month,
           twelveMonthInflationPercentage: latest.twelveMonthInflationPercentage,
+          target: BCRP_INFLATION_TARGET,
+          targetComparison: compareWithInflationTarget(latest.twelveMonthInflationPercentage),
           foodAndBeveragesMonthlyChangePercentage: foodChangeInto(latest, months),
           provenance,
           foodChangeKind: "calculated",
