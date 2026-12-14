@@ -1,5 +1,9 @@
+export type GetTextOptions = Readonly<{
+  fallbackCharset?: string;
+}>;
+
 export interface HttpClient {
-  getText(url: string): Promise<string>;
+  getText(url: string, options?: GetTextOptions): Promise<string>;
 }
 
 export class HttpRequestError extends Error {
