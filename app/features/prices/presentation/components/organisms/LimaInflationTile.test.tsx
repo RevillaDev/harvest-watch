@@ -34,6 +34,14 @@ describe("LimaInflationTile", () => {
     expect(tile).toHaveTextContent("Fuente: BCRP, BCRPData · 30 nov 2026 · Dato oficial");
   });
 
+  it("compares the inflation with the BCRP target range", () => {
+    render(<LimaInflationTile limaInflation={inflation(2.2855)} />);
+
+    expect(screen.getByRole("article", { name: TITLE })).toHaveTextContent(
+      "Sobre la meta del BCRP (1 % – 3 %)",
+    );
+  });
+
   it("says how much food and beverages rose in that month, calculated by Harvest Watch", () => {
     render(<LimaInflationTile limaInflation={inflation(2.2855)} />);
 

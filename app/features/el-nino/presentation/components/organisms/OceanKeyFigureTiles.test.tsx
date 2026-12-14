@@ -83,6 +83,13 @@ describe("OceanKeyFigureTiles", () => {
     expect(oniTile()).toHaveTextContent("Fuente: NOAA CPC · 30 nov 2026 · Dato oficial");
   });
 
+  it("names the strength of the ONI with the usual NOAA categories", () => {
+    render(<OceanKeyFigureTiles oceanKeyFigures={AVAILABLE} />);
+
+    expect(oniTile()).toHaveTextContent("Muy fuerte");
+    expect(oniTile()).toHaveTextContent("Categorías usuales de NOAA: muy fuerte desde +2,0 °C.");
+  });
+
   it("says which past peak it does not reach yet", () => {
     render(
       <OceanKeyFigureTiles
