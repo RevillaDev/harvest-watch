@@ -6,6 +6,7 @@ import {
 } from "~/shared/domain/value-objects/calendar-month";
 
 import type { EmergencyRecord } from "../entities/emergency-record";
+import { toRegionCode } from "../value-objects/region-code";
 
 const HEAVY_RAIN_HAZARD = "lluvias intensas";
 
@@ -22,8 +23,7 @@ export type MonthlyEmergencies = Readonly<{ month: CalendarMonth; emergencies: n
 
 export type HazardEmergencies = Readonly<{ hazard: string; emergencies: number }>;
 
-export type DepartmentDamage = Readonly<{
-  department: string;
+export type DamageFigures = Readonly<{
   emergencies: number;
   heavyRainEmergencies: number;
   affectedPeople: number;
@@ -33,41 +33,64 @@ export type DepartmentDamage = Readonly<{
   roadKilometersDamaged: number;
 }>;
 
+export type DepartmentDamage = DamageFigures & Readonly<{ regionCode: string; department: string }>;
+
+export type DistrictDamage = DamageFigures &
+  Readonly<{ districtUbigeo: string; province: string; district: string }>;
+
 export type EmergencySummary = Readonly<{
-  period: EmergencyPeriod | null;
   totals: EmergencyTotals;
   monthly: readonly MonthlyEmergencies[];
   hazards: readonly HazardEmergencies[];
   departments: readonly DepartmentDamage[];
 }>;
 
-export function summarizeEmergencies(records: readonly EmergencyRecord[]): EmergencySummary {
-  const period = periodOf(records);
+export function findEmergencyPeriod(records: readonly EmergencyRecord[]): EmergencyPeriod | null {
+  if (records.length === 0) {
+    return null;
+  }
+  const days = records.map((record) => record.occurredOn).sort(compareDates);
+  return { from: days[0], until: days[days.length - 1] };
+}
 
+export function summarizeEmergencies(
+  records: readonly EmergencyRecord[],
+  period: EmergencyPeriod,
+): EmergencySummary {
   return {
-    period,
     totals: {
       emergencies: records.length,
       cropHectaresDamaged: sumToThousandths(records.map(cropHectaresDamaged)),
       homelessPeople: sum(records.map((record) => record.homelessPeople)),
       deaths: sum(records.map((record) => record.deaths)),
     },
-    monthly: period ? countPerMonth(records, period) : [],
+    monthly: countPerMonth(records, period),
     hazards: countPerHazard(records),
-    departments: damagePerDepartment(records),
+    departments: sortByCroplandDamaged(
+      [...groupBy(records, (record) => record.department)].map(([department, group]) => ({
+        regionCode: toRegionCode(department),
+        department,
+        ...addUpDamage(group),
+      })),
+      (damage) => damage.department,
+    ),
   };
+}
+
+export function summarizeDistricts(records: readonly EmergencyRecord[]): DistrictDamage[] {
+  return sortByCroplandDamaged(
+    [...groupBy(records, (record) => record.districtUbigeo)].map(([districtUbigeo, group]) => ({
+      districtUbigeo,
+      province: group[0].province,
+      district: group[0].district,
+      ...addUpDamage(group),
+    })),
+    (damage) => damage.district,
+  );
 }
 
 export function isHeavyRainHazard(hazard: string): boolean {
   return hazard.toLowerCase() === HEAVY_RAIN_HAZARD;
-}
-
-function periodOf(records: readonly EmergencyRecord[]): EmergencyPeriod | null {
-  if (records.length === 0) {
-    return null;
-  }
-  const days = records.map((record) => record.occurredOn).sort(compareDates);
-  return { from: days[0], until: days[days.length - 1] };
 }
 
 function countPerMonth(
@@ -92,45 +115,46 @@ function countPerMonth(
 }
 
 function countPerHazard(records: readonly EmergencyRecord[]): HazardEmergencies[] {
-  const counts = new Map<string, number>();
-  for (const { hazard } of records) {
-    counts.set(hazard, (counts.get(hazard) ?? 0) + 1);
-  }
-  return [...counts]
-    .map(([hazard, emergencies]) => ({ hazard, emergencies }))
+  return [...groupBy(records, (record) => record.hazard)]
+    .map(([hazard, group]) => ({ hazard, emergencies: group.length }))
     .sort((a, b) => b.emergencies - a.emergencies || a.hazard.localeCompare(b.hazard, "es"));
 }
 
-function damagePerDepartment(records: readonly EmergencyRecord[]): DepartmentDamage[] {
-  const recordsByDepartment = new Map<string, EmergencyRecord[]>();
+function addUpDamage(records: readonly EmergencyRecord[]): DamageFigures {
+  return {
+    emergencies: records.length,
+    heavyRainEmergencies: records.filter((record) => isHeavyRainHazard(record.hazard)).length,
+    affectedPeople: sum(records.map((record) => record.affectedPeople)),
+    homelessPeople: sum(records.map((record) => record.homelessPeople)),
+    cropHectaresDestroyed: sumToThousandths(records.map((record) => record.cropHectaresDestroyed)),
+    cropHectaresDamaged: sumToThousandths(records.map(cropHectaresDamaged)),
+    roadKilometersDamaged: sumToThousandths(
+      records.map((record) => record.roadKilometersDestroyed + record.roadKilometersAffected),
+    ),
+  };
+}
+
+function sortByCroplandDamaged<Damage extends DamageFigures>(
+  damages: Damage[],
+  nameOf: (damage: Damage) => string,
+): Damage[] {
+  return damages.sort(
+    (a, b) =>
+      b.cropHectaresDamaged - a.cropHectaresDamaged || nameOf(a).localeCompare(nameOf(b), "es"),
+  );
+}
+
+function groupBy(
+  records: readonly EmergencyRecord[],
+  keyOf: (record: EmergencyRecord) => string,
+): Map<string, EmergencyRecord[]> {
+  const groups = new Map<string, EmergencyRecord[]>();
   for (const record of records) {
-    const departmentRecords = recordsByDepartment.get(record.department) ?? [];
-    departmentRecords.push(record);
-    recordsByDepartment.set(record.department, departmentRecords);
+    const group = groups.get(keyOf(record)) ?? [];
+    group.push(record);
+    groups.set(keyOf(record), group);
   }
-  return [...recordsByDepartment]
-    .map(([department, departmentRecords]) => ({
-      department,
-      emergencies: departmentRecords.length,
-      heavyRainEmergencies: departmentRecords.filter((record) => isHeavyRainHazard(record.hazard))
-        .length,
-      affectedPeople: sum(departmentRecords.map((record) => record.affectedPeople)),
-      homelessPeople: sum(departmentRecords.map((record) => record.homelessPeople)),
-      cropHectaresDestroyed: sumToThousandths(
-        departmentRecords.map((record) => record.cropHectaresDestroyed),
-      ),
-      cropHectaresDamaged: sumToThousandths(departmentRecords.map(cropHectaresDamaged)),
-      roadKilometersDamaged: sumToThousandths(
-        departmentRecords.map(
-          (record) => record.roadKilometersDestroyed + record.roadKilometersAffected,
-        ),
-      ),
-    }))
-    .sort(
-      (a, b) =>
-        b.cropHectaresDamaged - a.cropHectaresDamaged ||
-        a.department.localeCompare(b.department, "es"),
-    );
+  return groups;
 }
 
 function cropHectaresDamaged(record: EmergencyRecord): number {

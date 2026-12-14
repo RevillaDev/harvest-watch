@@ -25,7 +25,10 @@ const name = z.string().trim().min(1);
 
 export const indeciEmergencyRowSchema = z.object({
   "FECHA DE EMERGENCIA": shortUsDate,
+  COD_UBIGEO: z.string().regex(/^\d{6}$/),
   DEP: name,
+  PROV: name,
+  DIST: name,
   PELIGRO: name,
   FALLECIDOS: wholeCount,
   DAMNIFICADOS: wholeCount,

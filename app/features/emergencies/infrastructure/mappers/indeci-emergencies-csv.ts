@@ -50,7 +50,10 @@ function parseRow(columns: string[], line: string, lineNumber: number): IndeciEm
 function toEmergencyRecord(row: IndeciEmergencyRow): EmergencyRecord {
   return {
     occurredOn: parseCalendarDate(row["FECHA DE EMERGENCIA"]),
+    districtUbigeo: row.COD_UBIGEO,
     department: toProperName(row.DEP),
+    province: toProperName(row.PROV),
+    district: toProperName(row.DIST),
     hazard: toSentence(row.PELIGRO),
     deaths: row.FALLECIDOS,
     homelessPeople: row.DAMNIFICADOS,

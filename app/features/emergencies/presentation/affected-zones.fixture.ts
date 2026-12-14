@@ -6,6 +6,7 @@ function department(
   cropHectaresDamaged: number,
 ): AffectedZones["mostDamagedDepartments"][number] {
   return {
+    regionCode: name.toLowerCase(),
     department: name,
     emergencies,
     heavyRainEmergencies: 446,

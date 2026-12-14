@@ -6,12 +6,13 @@ import {
   type EmergencyPeriod,
   type EmergencyTotals,
   type HazardEmergencies,
+  findEmergencyPeriod,
   type MonthlyEmergencies,
   summarizeEmergencies,
 } from "../../domain/services/summarize-emergencies";
 
 export type AffectedZones = Readonly<{
-  period: EmergencyPeriod | null;
+  period: EmergencyPeriod;
   totals: EmergencyTotals;
   monthly: readonly MonthlyEmergencies[];
   mainHazards: readonly HazardEmergencies[];
@@ -37,11 +38,15 @@ export function makeGetAffectedZones({
   return async function getAffectedZones(): Promise<AffectedZonesBlock> {
     try {
       const { records, provenance } = await emergencyRecordRepository.fetchEmergencyRecords();
-      const summary = summarizeEmergencies(records);
+      const period = findEmergencyPeriod(records);
+      if (!period) {
+        return { status: "unavailable" };
+      }
+      const summary = summarizeEmergencies(records, period);
       return {
         status: "available",
         data: {
-          period: summary.period,
+          period,
           totals: summary.totals,
           monthly: summary.monthly,
           mainHazards: summary.hazards.slice(0, mainHazardCount),

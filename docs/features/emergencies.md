@@ -62,7 +62,7 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - "Tipo de peligro" (`?peligro=`) uses the canvas options with **strict groups**:
   `lluvias-intensas`, `huaico`, `deslizamiento`, `sequia` and `helada` are exactly one INDECI type
   ("LLUVIAS INTENSAS", "HUAICO", "DESLIZAMIENTO", "SEQUÍA", "HELADA"); `inundacion` is every INDECI
-  type that starts with "INUNDACIÓN" (6 types, 316 emergencies in 2026-I). Close types ("DÉFICIT
+  type that starts with "INUNDACIÓN" (5 types, 303 emergencies in 2026-I). Close types ("DÉFICIT
   HÍDRICO", "DESCENSO DE TEMPERATURA", "FRIAJE") count only under "Todos". When an option covers
   several INDECI types, the screen lists them. An unknown value means "Todos".
 - The hazard filter changes the key figures, months, hazards and regions. The period and the lag
