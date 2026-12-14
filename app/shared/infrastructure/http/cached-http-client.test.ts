@@ -130,4 +130,44 @@ describe("createCachedHttpClient", () => {
     await expect(cachedClient.getText(WEEKLY_FILE_URL)).rejects.toBeInstanceOf(HttpRequestError);
     expect(await cachedClient.getText(WEEKLY_FILE_URL)).toBe("weekly file");
   });
+
+  it("tells when the oldest text still in use was downloaded", async () => {
+    const source = createCountingSource({
+      [WEEKLY_FILE_URL]: async () => "weekly file",
+      [ONI_FILE_URL]: async () => "oni file",
+    });
+    const clock = createManualClock();
+    const cachedClient = createCachedHttpClient({
+      httpClient: source.httpClient,
+      timeToLiveInMilliseconds: SIX_HOURS_IN_MILLISECONDS,
+      now: clock.now,
+    });
+    expect(cachedClient.oldestFreshDownloadTime()).toBeNull();
+
+    clock.advanceBy(1_000);
+    await cachedClient.getText(WEEKLY_FILE_URL);
+    clock.advanceBy(60_000);
+    await cachedClient.getText(ONI_FILE_URL);
+    expect(cachedClient.oldestFreshDownloadTime()).toBe(1_000);
+
+    clock.advanceBy(SIX_HOURS_IN_MILLISECONDS - 30_000);
+    expect(cachedClient.oldestFreshDownloadTime()).toBe(61_000);
+  });
+
+  it("does not count a download that failed", async () => {
+    const source = createCountingSource({
+      [WEEKLY_FILE_URL]: async () => {
+        throw new HttpRequestError(WEEKLY_FILE_URL, 503);
+      },
+    });
+    const cachedClient = createCachedHttpClient({
+      httpClient: source.httpClient,
+      timeToLiveInMilliseconds: SIX_HOURS_IN_MILLISECONDS,
+      now: createManualClock().now,
+    });
+
+    await expect(cachedClient.getText(WEEKLY_FILE_URL)).rejects.toThrow(HttpRequestError);
+
+    expect(cachedClient.oldestFreshDownloadTime()).toBeNull();
+  });
 });
