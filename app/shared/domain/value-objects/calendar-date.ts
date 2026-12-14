@@ -37,6 +37,24 @@ export function formatIsoDate(date: CalendarDate): string {
   return `${date.year}-${month}-${day}`;
 }
 
+export function addDaysToDate(date: CalendarDate, days: number): CalendarDate {
+  return fromUtcMilliseconds(toUtcMilliseconds(date) + days * MILLISECONDS_PER_DAY);
+}
+
+export function moveDateToYear(date: CalendarDate, year: number): CalendarDate {
+  const movedDate = { ...date, year };
+  return existsInCalendar(movedDate) ? movedDate : { year, month: date.month, day: date.day - 1 };
+}
+
+function fromUtcMilliseconds(milliseconds: number): CalendarDate {
+  const utcDate = new Date(milliseconds);
+  return {
+    year: utcDate.getUTCFullYear(),
+    month: utcDate.getUTCMonth() + 1,
+    day: utcDate.getUTCDate(),
+  };
+}
+
 function existsInCalendar(date: CalendarDate): boolean {
   const utcDate = new Date(toUtcMilliseconds(date));
   return (
