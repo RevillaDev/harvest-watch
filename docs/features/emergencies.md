@@ -16,7 +16,8 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | Slice | Content                                                                                                              | Sources          | Status      |
 | ----- | -------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
 | 1     | Totals (emergencies, crop hectares damaged, homeless people, deaths), lag notice, per month, hazards, top 12 regions | INDECI open data | Done        |
-| 2     | Filters "Tipo de peligro" and "Periodo" (with the 2003–2025 file), CSV, districts of a region                        | INDECI open data | Not started |
+| 2     | Filter "Tipo de peligro", districts of a region, CSV                                                                 | INDECI open data | In progress |
+| 3     | Filter "Periodo" with the 2003–2025 file                                                                             | INDECI open data | Not started |
 | Later | CENEPRED scenarios on this screen (decision 4), current season (COEN PDFs), rivers (SENAMHI Phisis)                  | —                | Not started |
 
 ## Source access (2026-12-13)
@@ -53,6 +54,39 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - A row that does not parse rejects the whole file: a partial sum would be a wrong total.
 - Hectares and kilometres are added in thousandths (the file has values such as 1.066 km), then
   rounded only for display: hectares to whole numbers, kilometres to one decimal.
+
+## Slice 2 decisions (2026-12-13, developer)
+
+- Only the January–June 2026 file. "Últimos 30 días" is not offered: INDECI's data stops at
+  30 Jun 2026, so it would always be empty. The 2003–2025 history is slice 3.
+- "Tipo de peligro" (`?peligro=`) uses the canvas options with **strict groups**:
+  `lluvias-intensas`, `huaico`, `deslizamiento`, `sequia` and `helada` are exactly one INDECI type
+  ("LLUVIAS INTENSAS", "HUAICO", "DESLIZAMIENTO", "SEQUÍA", "HELADA"); `inundacion` is every INDECI
+  type that starts with "INUNDACIÓN" (6 types, 316 emergencies in 2026-I). Close types ("DÉFICIT
+  HÍDRICO", "DESCENSO DE TEMPERATURA", "FRIAJE") count only under "Todos". When an option covers
+  several INDECI types, the screen lists them. An unknown value means "Todos".
+- The hazard filter changes the key figures, months, hazards and regions. The period and the lag
+  notice always come from the whole file.
+- "Región" (`?region=`, a slug of the department name such as `cusco` or `lima-metropolitana`)
+  shows the districts of that region: the 15 with most cropland damaged. Region names in the table
+  link to it, and the filter form has a "Región" select. An unknown value shows no districts.
+- "Descargar CSV" (`/zonas-afectadas.csv`, same parameters) gives **every** region, or every
+  district of the selected region, not only the rows on screen. It follows the prices CSV format
+  (BOM, CRLF, comma, dot decimals) and ends with source, consulted date and data kind.
+
+### The 2003–2025 file, for slice 3 (checked 2026-12-13)
+
+`BD_2003-2025_EMERGENCIAS.csv`: 27 040 446 bytes, `Last-Modified: 26 Aug 2026`, Latin-1, CRLF, `;`,
+49 columns, 142 139 rows, 2003–2025. It is not the same format as the semester file:
+
+- Other column names (`FECHA  DE LA EMER` with two spaces, `DPTO.`, `PROV.`, `DIST.`,
+  `COD. DISTRITO`, `CARRETERA DESTRUIDA KM ` with a trailing space).
+- Dates in two orders: `DD/MM/YYYY` for 2003–2024 and `MM/DD/YY` for 2025; the `AÑO` and `MES`
+  columns agree with that reading.
+- Department names without accents ("ANCASH", "APURIMAC").
+- 22 broad hazard categories ("LLUVIA INTENSA", "INUNDACION", "HUAYCO", "SEQUIA", "BAJAS
+  TEMPERATURAS", "zOTROS"…), so the two files need a mapping before one filter can serve both.
+- Empty cells in the school columns, which this screen does not use.
 
 ## Built (slice 1)
 
