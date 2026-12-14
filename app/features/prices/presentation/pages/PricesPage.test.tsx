@@ -84,11 +84,13 @@ describe("PricesPage", () => {
       screen.queryByRole("region", { name: "Mayor alza del mes por alimento" }),
     ).not.toBeInTheDocument();
 
+    if (AVAILABLE.regionalPrices.status !== "available") {
+      throw new Error("expected prices");
+    }
     renderPage({
       ...AVAILABLE,
       regionalPrices: {
         ...AVAILABLE.regionalPrices,
-        status: "available",
         largestRises: [
           {
             productCode: "0611",

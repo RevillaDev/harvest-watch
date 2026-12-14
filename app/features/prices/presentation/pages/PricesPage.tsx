@@ -3,6 +3,7 @@ import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNoti
 import type { PricesScreen } from "../../application/use-cases/get-prices-screen";
 import { MARKET_LEVEL_SEARCH_VALUES } from "../components/market-level-search-values";
 import { PriceFilterForm } from "../components/molecules/PriceFilterForm";
+import { LargestPriceRises } from "../components/organisms/LargestPriceRises";
 import { RegionalPriceTable } from "../components/organisms/RegionalPriceTable";
 
 type PricesPageProps = {
@@ -31,11 +32,20 @@ export function PricesPage({ pricesScreen }: PricesPageProps) {
         />
       </div>
       {regionalPrices.status === "available" ? (
-        <RegionalPriceTable
-          regionalPrices={regionalPrices.data}
-          marketLevelFilter={filters.marketLevel}
-          downloadHref={`/precios.csv?${pricesSearchParams(pricesScreen)}`}
-        />
+        <>
+          {regionalPrices.largestRises.length > 0 ? (
+            <LargestPriceRises
+              largestRises={regionalPrices.largestRises}
+              months={regionalPrices.data.months}
+              provenance={regionalPrices.data.provenance}
+            />
+          ) : null}
+          <RegionalPriceTable
+            regionalPrices={regionalPrices.data}
+            marketLevelFilter={filters.marketLevel}
+            downloadHref={`/precios.csv?${pricesSearchParams(pricesScreen)}`}
+          />
+        </>
       ) : (
         <UnavailableDataNotice
           title={`Precios en ${region.name}`}
