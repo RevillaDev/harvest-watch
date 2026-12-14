@@ -12,7 +12,14 @@ const RECORDED_ALERT: EnfenStatus = {
     year: 2026,
     publishedOn: { year: 2026, month: 11, day: 30 },
     alertStatus: "alerta-el-nino-costero",
-    magnitudeOutlook: [],
+    magnitudeOutlook: [
+      {
+        from: { year: 2026, month: 12 },
+        until: { year: 2027, month: 2 },
+        magnitude: "extraordinaria",
+      },
+      { from: { year: 2027, month: 3 }, until: { year: 2027, month: 5 }, magnitude: "fuerte" },
+    ],
     nextCommuniqueOn: { year: 2026, month: 12, day: 14 },
     documentUrl: "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-21-2026-2/",
   },
@@ -22,6 +29,8 @@ const RECORDED_ALERT: EnfenStatus = {
     retrievedAt: TODAY,
     kind: "official",
   },
+  currentMagnitude: { magnitude: "extraordinaria", until: { year: 2027, month: 2 } },
+  expectedEnd: { year: 2027, month: 5 },
   isPossiblyOutdated: false,
 };
 
@@ -36,14 +45,25 @@ describe("getEnfenAlertNotice", () => {
       communiqueNumber: 21,
       communiqueYear: 2026,
       publishedOn: { year: 2026, month: 11, day: 30 },
+      currentMagnitude: { magnitude: "extraordinaria", until: { year: 2027, month: 2 } },
+      nextCommuniqueOn: { year: 2026, month: 12, day: 14 },
       isPossiblyOutdated: false,
     });
+  });
+
+  it("gives no current magnitude when the outlook does not cover this month", async () => {
+    const notice = await noticeFor(async () => ({
+      ...RECORDED_ALERT,
+      communique: { ...RECORDED_ALERT.communique, magnitudeOutlook: [] },
+    }));
+
+    expect(notice).toMatchObject({ currentMagnitude: null });
   });
 
   it("keeps saying when the communiqué may be outdated", async () => {
     const notice = await noticeFor(async () => ({ ...RECORDED_ALERT, isPossiblyOutdated: true }));
 
-    expect(notice).toMatchObject({ isPossiblyOutdated: true });
+    expect(notice).toMatchObject({ isPossiblyOutdated: true, nextCommuniqueOn: null });
   });
 
   it("gives a notice for a watch status too", async () => {

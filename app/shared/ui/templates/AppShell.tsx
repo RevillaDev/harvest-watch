@@ -4,10 +4,11 @@ import { SiteHeader, type SiteSection } from "~/shared/ui/organisms/SiteHeader";
 type AppShellProps = {
   sections: readonly SiteSection[];
   notice?: React.ReactNode;
+  dataSources?: readonly string[];
   children: React.ReactNode;
 };
 
-export function AppShell({ sections, notice, children }: AppShellProps) {
+export function AppShell({ sections, notice, dataSources, children }: AppShellProps) {
   return (
     <div className="flex min-h-svh flex-col bg-page text-foreground">
       <SiteHeader sections={sections} />
@@ -15,7 +16,7 @@ export function AppShell({ sections, notice, children }: AppShellProps) {
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-6 pt-6">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter dataSources={dataSources} />
     </div>
   );
 }

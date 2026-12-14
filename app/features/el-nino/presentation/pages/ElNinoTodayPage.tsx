@@ -1,10 +1,10 @@
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type { ElNinoToday } from "../../application/use-cases/get-el-nino-today";
-import { EnfenStatusCard } from "../components/organisms/EnfenStatusCard";
-import { RainRiskScenariosCard } from "../components/organisms/RainRiskScenariosCard";
+import { ElNinoKeyFigures } from "../components/organisms/ElNinoKeyFigures";
 import { ElNinoPeakBars } from "../components/organisms/ElNinoPeakBars";
-import { LatestOceanAnomalyCards } from "../components/organisms/LatestOceanAnomalyCards";
+import { EnfenForecastTimeline } from "../components/organisms/EnfenForecastTimeline";
+import { RainRiskScenariosCard } from "../components/organisms/RainRiskScenariosCard";
 import { WeeklyAnomalyChart } from "../components/organisms/WeeklyAnomalyChart";
 
 const NOAA_UNAVAILABLE_MESSAGE =
@@ -17,6 +17,12 @@ type ElNinoTodayPageProps = {
 export function ElNinoTodayPage({ elNinoToday }: ElNinoTodayPageProps) {
   const { year, latestAnomalies, weeklySeries, strongestEvents, enfenStatus, rainRiskScenarios } =
     elNinoToday;
+  const recordedOutlook =
+    enfenStatus.status === "available" &&
+    enfenStatus.data.status === "recorded" &&
+    enfenStatus.data.communique.magnitudeOutlook.length > 0
+      ? enfenStatus.data
+      : null;
 
   return (
     <>
@@ -27,14 +33,7 @@ export function ElNinoTodayPage({ elNinoToday }: ElNinoTodayPageProps) {
           promedio de 1991–2020 para esa semana.
         </p>
       </div>
-      {enfenStatus.status === "available" ? (
-        <EnfenStatusCard enfenStatus={enfenStatus.data} />
-      ) : (
-        <UnavailableDataNotice
-          title="Estado oficial según el ENFEN"
-          message="No pudimos leer el último comunicado registrado del ENFEN."
-        />
-      )}
+      <ElNinoKeyFigures enfenStatus={enfenStatus} latestAnomalies={latestAnomalies} />
       {rainRiskScenarios.status === "available" ? (
         <RainRiskScenariosCard rainRiskScenarios={rainRiskScenarios.data} />
       ) : (
@@ -43,22 +42,23 @@ export function ElNinoTodayPage({ elNinoToday }: ElNinoTodayPageProps) {
           message="No pudimos obtener los escenarios de CENEPRED. Vuelve a intentarlo en unos minutos."
         />
       )}
-      {latestAnomalies.status === "available" ? (
-        <LatestOceanAnomalyCards latestAnomalies={latestAnomalies.data} />
-      ) : (
-        <UnavailableDataNotice
-          title="Anomalía de la última semana"
-          message={NOAA_UNAVAILABLE_MESSAGE}
-        />
-      )}
-      {weeklySeries.status === "available" ? (
-        <WeeklyAnomalyChart year={year} weeklySeries={weeklySeries.data} />
-      ) : (
-        <UnavailableDataNotice
-          title={`Anomalía semanal en ${year}`}
-          message={NOAA_UNAVAILABLE_MESSAGE}
-        />
-      )}
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
+        <div className="flex min-w-0 flex-1 flex-col">
+          {weeklySeries.status === "available" ? (
+            <WeeklyAnomalyChart year={year} weeklySeries={weeklySeries.data} />
+          ) : (
+            <UnavailableDataNotice
+              title={`Anomalía semanal en ${year}`}
+              message={NOAA_UNAVAILABLE_MESSAGE}
+            />
+          )}
+        </div>
+        {recordedOutlook ? (
+          <div className="flex flex-col lg:w-80 lg:shrink-0">
+            <EnfenForecastTimeline enfenStatus={recordedOutlook} />
+          </div>
+        ) : null}
+      </div>
       {strongestEvents.status === "available" ? (
         <ElNinoPeakBars strongestEvents={strongestEvents.data} />
       ) : (

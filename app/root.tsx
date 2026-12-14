@@ -17,7 +17,16 @@ import "./app.css";
 const SITE_SECTIONS = [
   { label: "Panel nacional", href: "/" },
   { label: "El Niño hoy", href: "/el-nino" },
+  { label: "Zonas afectadas", href: "/zonas-afectadas" },
   { label: "Precios", href: "/precios" },
+] as const;
+
+const DATA_SOURCES = [
+  "ENFEN",
+  "NOAA CPC",
+  "INDECI",
+  "MIDAGRI (SISAP)",
+  "CENEPRED (SIGRID)",
 ] as const;
 
 export async function loader() {
@@ -48,6 +57,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   return (
     <AppShell
       sections={SITE_SECTIONS}
+      dataSources={DATA_SOURCES}
       notice={enfenAlertNotice ? <EnfenAlertBanner notice={enfenAlertNotice} /> : null}
     >
       <Outlet />

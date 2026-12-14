@@ -1,6 +1,11 @@
 import type { CalendarDate } from "~/shared/domain/value-objects/calendar-date";
+import { monthOf } from "~/shared/domain/value-objects/calendar-month";
 
 import type { EnfenAlertStatus } from "../../domain/entities/enfen-communique";
+import {
+  type CurrentMagnitude,
+  findCurrentMagnitude,
+} from "../../domain/services/find-current-magnitude";
 import type { EnfenStatus } from "./get-enfen-status";
 
 export type EnfenAlertNotice = Readonly<{
@@ -8,6 +13,8 @@ export type EnfenAlertNotice = Readonly<{
   communiqueNumber: number;
   communiqueYear: number;
   publishedOn: CalendarDate;
+  currentMagnitude: CurrentMagnitude | null;
+  nextCommuniqueOn: CalendarDate | null;
   isPossiblyOutdated: boolean;
 }>;
 
@@ -36,6 +43,8 @@ export function makeGetEnfenAlertNotice({ getEnfenStatus }: Dependencies) {
       communiqueNumber: communique.number,
       communiqueYear: communique.year,
       publishedOn: communique.publishedOn,
+      currentMagnitude: findCurrentMagnitude(communique.magnitudeOutlook, monthOf(today)),
+      nextCommuniqueOn: isPossiblyOutdated ? null : communique.nextCommuniqueOn,
       isPossiblyOutdated,
     };
   };

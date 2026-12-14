@@ -2,6 +2,7 @@ import { createSystemClock } from "~/shared/infrastructure/clock/system-clock.se
 import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http-client";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
+import { makeGetPricesCsv } from "./application/use-cases/get-prices-csv";
 import { makeGetPricesScreen } from "./application/use-cases/get-prices-screen";
 import { makeGetRegionalPrices } from "./application/use-cases/get-regional-prices";
 import { createSisapRegionalPriceRepository } from "./infrastructure/adapters/sisap-regional-price-repository.server";
@@ -21,6 +22,20 @@ const getPricesScreenAsOf = makeGetPricesScreen({
   }),
 });
 
-export function getPricesScreen({ regionCode }: { regionCode: string | null }) {
-  return getPricesScreenAsOf({ regionCode, today: clock.today() });
+const getPricesCsvAsOf = makeGetPricesCsv({ getPricesScreen: getPricesScreenAsOf });
+
+export function getPricesCsv(searchFilters: {
+  regionCode: string | null;
+  foodCode: string | null;
+  marketLevel: string | null;
+}) {
+  return getPricesCsvAsOf({ ...searchFilters, today: clock.today() });
+}
+
+export function getPricesScreen(searchFilters: {
+  regionCode: string | null;
+  foodCode: string | null;
+  marketLevel: string | null;
+}) {
+  return getPricesScreenAsOf({ ...searchFilters, today: clock.today() });
 }

@@ -23,13 +23,13 @@ export function createCachedHttpClient({
   }
 
   return {
-    getText(url) {
+    getText(url, options) {
       const cachedText = cachedTextsByUrl.get(url);
       if (cachedText && isFresh(cachedText)) {
         return cachedText.text;
       }
 
-      const text = httpClient.getText(url);
+      const text = httpClient.getText(url, options);
       const entry = { text, storedAt: now() };
       cachedTextsByUrl.set(url, entry);
       text.catch(() => {

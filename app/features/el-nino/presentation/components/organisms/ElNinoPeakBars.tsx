@@ -38,7 +38,7 @@ export function ElNinoPeakBars({ strongestEvents }: ElNinoPeakBarsProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs"
     >
       <div className="flex flex-col gap-1">
         <h2 id={headingId} className="text-base font-semibold">

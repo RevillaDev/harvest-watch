@@ -23,24 +23,27 @@ so SSR never shows the wrong theme. `@custom-variant dark` in `app/app.css` poin
 
 Values are the shadcn `neutral` OKLCH values; the hex column is the sRGB equivalent used in the designs.
 
-| Token                  | Light                     | Dark                      | Use                                        |
-| ---------------------- | ------------------------- | ------------------------- | ------------------------------------------ |
-| `--background`         | `#ffffff`                 | `#0a0a0a`                 | Header, inputs                             |
-| `--foreground`         | `#0a0a0a`                 | `#fafafa`                 | Primary text, values                       |
-| `--card`               | `#ffffff`                 | `#171717`                 | Cards                                      |
-| `--muted`              | `#f5f5f5`                 | `#262626`                 | Active nav item, tab list, bar tracks      |
-| `--muted-foreground`   | `#737373`                 | `#a1a1a1`                 | Secondary text, sources, axis labels       |
-| `--border`             | `#e5e5e5`                 | `rgb(255 255 255 / 10%)`  | Card borders, table lines, grid            |
-| `--input`              | `#e5e5e5`                 | `rgb(255 255 255 / 15%)`  | Input and select borders                   |
-| `--primary`            | `#171717`                 | `#e5e5e5`                 | Primary buttons                            |
-| `--primary-foreground` | `#fafafa`                 | `#171717`                 | Text on primary buttons                    |
-| `--destructive`        | `oklch(0.577 0.245 27.3)` | `oklch(0.704 0.191 22.2)` | Destructive actions                        |
-| `--radius`             | `0.625rem` (10 px)        | same                      | Buttons, inputs (`lg`); cards `xl` (14 px) |
+| Token                  | Light                                     | Dark                      | Use                                        |
+| ---------------------- | ----------------------------------------- | ------------------------- | ------------------------------------------ |
+| `--background`         | `#ffffff`                                 | `#0a0a0a`                 | Header, inputs                             |
+| `--foreground`         | `#0a0a0a`                                 | `#fafafa`                 | Primary text, values                       |
+| `--card`               | `#ffffff`                                 | `#171717`                 | Cards                                      |
+| `--muted`              | `#f5f5f5`                                 | `#262626`                 | Active nav item, tab list, bar tracks      |
+| `--muted-foreground`   | `#737373`                                 | `#a1a1a1`                 | Secondary text, sources, axis labels       |
+| `--border`             | `#e5e5e5`                                 | `rgb(255 255 255 / 10%)`  | Card borders, table lines, grid            |
+| `--input`              | `#e5e5e5`                                 | `rgb(255 255 255 / 15%)`  | Input and select borders                   |
+| `--primary`            | `#171717`                                 | `#e5e5e5`                 | Primary buttons                            |
+| `--primary-foreground` | `#fafafa`                                 | `#171717`                 | Text on primary buttons                    |
+| `--destructive`        | `oklch(0.577 0.245 27.3)`                 | `oklch(0.704 0.191 22.2)` | Destructive actions                        |
+| `--radius`             | `0.625rem` (10 px)                        | same                      | Buttons, inputs (`lg`); cards `xl` (14 px) |
+| Card shadow            | `shadow-xs` (`0 1px 2px rgb(0 0 0 / 5%)`) | same                      | Every solid card; dashed notices have none |
 
 ### Harvest Watch tokens (added to `app/app.css` with the first component that uses them)
 
 In `app/app.css` so far: `--page`; `--status-serious`, `--status-warning`, `--status-good` with their
-`-surface` and `-text` pairs (2026-12-13, ENFEN status chip).
+`-surface` and `-text` pairs (2026-12-13, ENFEN status chip); `--status-critical` with its pairs
+(2026-12-13, ENFEN magnitude chips: extraordinaria critical, fuerte serious, moderada and débil
+warning, as in the canvas).
 
 Declare each in `:root` and in `@media (prefers-color-scheme: dark) { :root { … } }`, and map it in `@theme inline` (`--color-<name>: var(--<name>)`)
 so Tailwind generates `bg-<name>`, `text-<name>`…
@@ -85,6 +88,8 @@ Built:
 | `SiteFooter`            | organism | `app/shared/ui/organisms/SiteFooter.tsx`            | Reminder that every figure shows source, date and data kind                                                                   |
 | `SourceTag`             | molecule | `app/shared/ui/molecules/SourceTag.tsx`             | "Fuente: NOAA CPC · 2 dic 2026 · Dato oficial"; kind in words: Dato oficial, Modelo (estimación), Calculado por Harvest Watch |
 | `UnavailableDataNotice` | molecule | `app/shared/ui/molecules/UnavailableDataNotice.tsx` | Block title + icon + message when a source did not answer; dashed border                                                      |
+| `FilterSelect`          | molecule | `app/shared/ui/molecules/FilterSelect.tsx`          | Labelled native select for GET filter forms; remounts when its default value changes                                          |
+| `CsvDownloadLink`       | molecule | `app/shared/ui/molecules/CsvDownloadLink.tsx`       | "Descargar CSV" link with a download icon, for a resource route                                                               |
 | `AppShell`              | template | `app/shared/ui/templates/AppShell.tsx`              | Header, optional `notice` slot (e.g. the ENFEN alert, filled by a feature), `main`, footer; `bg-page`                         |
 
 Formatting helpers in `app/shared/lib` (no `Intl`, so server and browser render the same text):
@@ -101,6 +106,6 @@ Planned:
 - **organisms**: KpiCard, DataTable, RegionTileMap, ForecastStrip, EventFeed, LineChart, BarChart, AlertBanner
 - **templates**: DashboardTemplate, DetailTemplate
 
-Reference designs: the "Monitor El Niño Perú: pantallas" canvas — 5 screens in light mode and the same 5 in dark mode.
+Reference designs: the "Monitor El Niño Perú: pantallas" canvas — 5 screens in light mode and the same 5 in dark mode. What the app still lacks is tracked in [the design gap inventory](../project/design-gap-inventory.md).
 
 Charts: see [data-visualization.md](data-visualization.md).

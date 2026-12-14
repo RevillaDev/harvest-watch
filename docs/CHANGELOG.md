@@ -4,6 +4,82 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: affected zones over 2003–2025
+
+- `emergencies` slice 3: "Periodo" filter (`?periodo=`) with INDECI's `BD_2003-2025_EMERGENCIAS.csv`
+  next to the semester file; emergencies per year over several years; Helada says that INDECI
+  groups frost under "Bajas temperaturas" before 2026 instead of showing figures; CSV per period.
+- Hazard types map to both INDECI catalogues; department names get their accents; sums keep five
+  decimals; each downloaded file is parsed once.
+- Real data, 2026-12-14: 142 139 emergencies, 3 595 deaths, 2 463 550 homeless, 4 222 046,7 ha;
+  Puno first with 818 017 ha. Browser: 1280 px dark, 375 px light.
+- Docs: `docs/features/emergencies.md` (built, slice 3), feature index, inventory.
+
+## 2026-12-13 — feat: affected zones filters, districts and CSV
+
+- `emergencies` slice 2: "Tipo de peligro" filter (`?peligro=`, strict groups), districts of a
+  region (`?region=`), `/zonas-afectadas.csv` with every region or district.
+- `shared-application`: `writeCsvDocument`. `shared-ui`: `FilterSelect`, `CsvDownloadLink`. Prices
+  now uses all three; its screen and CSV are unchanged (checked 2026-12-14: Piura, limón mayorista
+  S/ 2,00 / 2,02 / 2,50, +24 %).
+- Real data, 2026-12-13: Inundación 303 emergencies and 13 217 ha; 9 Cusco districts with floods.
+- Docs: slice 2 decisions and the 2003–2025 file in `docs/features/emergencies.md`; inventory.
+
+## 2026-12-13 — feat: affected zones screen with INDECI open data
+
+- New feature `emergencies`, slice 1: route `/zonas-afectadas` ("Zonas afectadas" in the menu) with
+  key figures, emergencies per month and per hazard, and damage in the 12 regions with most
+  cropland damaged, read from INDECI's `BD_2026_Semestre_I.csv` (cached 24 h).
+- `shared-infrastructure`: `HttpClient.getText` takes a `fallbackCharset` for sources that declare
+  none (INDECI sends Latin-1 as `application/octet-stream`).
+- `shared-lib`: `formatGroupedDecimal` separates thousands with a non-breaking space.
+- `.gitattributes`: files under `__fixtures__/` are kept byte for byte.
+- Real data, 2026-12-13: 9 352 emergencies (1 ene – 30 jun 2026), 62 433 ha, 59 987 homeless, 94
+  deaths; Cusco first with 11 754 ha. They match the file and the canvas, except the canvas's rain
+  column (Cusco 479; the file has 446 "LLUVIAS INTENSAS"). Browser: 1280 px light, 375 px dark.
+- Docs: `docs/features/emergencies.md`, feature index, data sources, inventory.
+
+## 2026-12-13 — feat: price filters and CSV download
+
+- `prices` slice 2: filters "Alimento" and "Precio" (`?alimento=`, `?precio=`) applied after the
+  SISAP fetch; `PriceFilterForm` replaces `RegionPicker`; "Descargar CSV" links to the new resource
+  route `/precios.csv` (`getPricesCsv`).
+- Real data, 2026-12-13: Piura + limón + mayorista shows only "Limon sutil bolsa" S/ 2,00 / 2,02 /
+  2,50 per kg (+23,72 %); the CSV of that selection has the same figures and Junín's CSV has 28 rows
+  (papa canchán mayorista 1.17 / 1.51 / 3.10, +105.30), as SISAP. Browser: 1280 px light, 375 px
+  dark; the table scrolls inside its box.
+- Docs: slice 2 decisions and what was built in `docs/features/prices.md`; inventory updated.
+
+## 2026-12-13 — feat: El Niño hoy laid out as the design
+
+- `el-nino`: `getEnfenStatus` gives `currentMagnitude` and `expectedEnd`. New `ElNinoKeyFigures`
+  (ENFEN status, Niño 1+2, Niño 3.4, "Duración prevista") and `EnfenForecastTimeline` beside the
+  weekly chart; `EnfenStatusCard` and `LatestOceanAnomalyCards` removed.
+- `app.css`: `--status-critical` tokens (already documented) for the magnitude chips.
+- Real data, 2026-12-13: Niño 1+2 +6,4 °C (+0,5), Niño 3.4 +3,5 °C (+0,1), week of 2 dic 2026, as
+  NOAA. The ENFEN tile says no communiqué is recorded; the duration tile and the timeline stay
+  hidden until the developer transcribes one, so they were checked only with tests. Browser:
+  1280 px light, 375 px dark (no horizontal scroll); critical tokens match the design system in
+  both schemes.
+
+## 2026-12-13 — feat: shared shell closer to the design
+
+- `shared-ui`: solid cards get `shadow-xs` (canvas `--shadow`); the footer lists the sources the app
+  reads today (`AppShell` `dataSources`, set in `root.tsx`).
+- `el-nino`: the ENFEN banner adds the current magnitude and until when, and the next communiqué
+  date (`findCurrentMagnitude`).
+- Inventory updated: eyebrow line and "Datos actualizados" moved to developer decisions, with the
+  reason.
+- Checked in the browser at 1280 px light and 375 px dark. The banner is hidden while the ENFEN
+  record is empty, so it was checked only with tests.
+
+## 2026-12-13 — docs: design gap inventory
+
+- `docs/project/design-gap-inventory.md`: every block of the 5 canvas screens and the shared shell,
+  compared with `main` (`6870abb`), marked built, planned, proposed, decision or different on
+  purpose; the decisions needed and a suggested order.
+- Linked from `docs/features/README.md`, `el-nino.md`, `prices.md` and the design-system overview.
+
 ## 2026-12-13 — feat: prices screen for one region
 
 - `prices`: domain, `getRegionalPrices`, `getPricesScreen`, SISAP adapter and HTML mapper, UI

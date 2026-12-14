@@ -9,13 +9,16 @@ Answer the fifth product question: **what are food prices today in each region, 
 up?** Slice 1 shows, for one region at a time, the monthly average price per kilogram of the key
 foods in wholesale and retail markets, and how much it changed against the previous month.
 
+Differences with the reference canvas: [design gap inventory](../project/design-gap-inventory.md).
+
 ## Slices
 
 | Slice | Content                                                                                                  | Sources       | Status      |
 | ----- | -------------------------------------------------------------------------------------------------------- | ------------- | ----------- |
 | 1     | One region (URL `?region=`): key foods by variety, wholesale and retail, last 3 months per kg, variation | MIDAGRI SISAP | Done        |
-| 2     | Lima daily series chart (FrutiData) and a food across regions                                            | —             | Not started |
+| 2     | Filters "Alimento" and "Precio" (URL `?alimento=`, `?precio=`) and "Descargar CSV" of the shown table    | MIDAGRI SISAP | Done        |
 | 3     | Price risk level (needs a documented rule, linked to zones at risk and production)                       | —             | Not started |
+| Later | Summary cards per food; a food across every region; Lima daily chart (FrutiData)                         | —             | Not started |
 
 ## Decisions (developer, 2026-12-13)
 
@@ -28,6 +31,13 @@ foods in wholesale and retail markets, and how much it changed against the previ
   `calculated`; the published unit is shown next to the price when it is not the kilogram.
 - **Key foods**: potato `0104`, rice `0401`, lemon `0611`, onion `0212`, tomato `0228`,
   plantain `0629` (the six of the research notes).
+
+## Decisions (developer, 2026-12-13, slice 2)
+
+- Slice 2 is the **filters and the CSV** for the chosen region: no new source and no extra SISAP
+  requests. A food across every region (28 requests a day) and the FrutiData chart stay for later.
+- Summary cards, when built, show for each food **the variety and market with the largest rise**
+  of the month, naming them on the card.
 
 ## Source access (2026-12-13)
 
@@ -83,3 +93,21 @@ Oct | Nov | Dic` (one column per requested month, after `Anual`).
   when not kg, "Sin dato", keyboard-scrollable on narrow screens, source and calculated note),
   `PricesPage`. Route `/precios`, menu item "Precios".
 - The variation is shown without status colours: the risk level is slice 3.
+
+## Built (slice 2)
+
+- Domain: `resolveKeyFood` and `resolveMarketLevel` (`price-filters.ts`; `mayorista` → wholesale,
+  `minorista` → retail; missing or unknown means no filter).
+- `getPricesScreen` takes `foodCode` and `marketLevel`, gives `foods` and `filters`, and filters the
+  regional prices after the fetch, so SISAP is still asked for every key food once a day and the
+  cached report serves every filter. A food with no row for the chosen level stays, with "SISAP no
+  publica precios minoristas/mayoristas en esta región."
+- `getPricesCsv` + resource route `/precios.csv` (same search params): one line per variety and
+  market level; UTF-8 with BOM (Excel shows the accents), comma separator, dot decimals, months as
+  `YYYY-MM`, empty cell for no data; every line has "Fuente", "Fecha de consulta" and "Tipo de
+  dato" ("Calculado por Harvest Watch a partir de dato oficial"). File
+  `precios-<region>-<YYYY-MM-DD>.csv`. HTTP 503 with a plain message when SISAP fails.
+- Presentation: `PriceFilterForm` (replaces `RegionPicker`: Región, Alimento "Todos", Precio
+  "Mayorista y minorista") and the "Descargar CSV" link in the table header. Since 2026-12-14 the
+  selects, the link and the CSV writer are the shared `FilterSelect`, `CsvDownloadLink` and
+  `writeCsvDocument`.

@@ -39,4 +39,26 @@ describe("AppShell", () => {
     const heading = screen.getByRole("heading", { level: 1 });
     expect(notice.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it("lists the data sources in the footer", () => {
+    renderShell(
+      <AppShell sections={SECTIONS} dataSources={["ENFEN", "NOAA CPC", "MIDAGRI (SISAP)"]}>
+        <h1>Panel nacional</h1>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole("contentinfo")).toHaveTextContent(
+      "Fuentes: ENFEN · NOAA CPC · MIDAGRI (SISAP)",
+    );
+  });
+
+  it("leaves the source list out when no source is given", () => {
+    renderShell(
+      <AppShell sections={SECTIONS}>
+        <h1>Panel nacional</h1>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole("contentinfo")).not.toHaveTextContent("Fuentes:");
+  });
 });

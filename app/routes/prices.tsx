@@ -15,8 +15,14 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const regionCode = new URL(request.url).searchParams.get("region");
-  return { pricesScreen: await getPricesScreen({ regionCode }) };
+  const searchParams = new URL(request.url).searchParams;
+  return {
+    pricesScreen: await getPricesScreen({
+      regionCode: searchParams.get("region"),
+      foodCode: searchParams.get("alimento"),
+      marketLevel: searchParams.get("precio"),
+    }),
+  };
 }
 
 export default function Prices({ loaderData }: Route.ComponentProps) {
