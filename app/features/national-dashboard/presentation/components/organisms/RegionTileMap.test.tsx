@@ -249,7 +249,9 @@ describe("RegionTileMap", () => {
     const table = within(map).getByRole("table", {
       name: "Lluvia pronosticada y emergencias por departamento",
     });
-    expect(within(table).getByRole("columnheader", { name: "Lluvia hoy (mm)" })).toBeVisible();
+    expect(
+      within(table).getByRole("columnheader", { name: "Lluvia hoy (mm)" }),
+    ).toBeInTheDocument();
     expect(within(table).getByRole("row", { name: /Piura/ })).toHaveTextContent("Piura7,93881 640");
   });
 

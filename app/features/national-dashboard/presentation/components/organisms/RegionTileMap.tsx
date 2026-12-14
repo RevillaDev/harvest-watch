@@ -18,6 +18,7 @@ import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNoti
 
 import type { RainPeriod } from "../../../application/read-dashboard-filters";
 import { REGION_TILES, type RegionTile } from "../../region-tile-layout";
+import { formatDayRange } from "../format-day-range";
 import { RegionSummary } from "./RegionSummary";
 
 type MapLayer = "rain" | "damage";
@@ -31,6 +32,22 @@ type RegionTileMapProps = {
 };
 
 type TileReading = Readonly<{ value: number | null; description: string }>;
+
+type DataProvenance = Extract<
+  DepartmentForecastBlock,
+  { status: "available" }
+>["data"]["provenance"];
+
+type RainLayer = Readonly<{
+  tabLabel: string;
+  legendTitle: string;
+  columnLabel: string;
+  tableCaption: string;
+  provenance: DataProvenance | null;
+  unavailableMessage: string;
+  bothUnavailableMessage: string;
+  read: (tile: RegionTile) => TileReading;
+}>;
 
 const SCALE_STEP_CLASS_NAMES = [
   "bg-scale-1 text-on-scale-1",
@@ -64,17 +81,21 @@ const ROW_START_CLASS_NAMES = [
 const RAIN_STEP_LIMITS_IN_MILLIMETERS = [5, 20, 50, 120] as const;
 const DAMAGE_STEP_LIMITS_IN_HECTARES = [50, 500, 2000, 5000] as const;
 
-export function RegionTileMap({ forecast, emergencies }: RegionTileMapProps) {
+export function RegionTileMap({
+  forecast,
+  emergencies,
+  rainfall,
+  rainPeriod,
+  focusedDepartmentCode,
+}: RegionTileMapProps) {
   const headingId = useId();
   const [layer, setLayer] = useState<MapLayer>("rain");
   const [pickedDepartmentCode, setPickedDepartmentCode] = useState<string | null>(null);
+  const rainLayer = describeRainLayer(rainPeriod, forecast, rainfall);
 
-  if (forecast.status !== "available" && emergencies.status !== "available") {
+  if (rainLayer.provenance === null && emergencies.status !== "available") {
     return (
-      <UnavailableDataNotice
-        title="Mapa por región"
-        message="No se pudo descargar el pronóstico ni las emergencias."
-      />
+      <UnavailableDataNotice title="Mapa por región" message={rainLayer.bothUnavailableMessage} />
     );
   }
 
@@ -91,13 +112,18 @@ export function RegionTileMap({ forecast, emergencies }: RegionTileMapProps) {
   const emergencyYear =
     emergencies.status === "available" ? emergencies.data.period.until.year : null;
 
-  const readRain = (tile: RegionTile): TileReading =>
-    readForecastRain(tile, forecastByDepartment.get(tile.departmentCode));
+  const rainfallByDepartment = new Map(
+    rainfall.status === "available"
+      ? rainfall.data.departments.map((department) => [department.departmentCode, department])
+      : [],
+  );
   const readDamage = (tile: RegionTile): TileReading =>
     readCroplandDamage(tile, emergencies, damageByDepartment.get(tile.departmentCode));
 
   const selectedDepartmentCode =
-    pickedDepartmentCode ?? findDepartmentWithLargestValue(readRain, readDamage);
+    pickedDepartmentCode ??
+    focusedDepartmentCode ??
+    findDepartmentWithLargestValue(rainLayer.read, readDamage);
   const selectedTile =
     REGION_TILES.find((tile) => tile.departmentCode === selectedDepartmentCode) ?? REGION_TILES[0];
 
@@ -122,7 +148,7 @@ export function RegionTileMap({ forecast, emergencies }: RegionTileMapProps) {
             </p>
           </div>
           <Tabs.List aria-label="Capa del mapa" className="flex gap-1 rounded-xl bg-muted p-1">
-            <LayerTab value="rain">Lluvia 7 días</LayerTab>
+            <LayerTab value="rain">{rainLayer.tabLabel}</LayerTab>
             <LayerTab value="damage">
               {emergencyYear === null ? "Cultivos dañados" : `Cultivos dañados ${emergencyYear}`}
             </LayerTab>
@@ -132,24 +158,24 @@ export function RegionTileMap({ forecast, emergencies }: RegionTileMapProps) {
           <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-3">
             <Tabs.Panel value="rain" className="flex flex-col gap-3">
               <TileGrid
-                read={readRain}
+                read={rainLayer.read}
                 stepLimits={RAIN_STEP_LIMITS_IN_MILLIMETERS}
                 unit="mm"
                 selectedDepartmentCode={selectedTile.departmentCode}
                 onPick={setPickedDepartmentCode}
               />
               <ScaleLegend
-                title="Lluvia pronosticada en 7 días (mm):"
+                title={rainLayer.legendTitle}
                 stepLabels={["Menos de 5", "5–20", "20–50", "50–120", "Más de 120"]}
               />
-              {forecast.status === "available" ? (
+              {rainLayer.provenance ? (
                 <SourceTag
-                  source={forecast.data.provenance.source}
-                  dateLabel={formatShortDate(forecast.data.provenance.observedAt)}
-                  kind={forecast.data.provenance.kind}
+                  source={rainLayer.provenance.source}
+                  dateLabel={formatShortDate(rainLayer.provenance.observedAt)}
+                  kind={rainLayer.provenance.kind}
                 />
               ) : (
-                <p className="text-xs text-muted-foreground">No se pudo descargar el pronóstico.</p>
+                <p className="text-xs text-muted-foreground">{rainLayer.unavailableMessage}</p>
               )}
             </Tabs.Panel>
             <Tabs.Panel value="damage" className="flex flex-col gap-3">
@@ -181,15 +207,17 @@ export function RegionTileMap({ forecast, emergencies }: RegionTileMapProps) {
             tile={selectedTile}
             forecast={forecast}
             departmentForecast={forecastByDepartment.get(selectedTile.departmentCode)}
+            rainPeriod={rainPeriod}
+            rainfall={rainfall}
+            departmentRainfall={rainfallByDepartment.get(selectedTile.departmentCode)}
             emergencies={emergencies}
             departmentEmergencies={damageByDepartment.get(selectedTile.departmentCode)}
           />
         </div>
       </Tabs.Root>
       <RegionTable
-        forecastByDepartment={forecastByDepartment}
+        rainLayer={rainLayer}
         damageByDepartment={damageByDepartment}
-        isForecastAvailable={forecast.status === "available"}
         areEmergenciesAvailable={emergencies.status === "available"}
       />
     </section>
@@ -280,18 +308,12 @@ function ScaleLegend({ title, stepLabels }: { title: string; stepLabels: readonl
 }
 
 type RegionTableProps = {
-  forecastByDepartment: ReadonlyMap<string, DepartmentForecastSummary>;
+  rainLayer: RainLayer;
   damageByDepartment: ReadonlyMap<string, DepartmentEmergencySummary>;
-  isForecastAvailable: boolean;
   areEmergenciesAvailable: boolean;
 };
 
-function RegionTable({
-  forecastByDepartment,
-  damageByDepartment,
-  isForecastAvailable,
-  areEmergenciesAvailable,
-}: RegionTableProps) {
+function RegionTable({ rainLayer, damageByDepartment, areEmergenciesAvailable }: RegionTableProps) {
   const tilesByName = [...REGION_TILES].sort((first, second) =>
     first.name.localeCompare(second.name, "es"),
   );
@@ -302,14 +324,14 @@ function RegionTable({
       </summary>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-md border-collapse">
-          <caption className="sr-only">Lluvia pronosticada y emergencias por departamento</caption>
+          <caption className="sr-only">{rainLayer.tableCaption}</caption>
           <thead>
             <tr className="border-b border-border text-muted-foreground">
               <th scope="col" className="px-3 py-1.5 text-left font-medium">
                 Departamento
               </th>
               <th scope="col" className="px-3 py-1.5 text-right font-medium">
-                Lluvia 7 días (mm)
+                {rainLayer.columnLabel}
               </th>
               <th scope="col" className="px-3 py-1.5 text-right font-medium">
                 Emergencias
@@ -321,9 +343,7 @@ function RegionTable({
           </thead>
           <tbody>
             {tilesByName.map((tile) => {
-              const rain = forecastByDepartment.get(
-                tile.departmentCode,
-              )?.totalPrecipitationMillimeters;
+              const rain = rainLayer.read(tile).value;
               const damage = damageByDepartment.get(tile.departmentCode)?.damage;
               return (
                 <tr key={tile.departmentCode} className="border-b border-border last:border-0">
@@ -331,9 +351,7 @@ function RegionTable({
                     {tile.name}
                   </th>
                   <td className="px-3 py-1.5 text-right tabular-nums">
-                    {isForecastAvailable && rain !== undefined && rain !== null
-                      ? formatDecimal(rain, 1)
-                      : "Sin dato"}
+                    {rain === null ? "Sin dato" : formatDecimal(rain, 1)}
                   </td>
                   <td className="px-3 py-1.5 text-right tabular-nums">
                     {areEmergenciesAvailable
@@ -355,17 +373,74 @@ function RegionTable({
   );
 }
 
-function readForecastRain(
-  tile: RegionTile,
-  departmentForecast: DepartmentForecastSummary | undefined,
-): TileReading {
-  const value = departmentForecast?.totalPrecipitationMillimeters ?? null;
-  return value === null
-    ? { value, description: `${tile.name}: sin dato de lluvia pronosticada` }
-    : {
-        value,
-        description: `${tile.name}: ${formatDecimal(value, 0)} mm de lluvia pronosticada en 7 días`,
-      };
+function describeRainLayer(
+  rainPeriod: RainPeriod,
+  forecast: DepartmentForecastBlock,
+  rainfall: DepartmentRainfallBlock,
+): RainLayer {
+  if (rainPeriod === "last-30-days") {
+    return describeRecentRainLayer(rainfall);
+  }
+  const forecastByDepartment = new Map(
+    forecast.status === "available"
+      ? forecast.data.departments.map((department) => [department.departmentCode, department])
+      : [],
+  );
+  const isToday = rainPeriod === "today";
+  const readForecast = (department: DepartmentForecastSummary | undefined) =>
+    (isToday
+      ? department?.days[0]?.precipitationMillimeters
+      : department?.totalPrecipitationMillimeters) ?? null;
+  return {
+    tabLabel: isToday ? "Lluvia hoy" : "Lluvia 7 días",
+    legendTitle: isToday ? "Lluvia pronosticada hoy (mm):" : "Lluvia pronosticada en 7 días (mm):",
+    columnLabel: isToday ? "Lluvia hoy (mm)" : "Lluvia 7 días (mm)",
+    tableCaption: "Lluvia pronosticada y emergencias por departamento",
+    provenance: forecast.status === "available" ? forecast.data.provenance : null,
+    unavailableMessage: "No se pudo descargar el pronóstico.",
+    bothUnavailableMessage: "No se pudo descargar el pronóstico ni las emergencias.",
+    read: (tile) => {
+      const value = readForecast(forecastByDepartment.get(tile.departmentCode));
+      return value === null
+        ? { value, description: `${tile.name}: sin dato de lluvia pronosticada` }
+        : {
+            value,
+            description: `${tile.name}: ${formatDecimal(value, 0)} mm de lluvia pronosticada ${isToday ? "hoy" : "en 7 días"}`,
+          };
+    },
+  };
+}
+
+function describeRecentRainLayer(rainfall: DepartmentRainfallBlock): RainLayer {
+  const rainfallByDepartment = new Map(
+    rainfall.status === "available"
+      ? rainfall.data.departments.map((department) => [department.departmentCode, department])
+      : [],
+  );
+  const windowLabel =
+    rainfall.status === "available"
+      ? formatDayRange(rainfall.data.window.from, rainfall.data.window.until)
+      : null;
+  return {
+    tabLabel: "Lluvia 30 días",
+    legendTitle:
+      windowLabel === null ? "Lluvia de los últimos 30 días (mm):" : `Lluvia ${windowLabel} (mm):`,
+    columnLabel: "Lluvia 30 días (mm)",
+    tableCaption: "Lluvia de los últimos 30 días y emergencias por departamento",
+    provenance: rainfall.status === "available" ? rainfall.data.provenance : null,
+    unavailableMessage: "No se pudo descargar la lluvia de los últimos 30 días.",
+    bothUnavailableMessage:
+      "No se pudo descargar la lluvia de los últimos 30 días ni las emergencias.",
+    read: (tile) => {
+      const value = rainfallByDepartment.get(tile.departmentCode)?.rainfallMillimeters ?? null;
+      return value === null || windowLabel === null
+        ? { value: null, description: `${tile.name}: sin dato de lluvia de los últimos 30 días` }
+        : {
+            value,
+            description: `${tile.name}: ${formatDecimal(value, 0)} mm de lluvia ${windowLabel}`,
+          };
+    },
+  };
 }
 
 function readCroplandDamage(
