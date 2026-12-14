@@ -73,8 +73,16 @@ Oct | Nov | Dic` (one column per requested month, after `Anual`).
   unit listed. Price per kg = published price ÷ equivalence.
 - A row or cell that does not parse is an `InvalidSourcePayloadError`; an empty cell is "no data".
 
-- A query without data answers HTTP 200 with `<p class=mensajeDeError>…</p>` and no table: the
-  adapter returns no varieties. When the months cross into a new year, the report has one value
+- A query without data answers HTTP 200 with one exact page, `<p class=mensajeDeError>EL SISTEMA
+sugiere para este reporte…</p>` (245 bytes, `__fixtures__/sisap-no-data.html`) and no table: only
+  that page means "no varieties". **Correction (2026-12-14):** under load SISAP also answers other
+  pages with the same class and no report (Cajamarca got an 889-byte one in a burst of 8 parallel
+  requests and its full report alone). Any page without the report other than the known no-data
+  page is now an `InvalidSourcePayloadError`: the block shows its unavailable notice instead of
+  "SISAP no publica precios", the national table counts the region as not read, and the cache does
+  not keep it. Seen on the region profile of Piura on 2026-12-14 while several dev-server reloads
+  read the 25 regions at once. The busy page itself could not be recorded again (two more bursts
+  answered normally), so the test uses a stand-in message. When the months cross into a new year, the report has one value
   row per year and variable, and the month columns keep the requested order (checked with Junín
   lemon, Nov 2025 – Jan 2026).
 - The HTTP client now decodes text with the charset in `Content-Type` (UTF-8 when none is declared).
@@ -149,3 +157,9 @@ ADR 0019. `infrastructure/records/fish-prices.json` (each entry names its own so
 validated by `recorded-fish-price-repository.server.ts`. `getFishPrices` shows the prices of the
 latest `observedOn` (kind `official`). Block "Pescado" at the end of Precios; empty today, so it
 shows "Fuente por integrar". Only the developer adds entries.
+
+## SISAP regions with no data (2026-12-14)
+
+Apurímac (department, `030000`) answers the no-data page for the six key foods; SISAP publishes the
+region's prices under Andahuaylas (`030201`). The national table reads it as a region without rows
+(25 of 25 read).
