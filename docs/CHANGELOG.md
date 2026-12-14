@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: affected zones filters, districts and CSV
+
+- `emergencies` slice 2: "Tipo de peligro" filter (`?peligro=`, strict groups), districts of a
+  region (`?region=`), `/zonas-afectadas.csv` with every region or district.
+- `shared-application`: `writeCsvDocument` (prices refactored to it). `shared-ui`: `FilterSelect`,
+  `CsvDownloadLink`.
+- Real data, 2026-12-13: Inundación 303 emergencies and 13 217 ha; 9 Cusco districts with floods.
+- Docs: slice 2 decisions and the 2003–2025 file in `docs/features/emergencies.md`; inventory.
+
 ## 2026-12-13 — feat: affected zones screen with INDECI open data
 
 - New feature `emergencies`, slice 1: route `/zonas-afectadas` ("Zonas afectadas" in the menu) with

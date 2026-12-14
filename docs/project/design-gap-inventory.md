@@ -62,19 +62,19 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 | "Impacto esperado por zona": typical-pattern table with a level per zone   | "Zonas en riesgo por lluvias según CENEPRED" card                        | **Different** | Developer decision (2026-12-13): CENEPRED scenarios instead of the research pattern.                                                        |
 | —                                                                          | CENEPRED card lives here; the canvas puts scenarios in "Zonas afectadas" | **Decision**  | Keep it here, move it, or show it in both when that screen exists.                                                                          |
 
-## 3 · Zonas afectadas (`emergencies`, slice 1 done)
+## 3 · Zonas afectadas (`emergencies`, slices 1–2 done)
 
-| Design element                                                                    | Status       | Notes                                                                                          |
-| --------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------- |
-| Filters "Tipo de peligro" and "Periodo"                                           | **Proposed** |                                                                                                |
-| KPIs: emergencies, crop hectares damaged, people left homeless, deaths            | **Built**    | INDECI open data, sums `calculated`, to 30 jun 2026 (lags a semester).                         |
-| Note that INDECI data stops at 30 jun 2026                                        | **Built**    | The date comes from the last record, not from code.                                            |
-| "Escenarios de riesgo vigentes" with a level per scenario (Muy alto, Alto, Medio) | **Decision** | Scenarios exist (`el-nino`), but the SIGRID list has no level; it is only in each PDF.         |
-| Emergencies by month chart and main hazards list                                  | **Built**    | Horizontal bars with the value beside each bar.                                                |
-| Damage by region table                                                            | **Built**    | Top 12 by hectares damaged. Column "Por lluvias intensas" (Cusco 446; the canvas says 479).    |
-| District drill-down and "Descargar CSV"                                           | **Proposed** | Slice 2.                                                                                       |
-| "Ríos en alerta"                                                                  | **Decision** | SENAMHI Phisis has no automated endpoint validated; the canvas marks it "Fuente por integrar". |
-| Current season (from November)                                                    | **Decision** | Only COEN daily PDF reports exist; needs a manual record or a source decision.                 |
+| Design element                                                                    | Status                   | Notes                                                                                           |
+| --------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------- |
+| Filters "Tipo de peligro" and "Periodo"                                           | **Built** / **Proposed** | Hazard type built (strict groups). Periodo 2003–2025 is slice 3; "Últimos 30 días" not offered. |
+| KPIs: emergencies, crop hectares damaged, people left homeless, deaths            | **Built**                | INDECI open data, sums `calculated`, to 30 jun 2026 (lags a semester).                          |
+| Note that INDECI data stops at 30 jun 2026                                        | **Built**                | The date comes from the last record, not from code.                                             |
+| "Escenarios de riesgo vigentes" with a level per scenario (Muy alto, Alto, Medio) | **Decision**             | Scenarios exist (`el-nino`), but the SIGRID list has no level; it is only in each PDF.          |
+| Emergencies by month chart and main hazards list                                  | **Built**                | Horizontal bars with the value beside each bar.                                                 |
+| Damage by region table                                                            | **Built**                | Top 12 by hectares damaged. Column "Por lluvias intensas" (Cusco 446; the canvas says 479).     |
+| District drill-down and "Descargar CSV"                                           | **Built**                | Slice 2. Region names link to their districts.                                                  |
+| "Ríos en alerta"                                                                  | **Decision**             | SENAMHI Phisis has no automated endpoint validated; the canvas marks it "Fuente por integrar".  |
+| Current season (from November)                                                    | **Decision**             | Only COEN daily PDF reports exist; needs a manual record or a source decision.                  |
 
 ## 4 · Precios (`prices`, slice 1 done)
 

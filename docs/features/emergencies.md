@@ -16,7 +16,7 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | Slice | Content                                                                                                              | Sources          | Status      |
 | ----- | -------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
 | 1     | Totals (emergencies, crop hectares damaged, homeless people, deaths), lag notice, per month, hazards, top 12 regions | INDECI open data | Done        |
-| 2     | Filter "Tipo de peligro", districts of a region, CSV                                                                 | INDECI open data | In progress |
+| 2     | Filter "Tipo de peligro", districts of a region, CSV                                                                 | INDECI open data | Done        |
 | 3     | Filter "Periodo" with the 2003–2025 file                                                                             | INDECI open data | Not started |
 | Later | CENEPRED scenarios on this screen (decision 4), current season (COEN PDFs), rivers (SENAMHI Phisis)                  | —                | Not started |
 
@@ -69,7 +69,8 @@ Differences with the reference canvas: [design gap inventory](../project/design-
   notice always come from the whole file.
 - "Región" (`?region=`, a slug of the department name such as `cusco` or `lima-metropolitana`)
   shows the districts of that region: the 15 with most cropland damaged. Region names in the table
-  link to it, and the filter form has a "Región" select. An unknown value shows no districts.
+  link to it, and the filter form has a "Ver distritos de" select. The national figures do not
+  change with it. An unknown value shows no districts.
 - "Descargar CSV" (`/zonas-afectadas.csv`, same parameters) gives **every** region, or every
   district of the selected region, not only the rows on screen. It follows the prices CSV format
   (BOM, CRLF, comma, dot decimals) and ends with source, consulted date and data kind.
@@ -87,6 +88,23 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - 22 broad hazard categories ("LLUVIA INTENSA", "INUNDACION", "HUAYCO", "SEQUIA", "BAJAS
   TEMPERATURAS", "zOTROS"…), so the two files need a mapping before one filter can serve both.
 - Empty cells in the school columns, which this screen does not use.
+
+## Built (slice 2)
+
+- Domain: `HAZARD_TYPES`, `resolveHazardType`, `isOfHazardType`, `toRegionCode`;
+  `findEmergencyPeriod`, `summarizeEmergencies(records, period)`, `summarizeDistricts`.
+  `EmergencyRecord` gains `districtUbigeo`, `province`, `district` (`COD_UBIGEO`, `PROV`, `DIST`).
+- Application: `selectEmergencies` (shared by both use cases); `getAffectedZones(selection)` adds
+  hazard types, regions, filters and the 15 most damaged districts; `getAffectedZonesCsv`.
+- Presentation: `EmergencyFilterForm`, `DamageFiguresTable` (regions and districts),
+  `DistrictDamageTable`; region names link to their districts; key figures name the chosen type;
+  sentences for "all shown", "only one" and "none".
+- Route `/zonas-afectadas.csv`. Shared: `writeCsvDocument` (`shared/application`, prices uses it),
+  `FilterSelect` and `CsvDownloadLink` (`shared/ui`).
+- Real data, 2026-12-13: Inundación 303 emergencies, 13 217,14 ha, 25 regions; Cusco 9 districts
+  with floods; Cusco 84 districts in all (Layo first, 2 921,52 ha); CSVs with 26 regions, 9 and 34
+  districts (Lima Metropolitana). Browser: 1280 px light, 375 px dark, no horizontal scroll.
+- Not done: prices still has its own filter select and CSV link markup (move to the shared ones).
 
 ## Built (slice 1)
 
