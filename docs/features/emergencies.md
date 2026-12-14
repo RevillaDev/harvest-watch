@@ -1,0 +1,49 @@
+# Feature: `emergencies` — affected zones
+
+Folder: `app/features/emergencies/` · Route: `/zonas-afectadas` · Screen: "Zonas afectadas" (screen 3
+of the reference canvas).
+
+## Purpose
+
+Answer: **where have emergencies hit this year, and how much cropland was lost?** Slice 1 shows the
+emergencies INDECI publishes as open data for the current semester file: national totals, the
+emergencies per month, the main hazards and the damage per region.
+
+Differences with the reference canvas: [design gap inventory](../project/design-gap-inventory.md).
+
+## Slices
+
+| Slice | Content                                                                                                              | Sources          | Status      |
+| ----- | -------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
+| 1     | Totals (emergencies, crop hectares damaged, homeless people, deaths), lag notice, per month, hazards, top 12 regions | INDECI open data | In progress |
+| 2     | Filters "Tipo de peligro" and "Periodo" (with the 2003–2025 file), CSV, districts of a region                        | INDECI open data | Not started |
+| Later | CENEPRED scenarios on this screen (decision 4), current season (COEN PDFs), rivers (SENAMHI Phisis)                  | —                | Not started |
+
+## Source access (2026-12-13)
+
+`GET https://www.datosabiertos.gob.pe/sites/default/files/BD_2026_Semestre_I.csv` (1.7 MB,
+`Last-Modified: 30 Oct 2026`).
+
+- `Content-Type: application/octet-stream` with no charset; the text is **ISO-8859-1** ("AÑO",
+  "ÁNCASH"), CRLF line ends, `;` separator, no quotes.
+- 49 columns. Used here: `FECHA DE EMERGENCIA` (`MM/DD/YY`), `DEP` (department in capitals; Lima is
+  split into "LIMA METROPOLITANA" and "LIMA PROVINCIAS", Callao apart: 26 values), `PELIGRO`,
+  `FALLECIDOS`, `DAMNIFICADOS`, `AFECTADOS`, `HAS CULTIVO DESTRUIDO`, `HAS CULTIVO AFECTADO`,
+  `CARRETERA DESTRUIDA KM`, `CARRETERA AFECTADA KM`. People are integers; hectares and kilometres
+  use a dot decimal.
+- Checked 2026-12-13: 9 352 rows, 1 Jan – 30 Jun 2026; 94 deaths, 59 987 homeless, 570 312
+  affected; 12 515.03 ha destroyed + 49 918.42 ha affected = 62 433 ha; "LLUVIAS INTENSAS" 5 510;
+  March 2 629 (the busiest month). The canvas used the same figures.
+- The file is published per semester and lags: the newest data is 30 Jun 2026. The second-semester
+  file (`BD_2026_Semestre_II.csv`) is not published yet; the URL lives in `composition.server.ts`
+  and changes when it is.
+- One download a day through the server cache (24 h).
+
+## Decisions
+
+- Totals, months, hazards and regions are sums of INDECI's records made by Harvest Watch: data
+  kind `calculated`, source "INDECI, datos abiertos".
+- "Hectáreas dañadas" = destroyed + affected, as the canvas. "Vías dañadas" = road km destroyed +
+  affected.
+- Lima Metropolitana and Lima Provincias stay apart, as INDECI publishes them.
+- The screen always says until which day the data goes, since the current season is not in it.
