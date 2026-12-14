@@ -89,6 +89,41 @@ describe("DailyTemperatureChart", () => {
     );
   });
 
+  it("says when the most extreme temperature is a forecast", () => {
+    const coolerForecast: DepartmentForecastBlock = {
+      status: "available",
+      data: {
+        departments: [
+          {
+            departmentCode: "20",
+            departmentName: "Piura",
+            capitalName: "Piura",
+            days: Array.from({ length: 7 }, (_, offset) => ({
+              date: addDays({ year: 2026, month: 12, day: 14 }, offset),
+              precipitationMillimeters: 5,
+              precipitationProbabilityPercentage: 60,
+              minimumTemperatureCelsius: offset === 1 ? 22.4 : 25.2,
+              maximumTemperatureCelsius: 31.8,
+            })),
+            totalPrecipitationMillimeters: 35,
+          },
+        ],
+        provenance: {
+          source: "Open-Meteo",
+          observedAt: { year: 2026, month: 12, day: 14 },
+          retrievedAt: { year: 2026, month: 12, day: 14 },
+          kind: "model",
+        },
+      },
+    };
+
+    const section = renderChart(TEMPERATURES, coolerForecast);
+
+    expect(section).toHaveTextContent(
+      "Máxima más alta: 35 °C el 14 nov. Mínima más baja: 22,4 °C el 15 dic (pronóstico).",
+    );
+  });
+
   it("gives every day in a table, naming the days without data and the forecast", () => {
     const section = renderChart();
 
