@@ -7,6 +7,7 @@ import type {
   DepartmentRainfallBlock,
   DepartmentRainfallSummary,
 } from "../../../application/use-cases/get-department-rainfall";
+import { RainfallAverageSourceTag } from "../molecules/RainfallAverageSourceTag";
 import { formatDateRange, formatMultipleOfNormal, formatRainfall } from "../rainfall-format";
 
 const UNAVAILABLE_TITLE = "Lluvia · últimos 30 días";
@@ -25,7 +26,7 @@ export function RainfallKeyFigureTile({ rainfall }: RainfallKeyFigureTileProps) 
     );
   }
 
-  const { window, normalPeriod, departments, provenance } = rainfall.data;
+  const { window, normalPeriod, normalProvenance, departments, provenance } = rainfall.data;
   const hasNormals = departments.some((department) => department.multipleOfNormal !== null);
   const shownDepartment = hasNormals
     ? largestBy(departments, (department) => department.multipleOfNormal)
@@ -62,6 +63,12 @@ export function RainfallKeyFigureTile({ rainfall }: RainfallKeyFigureTileProps) 
           dateLabel={formatShortDate(provenance.observedAt)}
           kind={provenance.kind}
         />
+        {normalRainfallMillimeters === null ? null : (
+          <RainfallAverageSourceTag
+            normalPeriod={normalPeriod}
+            normalProvenance={normalProvenance}
+          />
+        )}
         <p className="text-xs text-muted-foreground">
           {hasNormals
             ? `La capital con más lluvia frente a su promedio ${normalYears} entre las 25 capitales. El promedio lo calcula Harvest Watch con ERA5.`

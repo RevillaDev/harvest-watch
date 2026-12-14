@@ -8,6 +8,7 @@ import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNoti
 
 import type { DepartmentForecastBlock } from "../../../application/use-cases/get-department-forecast";
 import type { DepartmentRainfallBlock } from "../../../application/use-cases/get-department-rainfall";
+import { RainfallAverageSourceTag } from "../molecules/RainfallAverageSourceTag";
 import { formatDateRange } from "../rainfall-format";
 
 const TITLE = "Lluvia día a día";
@@ -155,6 +156,12 @@ export function DailyRainfallChart({
           dateLabel={formatShortDate(rainfall.data.provenance.observedAt)}
           kind={rainfall.data.provenance.kind}
         />
+        {normalPerDay === null ? null : (
+          <RainfallAverageSourceTag
+            normalPeriod={normalPeriod}
+            normalProvenance={rainfall.data.normalProvenance}
+          />
+        )}
         {forecast.status === "available" ? (
           <SourceTag
             source={forecast.data.provenance.source}

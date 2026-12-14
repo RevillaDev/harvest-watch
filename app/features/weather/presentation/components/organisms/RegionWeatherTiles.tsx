@@ -5,6 +5,7 @@ import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNoti
 
 import type { DepartmentForecastBlock } from "../../../application/use-cases/get-department-forecast";
 import type { DepartmentRainfallBlock } from "../../../application/use-cases/get-department-rainfall";
+import { RainfallAverageSourceTag } from "../molecules/RainfallAverageSourceTag";
 import { formatDateRange, formatMultipleOfNormal, formatRainfall } from "../rainfall-format";
 
 const RAINFALL_TITLE = "Lluvia últimos 30 días";
@@ -42,7 +43,7 @@ function RegionRainfallTile({
   if (rainfall.status !== "available" || !department || department.rainfallMillimeters === null) {
     return <UnavailableDataNotice title={RAINFALL_TITLE} message={UNAVAILABLE_MESSAGE} />;
   }
-  const { window, normalPeriod, provenance } = rainfall.data;
+  const { window, normalPeriod, normalProvenance, provenance } = rainfall.data;
   const { normalRainfallMillimeters, multipleOfNormal } = department;
   const normalYears = `${normalPeriod.firstYear}–${normalPeriod.lastYear}`;
 
@@ -63,12 +64,18 @@ function RegionRainfallTile({
         Ciudad de {department.capitalName} ·{" "}
         {lowercaseFirst(formatDateRange(window.from, window.until))}.
       </p>
-      <div className="mt-auto">
+      <div className="mt-auto flex flex-col gap-1">
         <SourceTag
           source={provenance.source}
           dateLabel={formatShortDate(provenance.observedAt)}
           kind={provenance.kind}
         />
+        {normalRainfallMillimeters === null ? null : (
+          <RainfallAverageSourceTag
+            normalPeriod={normalPeriod}
+            normalProvenance={normalProvenance}
+          />
+        )}
       </div>
     </KeyFigureTile>
   );
