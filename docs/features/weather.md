@@ -97,3 +97,5 @@ dates.
   times); Tumbes 407,3 vs 8,1 mm (50,2 times, the tile of the national dashboard); Cajamarca 585,9 vs
   276,1 mm (2,1 times); Lima 22,8 vs 7,0 mm. Spot check: Piura 5 dic 2020 is 14,3 mm in the record
   and in a new ERA5 request.
+- The average has its own source tag wherever it is shown (`RainfallAverageSourceTag`): "Fuente:
+  Open-Meteo, ERA5 · 2020–2025 · Calculado por Harvest Watch".
