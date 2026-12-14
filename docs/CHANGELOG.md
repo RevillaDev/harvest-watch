@@ -4,6 +4,13 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: national headline and foods at risk of rising
+
+- `national-dashboard`: eyebrow and canvas headline; table "Alimentos con riesgo de alza".
+- `prices`: `getNationalPriceRisks` over the 25 SISAP departments, one request at a time (SISAP drops
+  parallel requests); `NationalPriceRiskTable`. Details and real values in
+  `docs/features/national-dashboard.md`.
+
 ## 2026-12-14 — feat: ficha regional, slice 1
 
 - New feature `region-profile` (`docs/features/region-profile.md`), route `/ficha-regional`, menu
