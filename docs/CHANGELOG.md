@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: rain against the 2020–2025 average
+
+- Developer decision: the rain reference is the ERA5 average of the same dates in 2020–2025, shown
+  as "promedio 2020–2025" (not "normal"); the 1991–2020 download was stopped.
+- `weather`: record `rainfall-average-2020-2025.json` (25 departments × 366 days); labels of the
+  dashboard tile, the region tiles, the region headline and the daily chart.
+- `docs/research/generate_rainfall_normals.py`: `--first-year` / `--last-year`, one request per
+  capital. Real values in `docs/features/weather.md`.
+
 ## 2026-12-14 — feat: header search of regions and foods
 
 - `shared-ui`: `SiteSearch` (Base UI Autocomplete) in `SiteHeader`; `AppShell` takes `searchEntries`.

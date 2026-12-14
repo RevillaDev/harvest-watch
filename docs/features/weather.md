@@ -75,3 +75,25 @@ ERA5 cell, so their rain is the same.
 - Real data, Piura, 2026-12-14: 4 dic 23,5, 5 dic 98,7 (wettest), 6 dic 23,4, 7 dic 8,2 mm — the same
   as the ERA5 archive; 8–13 dic "Sin dato"; forecast 14–20 dic.
 - Not built: the temperature chart (needs ERA5 daily temperatures in the reanalysis request).
+
+## Reference changed to the 2020–2025 average (2026-12-14)
+
+The developer asked for a shorter reference than 1991–2020 (the 30-year download was at 99 of 750
+requests and would end the next day because of the daily limit). "Only 2026" cannot be a reference:
+the measured 30 days are already in 2026. The developer chose the **2020–2025 average** of the same
+dates.
+
+- With 6 years it is not a climate normal (WMO uses 30 years), so the screens say **"promedio
+  2020–2025"** and "veces el promedio", never "normal". The data kind stays `calculated`.
+- 2023 had a coastal El Niño; it raises the average of the north coast, so a multiple of the average
+  there understates how unusual the rain is against a long-term normal.
+- `docs/research/generate_rainfall_normals.py` now takes `--first-year` and `--last-year` and asks for
+  the whole period in **one request per capital** (about 157 weighted calls each; 25 requests, one
+  every 20 s). The record is `infrastructure/records/rainfall-average-2020-2025.json` (keys unchanged:
+  `dailyNormalMillimeters` holds the daily average of the period).
+- The code keeps its internal names (`normalRainfallMillimeters`, `RainfallNormalRepository`): the
+  period comes from the record and every label is built from it.
+- Real data, 2026-12-14 (window 8 nov – 7 dic): Piura 340,5 mm against an average of 13,8 mm (24,7
+  times); Tumbes 407,3 vs 8,1 mm (50,2 times, the tile of the national dashboard); Cajamarca 585,9 vs
+  276,1 mm (2,1 times); Lima 22,8 vs 7,0 mm. Spot check: Piura 5 dic 2020 is 14,3 mm in the record
+  and in a new ERA5 request.
