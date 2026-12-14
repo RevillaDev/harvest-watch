@@ -96,7 +96,7 @@ async function renderPage(affectedZones: AffectedZonesBlock = AVAILABLE) {
     },
   ]);
   render(<Stub initialEntries={["/zonas-afectadas"]} />);
-  await screen.findByRole("heading", { level: 1, name: "Zonas afectadas" });
+  await screen.findByRole("heading", { level: 1 });
 }
 
 function withCuscoFloods(
@@ -118,7 +118,7 @@ describe("AffectedZonesPage", () => {
   it("says until which day INDECI's open data goes", async () => {
     await renderPage();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Zonas afectadas" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
     expect(screen.getByRole("note")).toHaveTextContent(
       "Los datos abiertos de INDECI llegan hasta el 30 jun 2026. Las emergencias de la temporada de lluvias actual todavía no están en esta fuente.",
     );
@@ -394,5 +394,19 @@ describe("AffectedZonesPage", () => {
     ).toHaveTextContent(
       "No pudimos obtener los datos abiertos de INDECI. Vuelve a intentarlo en unos minutos.",
     );
+  });
+
+  it("opens with the section line and the headline of the canvas", async () => {
+    await renderPage();
+
+    expect(
+      screen.getByText("Zonas afectadas · emergencias y escenarios de riesgo"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Dónde golpean las lluvias y cuántos cultivos se pierden",
+      }),
+    ).toBeInTheDocument();
   });
 });

@@ -115,4 +115,32 @@ describe("PricesPage", () => {
       "No pudimos obtener los precios de SISAP. Vuelve a intentarlo en unos minutos.",
     );
   });
+
+  it("states in the headline the food that rose the most in the region", () => {
+    if (AVAILABLE.regionalPrices.status !== "available") throw new Error();
+    const rise = {
+      productCode: "0104",
+      varietyName: "Única",
+      marketLevel: "wholesale" as const,
+      pricePerKilogram: 4.71,
+    };
+    renderPage({
+      ...AVAILABLE,
+      regionalPrices: {
+        ...AVAILABLE.regionalPrices,
+        largestRises: [
+          { ...rise, productCode: "0611", foodName: "Limón", variationPercentage: 24.85 },
+          { ...rise, foodName: "Papa", variationPercentage: 79.77 },
+        ],
+      },
+    });
+
+    expect(screen.getByText("Precios de alimentos · mayoristas y minoristas")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Papa sube 79,8 % en Junín frente a noviembre",
+      }),
+    ).toBeInTheDocument();
+  });
 });
