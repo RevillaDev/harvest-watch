@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — docs: manual records for sources without an API
+
+- ADR 0019 (Accepted, developer decision 7): JSON records for MIDAGRI SIEA production, fish prices,
+  COEN season reports and SENAMHI Phisis river alerts, with their formats. Empty records show
+  "Fuente por integrar".
+
 ## 2026-12-14 — docs: propose alerts and subscriptions
 
 - ADR 0018 (Proposed): alerts per region start as a public feed with no personal data; email or
