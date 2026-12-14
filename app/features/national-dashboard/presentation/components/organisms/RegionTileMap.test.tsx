@@ -4,7 +4,9 @@ import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import type { DepartmentEmergenciesBlock } from "~/features/emergencies";
-import type { DepartmentForecastBlock } from "~/features/weather";
+import type { DepartmentForecastBlock, DepartmentRainfallBlock } from "~/features/weather";
+
+import type { RainPeriod } from "../../../application/read-dashboard-filters";
 
 import { RegionTileMap } from "./RegionTileMap";
 
@@ -76,14 +78,73 @@ const EMERGENCIES: DepartmentEmergenciesBlock = {
   },
 };
 
-function renderMap(
-  forecast: DepartmentForecastBlock = FORECAST,
-  emergencies: DepartmentEmergenciesBlock = EMERGENCIES,
-) {
+const RAINFALL: DepartmentRainfallBlock = {
+  status: "available",
+  data: {
+    window: { from: { year: 2026, month: 11, day: 8 }, until: { year: 2026, month: 12, day: 7 } },
+    normalPeriod: { firstYear: 2020, lastYear: 2025 },
+    normalProvenance: {
+      source: "Open-Meteo, ERA5",
+      observedAt: { year: 2025, month: 12, day: 31 },
+      retrievedAt: { year: 2026, month: 12, day: 14 },
+      kind: "calculated",
+    },
+    departments: [
+      {
+        departmentCode: "20",
+        departmentName: "Piura",
+        capitalName: "Piura",
+        rainfallMillimeters: 340.5,
+        normalRainfallMillimeters: 8.3,
+        multipleOfNormal: 41,
+        days: [],
+      },
+      {
+        departmentCode: "08",
+        departmentName: "Cusco",
+        capitalName: "Cusco",
+        rainfallMillimeters: 95.2,
+        normalRainfallMillimeters: 101,
+        multipleOfNormal: 0.9,
+        days: [],
+      },
+    ],
+    provenance: {
+      source: "Open-Meteo, ERA5",
+      observedAt: { year: 2026, month: 12, day: 7 },
+      retrievedAt: { year: 2026, month: 12, day: 14 },
+      kind: "model",
+    },
+  },
+};
+
+type MapOptions = {
+  forecast?: DepartmentForecastBlock;
+  emergencies?: DepartmentEmergenciesBlock;
+  rainfall?: DepartmentRainfallBlock;
+  rainPeriod?: RainPeriod;
+  focusedDepartmentCode?: string | null;
+};
+
+function renderMap({
+  forecast = FORECAST,
+  emergencies = EMERGENCIES,
+  rainfall = RAINFALL,
+  rainPeriod = "next-7-days",
+  focusedDepartmentCode = null,
+}: MapOptions = {}) {
   const Stub = createRoutesStub([
     {
       path: "/",
-      Component: () => <RegionTileMap forecast={forecast} emergencies={emergencies} />,
+      Component: () => (
+        <RegionTileMap
+          forecast={forecast}
+          emergencies={emergencies}
+          rainfall={rainfall}
+          rainPeriod={rainPeriod}
+          focusedDepartmentCode={focusedDepartmentCode}
+        />
+      ),
     },
   ]);
   render(<Stub initialEntries={["/"]} />);
@@ -173,8 +234,76 @@ describe("RegionTileMap", () => {
     expect(piura).toHaveTextContent("Piura120,13881 640");
   });
 
+  it("shows the rain forecast for today when that period is chosen", () => {
+    const map = renderMap({ rainPeriod: "today" });
+
+    expect(within(map).getByRole("tab", { name: "Lluvia hoy" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(
+      within(map).getByRole("button", { name: "Piura: 8 mm de lluvia pronosticada hoy" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(map).toHaveTextContent("Lluvia pronosticada hoy (mm):");
+    expect(map).toHaveTextContent("Fuente: Open-Meteo · 14 dic 2026 · Modelo (estimación)");
+    const table = within(map).getByRole("table", {
+      name: "Lluvia pronosticada y emergencias por departamento",
+    });
+    expect(within(table).getByRole("columnheader", { name: "Lluvia hoy (mm)" })).toBeVisible();
+    expect(within(table).getByRole("row", { name: /Piura/ })).toHaveTextContent("Piura7,93881 640");
+  });
+
+  it("shows the rain of the last 30 days, estimated by ERA5, when that period is chosen", () => {
+    const map = renderMap({ rainPeriod: "last-30-days" });
+
+    expect(within(map).getByRole("tab", { name: "Lluvia 30 días" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(
+      within(map).getByRole("button", { name: "Piura: 341 mm de lluvia del 8 nov al 7 dic 2026" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(map).getByRole("button", {
+        name: "Tumbes: sin dato de lluvia de los últimos 30 días",
+      }),
+    ).toBeInTheDocument();
+    expect(map).toHaveTextContent("Lluvia del 8 nov al 7 dic 2026 (mm):");
+    expect(map).toHaveTextContent("Fuente: Open-Meteo, ERA5 · 7 dic 2026 · Modelo (estimación)");
+    const summary = within(map).getByRole("region", { name: "Resumen de Piura" });
+    expect(summary).toHaveTextContent("Lluvia hoy7,9 mm");
+    expect(summary).toHaveTextContent("Lluvia 30 días340,5 mm");
+    expect(summary).toHaveTextContent(
+      "Lluvia del 8 nov al 7 dic 2026, estimada en la ciudad de Piura.",
+    );
+    const table = within(map).getByRole("table", {
+      name: "Lluvia de los últimos 30 días y emergencias por departamento",
+    });
+    expect(within(table).getByRole("row", { name: /Cusco/ })).toHaveTextContent(
+      "Cusco95,277411 754",
+    );
+  });
+
+  it("says so when the rain of the last 30 days cannot be read", () => {
+    const map = renderMap({ rainPeriod: "last-30-days", rainfall: { status: "unavailable" } });
+
+    expect(map).toHaveTextContent("No se pudo descargar la lluvia de los últimos 30 días.");
+    expect(
+      within(map).getByRole("button", { name: "Piura: sin dato de lluvia de los últimos 30 días" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens on the department chosen in the region filter", () => {
+    const map = renderMap({ focusedDepartmentCode: "08" });
+
+    expect(within(map).getByRole("region", { name: "Resumen de Cusco" })).toBeInTheDocument();
+    expect(
+      within(map).getByRole("button", { name: "Cusco: 10 mm de lluvia pronosticada en 7 días" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("says so when neither the forecast nor the emergencies can be read", () => {
-    renderMap({ status: "unavailable" }, { status: "unavailable" });
+    renderMap({ forecast: { status: "unavailable" }, emergencies: { status: "unavailable" } });
 
     expect(screen.getByRole("region", { name: "Mapa por región" })).toHaveTextContent(
       "No se pudo descargar el pronóstico ni las emergencias.",

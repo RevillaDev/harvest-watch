@@ -5,13 +5,18 @@ import type {
   DepartmentEmergenciesBlock,
   DepartmentEmergencySummary,
 } from "~/features/emergencies";
-import type { DepartmentForecastBlock, DepartmentForecastSummary } from "~/features/weather";
+import type {
+  DepartmentForecastBlock,
+  DepartmentForecastSummary,
+  DepartmentRainfallBlock,
+} from "~/features/weather";
 import { formatShortDate } from "~/shared/lib/format-date";
 import { formatDecimal, formatGroupedDecimal } from "~/shared/lib/format-decimal";
 import { cn } from "~/shared/lib/utils";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
+import type { RainPeriod } from "../../../application/read-dashboard-filters";
 import { REGION_TILES, type RegionTile } from "../../region-tile-layout";
 import { RegionSummary } from "./RegionSummary";
 
@@ -20,6 +25,9 @@ type MapLayer = "rain" | "damage";
 type RegionTileMapProps = {
   forecast: DepartmentForecastBlock;
   emergencies: DepartmentEmergenciesBlock;
+  rainfall: DepartmentRainfallBlock;
+  rainPeriod: RainPeriod;
+  focusedDepartmentCode: string | null;
 };
 
 type TileReading = Readonly<{ value: number | null; description: string }>;

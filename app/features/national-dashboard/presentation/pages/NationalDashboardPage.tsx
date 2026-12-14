@@ -60,7 +60,13 @@ export function NationalDashboardPage({
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </section>
-      <RegionTileMap forecast={forecast} emergencies={departmentEmergencies} />
+      <RegionTileMap
+        forecast={forecast}
+        emergencies={departmentEmergencies}
+        rainfall={rainfall}
+        rainPeriod="next-7-days"
+        focusedDepartmentCode={null}
+      />
       <NationalPriceRiskTable nationalPriceRisks={nationalPriceRisks} />
     </div>
   );
