@@ -113,7 +113,12 @@ async function renderPage(
     {
       path: "/zonas-afectadas",
       Component: () => (
-        <AffectedZonesPage affectedZones={affectedZones} rainRiskScenarios={rainRiskScenarios} />
+        <AffectedZonesPage
+          affectedZones={affectedZones}
+          rainRiskScenarios={rainRiskScenarios}
+          currentSeason={{ status: "not-recorded" }}
+          riverAlerts={{ status: "not-recorded" }}
+        />
       ),
     },
   ]);
@@ -451,5 +456,16 @@ describe("AffectedZonesPage", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Emergencias registradas" })).toBeInTheDocument();
+  });
+
+  it("shows the current season and the rivers in alert, pending while not recorded", async () => {
+    await renderPage();
+
+    expect(screen.getByRole("region", { name: "Temporada de lluvias actual" })).toHaveTextContent(
+      "Fuente por integrar",
+    );
+    expect(screen.getByRole("region", { name: "Ríos en alerta" })).toHaveTextContent(
+      "Fuente por integrar",
+    );
   });
 });

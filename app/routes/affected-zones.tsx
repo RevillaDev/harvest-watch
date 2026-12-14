@@ -3,7 +3,12 @@ import {
   getDataDownloadedAt as getElNinoDataDownloadedAt,
   getRainRiskScenarios,
 } from "~/features/el-nino/composition.server";
-import { getAffectedZones, getDataDownloadedAt } from "~/features/emergencies/composition.server";
+import {
+  getAffectedZones,
+  getCurrentSeasonEmergencies,
+  getDataDownloadedAt,
+  getRiverAlerts,
+} from "~/features/emergencies/composition.server";
 import { findEarliestMoment } from "~/shared/lib/earliest-moment";
 
 import type { Route } from "./+types/affected-zones";
@@ -21,17 +26,21 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const searchParams = new URL(request.url).searchParams;
-  const [affectedZones, rainRiskScenarios] = await Promise.all([
+  const [affectedZones, rainRiskScenarios, currentSeason, riverAlerts] = await Promise.all([
     getAffectedZones({
       periodCode: searchParams.get("periodo"),
       hazardCode: searchParams.get("peligro"),
       regionCode: searchParams.get("region"),
     }),
     getRainRiskScenarios(),
+    getCurrentSeasonEmergencies(),
+    getRiverAlerts(),
   ]);
   return {
     affectedZones,
     rainRiskScenarios,
+    currentSeason,
+    riverAlerts,
     dataDownloadedAt: findEarliestMoment([getDataDownloadedAt(), getElNinoDataDownloadedAt()]),
   };
 }
@@ -41,6 +50,8 @@ export default function AffectedZones({ loaderData }: Route.ComponentProps) {
     <AffectedZonesPage
       affectedZones={loaderData.affectedZones}
       rainRiskScenarios={loaderData.rainRiskScenarios}
+      currentSeason={loaderData.currentSeason}
+      riverAlerts={loaderData.riverAlerts}
     />
   );
 }

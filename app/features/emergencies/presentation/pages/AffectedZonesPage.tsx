@@ -11,12 +11,16 @@ import type {
   AffectedZones,
   AffectedZonesBlock,
 } from "../../application/use-cases/get-affected-zones";
+import type { CurrentSeasonEmergenciesBlock } from "../../application/use-cases/get-current-season-emergencies";
+import type { RiverAlertsBlock } from "../../application/use-cases/get-river-alerts";
 import { isLatestPeriod, periodCodeInSearch, searchFor } from "../affected-zones-search";
 import { EmergencyFilterForm } from "../components/molecules/EmergencyFilterForm";
+import { CurrentSeasonEmergencies } from "../components/organisms/CurrentSeasonEmergencies";
 import { DepartmentDamageTable } from "../components/organisms/DepartmentDamageTable";
 import { DistrictDamageTable } from "../components/organisms/DistrictDamageTable";
 import { EmergenciesOverTime } from "../components/organisms/EmergenciesOverTime";
 import { EmergencyKeyFigures } from "../components/organisms/EmergencyKeyFigures";
+import { RiverAlerts } from "../components/organisms/RiverAlerts";
 import { formatPeriodRange } from "../format-emergency-period";
 
 const CSV_PATH = "/zonas-afectadas.csv";
@@ -24,9 +28,16 @@ const CSV_PATH = "/zonas-afectadas.csv";
 type AffectedZonesPageProps = {
   affectedZones: AffectedZonesBlock;
   rainRiskScenarios: RainRiskScenariosBlock;
+  currentSeason: CurrentSeasonEmergenciesBlock;
+  riverAlerts: RiverAlertsBlock;
 };
 
-export function AffectedZonesPage({ affectedZones, rainRiskScenarios }: AffectedZonesPageProps) {
+export function AffectedZonesPage({
+  affectedZones,
+  rainRiskScenarios,
+  currentSeason,
+  riverAlerts,
+}: AffectedZonesPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeading
@@ -46,7 +57,9 @@ export function AffectedZonesPage({ affectedZones, rainRiskScenarios }: Affected
           message="No pudimos obtener los datos abiertos de INDECI. Vuelve a intentarlo en unos minutos."
         />
       )}
+      <CurrentSeasonEmergencies currentSeason={currentSeason} />
       <RainRiskScenariosSection rainRiskScenarios={rainRiskScenarios} />
+      <RiverAlerts riverAlerts={riverAlerts} />
     </div>
   );
 }

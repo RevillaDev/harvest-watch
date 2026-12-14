@@ -4,9 +4,15 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 
 import { makeGetAffectedZones } from "./application/use-cases/get-affected-zones";
 import { makeGetAffectedZonesCsv } from "./application/use-cases/get-affected-zones-csv";
+import { makeGetCurrentSeasonEmergencies } from "./application/use-cases/get-current-season-emergencies";
 import { makeGetRegionEmergencies } from "./application/use-cases/get-region-emergencies";
+import { makeGetRiverAlerts } from "./application/use-cases/get-river-alerts";
 import type { EmergencyDatasets } from "./application/select-emergencies";
 import { createIndeciEmergencyRecordRepository } from "./infrastructure/adapters/indeci-emergency-record-repository.server";
+import { createRecordedCoenSeasonReportRepository } from "./infrastructure/adapters/recorded-coen-season-report-repository.server";
+import { createRecordedRiverAlertRepository } from "./infrastructure/adapters/recorded-river-alert-repository.server";
+import coenSeasonReportsRecord from "./infrastructure/records/coen-season-reports.json";
+import riverAlertsRecord from "./infrastructure/records/river-alerts.json";
 
 const INDECI_OPEN_DATA_FILES = "https://www.datosabiertos.gob.pe/sites/default/files";
 const INDECI_FILE_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
@@ -63,6 +69,16 @@ export const getAffectedZones = makeGetAffectedZones({
 });
 
 const getAffectedZonesCsvAsOf = makeGetAffectedZonesCsv({ datasets });
+
+export const getCurrentSeasonEmergencies = makeGetCurrentSeasonEmergencies({
+  coenSeasonReportRepository: createRecordedCoenSeasonReportRepository({
+    record: coenSeasonReportsRecord,
+  }),
+});
+
+export const getRiverAlerts = makeGetRiverAlerts({
+  riverAlertRepository: createRecordedRiverAlertRepository({ record: riverAlertsRecord }),
+});
 
 export const getRegionEmergencies = makeGetRegionEmergencies({
   datasets,
