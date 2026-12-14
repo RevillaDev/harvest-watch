@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { formatShortDate } from "~/shared/lib/format-date";
 import { CsvDownloadLink } from "~/shared/ui/molecules/CsvDownloadLink";
+import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type {
@@ -26,13 +27,15 @@ type AffectedZonesPageProps = {
 export function AffectedZonesPage({ affectedZones }: AffectedZonesPageProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex max-w-3xl flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Zonas afectadas</h1>
-        <p className="text-muted-foreground">
+      <PageHeading
+        eyebrow="Zonas afectadas · emergencias y escenarios de riesgo"
+        title="Dónde golpean las lluvias y cuántos cultivos se pierden"
+      >
+        <p>
           Emergencias que registró INDECI en cada región: cuántas hubo, qué peligros las causaron y
           cuántos cultivos se perdieron.
         </p>
-      </div>
+      </PageHeading>
       {affectedZones.status === "available" ? (
         <AvailableAffectedZones affectedZones={affectedZones.data} />
       ) : (

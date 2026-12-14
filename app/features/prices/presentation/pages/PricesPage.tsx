@@ -1,3 +1,6 @@
+import { formatMonthName } from "~/shared/lib/format-date";
+import { formatDecimal } from "~/shared/lib/format-decimal";
+import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type { PricesScreen } from "../../application/use-cases/get-prices-screen";
@@ -5,6 +8,27 @@ import { MARKET_LEVEL_SEARCH_VALUES } from "../components/market-level-search-va
 import { PriceFilterForm } from "../components/molecules/PriceFilterForm";
 import { LargestPriceRises } from "../components/organisms/LargestPriceRises";
 import { RegionalPriceTable } from "../components/organisms/RegionalPriceTable";
+
+const FIXED_TITLE = "Precios de alimentos";
+
+function describeLargestRise({ region, regionalPrices }: PricesScreen): string {
+  if (regionalPrices.status !== "available") {
+    return FIXED_TITLE;
+  }
+  const largestRise = regionalPrices.largestRises.reduce<
+    (typeof regionalPrices.largestRises)[number] | null
+  >(
+    (largest, rise) =>
+      largest === null || rise.variationPercentage > largest.variationPercentage ? rise : largest,
+    null,
+  );
+  const previousMonth = regionalPrices.data.months.at(-2);
+  if (!largestRise || largestRise.variationPercentage <= 0 || !previousMonth) {
+    return FIXED_TITLE;
+  }
+  const previousMonthName = formatMonthName(previousMonth.month).toLocaleLowerCase("es");
+  return `${largestRise.foodName} sube ${formatDecimal(largestRise.variationPercentage, 1)} % en ${region.name} frente a ${previousMonthName}`;
+}
 
 type PricesPageProps = {
   pricesScreen: PricesScreen;
@@ -16,13 +40,15 @@ export function PricesPage({ pricesScreen }: PricesPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex max-w-3xl flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Precios de alimentos</h1>
-          <p className="text-muted-foreground">
+        <PageHeading
+          eyebrow="Precios de alimentos · mayoristas y minoristas"
+          title={describeLargestRise(pricesScreen)}
+        >
+          <p>
             Precio promedio por kilo de papa, arroz, limón, cebolla, tomate y plátano en los
             mercados de cada región, según MIDAGRI.
           </p>
-        </div>
+        </PageHeading>
         <PriceFilterForm
           regions={regions}
           foods={foods}
