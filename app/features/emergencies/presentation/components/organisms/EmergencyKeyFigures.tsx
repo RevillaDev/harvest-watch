@@ -11,7 +11,8 @@ type EmergencyKeyFiguresProps = {
 };
 
 export function EmergencyKeyFigures({ affectedZones, periodLabel }: EmergencyKeyFiguresProps) {
-  const { totals, provenance } = affectedZones;
+  const { totals, provenance, filters } = affectedZones;
+  const hazardTypeLabel = filters.hazardType?.label ?? null;
   const sourceTag = (
     <SourceTag source={provenance.source} dateLabel={periodLabel} kind={provenance.kind} />
   );
@@ -21,7 +22,11 @@ export function EmergencyKeyFigures({ affectedZones, periodLabel }: EmergencyKey
       <KeyFigureTile
         title="Emergencias registradas"
         value={formatGroupedDecimal(totals.emergencies, 0)}
-        description="De todo tipo: naturales y causadas por personas."
+        description={
+          hazardTypeLabel
+            ? `Solo de tipo ${hazardTypeLabel}.`
+            : "De todo tipo: naturales y causadas por personas."
+        }
         sourceTag={sourceTag}
       />
       <KeyFigureTile
@@ -39,7 +44,11 @@ export function EmergencyKeyFigures({ affectedZones, periodLabel }: EmergencyKey
       <KeyFigureTile
         title="Fallecidos"
         value={formatGroupedDecimal(totals.deaths, 0)}
-        description="Por todo tipo de emergencia."
+        description={
+          hazardTypeLabel
+            ? `Por emergencias de tipo ${hazardTypeLabel}.`
+            : "Por todo tipo de emergencia."
+        }
         sourceTag={sourceTag}
       />
     </section>
