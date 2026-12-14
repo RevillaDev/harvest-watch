@@ -51,13 +51,13 @@ function RegionRainfallTile({
       <KeyFigureValue>{formatRainfall(department.rainfallMillimeters)} mm</KeyFigureValue>
       {multipleOfNormal === null ? null : (
         <p className="w-fit rounded-full bg-status-critical-surface px-2.5 py-0.5 text-xs font-medium text-status-critical-text">
-          {formatMultipleOfNormal(multipleOfNormal)} veces lo normal
+          {formatMultipleOfNormal(multipleOfNormal)} veces el promedio
         </p>
       )}
       <p className="text-sm">
         {normalRainfallMillimeters === null
-          ? `Todavía no hay normal ${normalYears} para comparar.`
-          : `Lo normal para esas fechas es ${formatRainfall(normalRainfallMillimeters)} mm (${normalYears}).`}
+          ? `Todavía no hay promedio ${normalYears} para comparar.`
+          : `El promedio ${normalYears} para esas fechas es ${formatRainfall(normalRainfallMillimeters)} mm.`}
       </p>
       <p className="text-sm text-muted-foreground">
         Ciudad de {department.capitalName} ·{" "}

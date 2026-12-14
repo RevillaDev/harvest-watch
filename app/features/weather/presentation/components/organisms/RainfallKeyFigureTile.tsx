@@ -47,14 +47,14 @@ export function RainfallKeyFigureTile({ rainfall }: RainfallKeyFigureTileProps) 
       <KeyFigureValue>{formatRainfall(shownDepartment.rainfallMillimeters)} mm</KeyFigureValue>
       {multipleOfNormal === null ? null : (
         <p className="w-fit rounded-full bg-status-critical-surface px-2.5 py-0.5 text-xs font-medium text-status-critical-text">
-          {formatMultipleOfNormal(multipleOfNormal)} veces lo normal
+          {formatMultipleOfNormal(multipleOfNormal)} veces el promedio
         </p>
       )}
       <p className="text-sm text-muted-foreground">{formatDateRange(window.from, window.until)}.</p>
       <p className="text-sm">
         {normalRainfallMillimeters === null
-          ? `Todavía no hay normal ${normalYears} para comparar.`
-          : `La referencia ${normalYears} para las mismas fechas es ${formatRainfall(normalRainfallMillimeters)} mm.`}
+          ? `Todavía no hay promedio ${normalYears} para comparar.`
+          : `El promedio ${normalYears} para las mismas fechas es ${formatRainfall(normalRainfallMillimeters)} mm.`}
       </p>
       <div className="mt-auto flex flex-col gap-1">
         <SourceTag
@@ -64,7 +64,7 @@ export function RainfallKeyFigureTile({ rainfall }: RainfallKeyFigureTileProps) 
         />
         <p className="text-xs text-muted-foreground">
           {hasNormals
-            ? "La capital con más lluvia frente a lo normal entre las 25 capitales. La normal la calcula Harvest Watch con ERA5."
+            ? `La capital con más lluvia frente a su promedio ${normalYears} entre las 25 capitales. El promedio lo calcula Harvest Watch con ERA5.`
             : "La capital con más lluvia entre las 25 capitales."}
         </p>
       </div>

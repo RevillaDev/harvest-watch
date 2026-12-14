@@ -140,12 +140,12 @@ export function DailyRainfallChart({
       </div>
       {normalPerDay === null ? (
         <p className="text-sm text-muted-foreground">
-          Todavía no hay normal {normalPeriod.firstYear}–{normalPeriod.lastYear} para comparar.
+          Todavía no hay promedio {normalPeriod.firstYear}–{normalPeriod.lastYear} para comparar.
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Normal {normalPeriod.firstYear}–{normalPeriod.lastYear}: {formatDecimal(normalPerDay, 1)}{" "}
-          mm por día en promedio para esas fechas (línea punteada).
+          Promedio {normalPeriod.firstYear}–{normalPeriod.lastYear}:{" "}
+          {formatDecimal(normalPerDay, 1)} mm por día para esas fechas (línea punteada).
         </p>
       )}
       <DailyRainfallTable caption={tableCaption} chartDays={chartDays} />

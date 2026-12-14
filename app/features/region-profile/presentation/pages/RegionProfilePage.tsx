@@ -89,11 +89,11 @@ function describeRegionRainfall(region: ProfileRegion, rainfall: DepartmentRainf
     rainfall.status === "available"
       ? rainfall.data.departments.find((candidate) => candidate.departmentCode === region.code)
       : undefined;
-  if (!department || department.rainfallMillimeters === null) {
+  if (rainfall.status !== "available" || !department || department.rainfallMillimeters === null) {
     return region.name;
   }
   const rain = `${region.name}: ${formatDecimal(department.rainfallMillimeters, 0)} mm de lluvia en 30 días`;
   return department.normalRainfallMillimeters === null
     ? rain
-    : `${rain}, donde lo normal son ${formatDecimal(department.normalRainfallMillimeters, 0)}`;
+    : `${rain}; el promedio ${rainfall.data.normalPeriod.firstYear}–${rainfall.data.normalPeriod.lastYear} es ${formatDecimal(department.normalRainfallMillimeters, 0)}`;
 }

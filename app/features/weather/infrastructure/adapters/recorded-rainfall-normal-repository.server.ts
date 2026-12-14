@@ -5,7 +5,7 @@ import { InvalidSourcePayloadError } from "~/shared/infrastructure/errors/invali
 import type { RainfallNormalRepository } from "../../domain/ports/rainfall-normal-repository";
 import { rainfallNormalsRecordSchema } from "../schemas/rainfall-normals-record.schema";
 
-const RECORD_NAME = "rainfall-normals-1991-2020.json";
+const RECORD_NAME = "rainfall-average-2020-2025.json";
 
 type Dependencies = {
   record: unknown;

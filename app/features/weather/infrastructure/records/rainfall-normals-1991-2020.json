@@ -1,8 +1,0 @@
-{
-  "source": "Open-Meteo, ERA5",
-  "licence": "Open-Meteo.com (CC BY 4.0); ERA5, Copernicus Climate Change Service",
-  "period": { "firstYear": 1991, "lastYear": 2020 },
-  "generatedOn": null,
-  "method": "Average of the ERA5 daily precipitation of each day of the year, 1991-2020, at each department capital (Lima time). 29 February averages the leap years only.",
-  "departments": []
-}
