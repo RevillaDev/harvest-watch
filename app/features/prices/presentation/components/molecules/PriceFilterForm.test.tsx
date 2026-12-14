@@ -50,7 +50,17 @@ describe("PriceFilterForm", () => {
 
     const select = screen.getByRole("combobox", { name: "Región" });
     expect(select).toHaveValue("200000");
-    expect(optionTexts(select)).toEqual(["Junín", "Lima", "Piura"]);
+    expect(optionTexts(select)).toEqual(["Todas", "Junín", "Lima", "Piura"]);
+  });
+
+  it("offers every region at once", () => {
+    renderForm();
+
+    expect(
+      within(screen.getByRole("combobox", { name: "Región" })).getByRole("option", {
+        name: "Todas",
+      }),
+    ).toHaveValue("todas");
   });
 
   it("offers every food or one of the key foods", () => {

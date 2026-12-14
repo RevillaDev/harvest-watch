@@ -1,8 +1,9 @@
 import { writeCsvDocument } from "~/shared/application/csv-document";
 import type { CalendarDate } from "~/shared/domain/value-objects/calendar-date";
 import type { CalendarMonth } from "~/shared/domain/value-objects/calendar-month";
+import type { DataProvenance } from "~/shared/domain/value-objects/data-provenance";
 
-import type { PricesScreen } from "./get-prices-screen";
+import type { PricesPageScreen } from "./get-prices-page";
 import type { VarietyPriceRow } from "./get-regional-prices";
 
 export type PricesCsv = Readonly<{ fileName: string; content: string }>;
@@ -15,7 +16,7 @@ type PricesSelection = {
 };
 
 type Dependencies = {
-  getPricesScreen: (selection: PricesSelection) => Promise<PricesScreen>;
+  getPricesPage: (selection: PricesSelection) => Promise<PricesPageScreen>;
 };
 
 const CALCULATED_FROM_OFFICIAL = "Calculado por Harvest Watch a partir de dato oficial";
@@ -32,14 +33,15 @@ const RISK_LEVEL_LABELS: Record<NonNullable<VarietyPriceRow["riskLevel"]>, strin
   stable: "Estable",
 };
 
-export function makeGetPricesCsv({ getPricesScreen }: Dependencies) {
+export function makeGetPricesCsv({ getPricesPage }: Dependencies) {
   return async function getPricesCsv(selection: PricesSelection): Promise<PricesCsv | null> {
-    const { region, regionalPrices } = await getPricesScreen(selection);
-    if (regionalPrices.status === "unavailable") {
+    const pricesPage = await getPricesPage(selection);
+    const table = csvTableOf(pricesPage);
+    if (!table) {
       return null;
     }
 
-    const { months, foods, provenance } = regionalPrices.data;
+    const { months, rows, provenance } = table;
     const consultedOn = formatIsoDate(provenance.retrievedAt);
     const header = [
       "Región",
@@ -59,28 +61,62 @@ export function makeGetPricesCsv({ getPricesScreen }: Dependencies) {
       "Fecha de consulta",
       "Tipo de dato",
     ];
-    const lines = foods.flatMap((food) =>
-      food.rows.map((row) => [
-        region.name,
-        food.foodName,
-        row.varietyCode,
-        row.varietyName,
-        MARKET_LEVEL_LABELS[row.marketLevel],
-        row.publishedUnit.name,
-        String(row.publishedUnit.kilograms),
-        ...row.pricesPerKilogram.map(formatOptionalNumber),
-        formatOptionalNumber(row.variationPercentage),
-        row.riskLevel === null ? "" : RISK_LEVEL_LABELS[row.riskLevel],
-        provenance.source,
-        consultedOn,
-        CALCULATED_FROM_OFFICIAL,
-      ]),
-    );
+    const lines = rows.map(({ regionName, foodName, row }) => [
+      regionName,
+      foodName,
+      row.varietyCode,
+      row.varietyName,
+      MARKET_LEVEL_LABELS[row.marketLevel],
+      row.publishedUnit.name,
+      String(row.publishedUnit.kilograms),
+      ...row.pricesPerKilogram.map(formatOptionalNumber),
+      formatOptionalNumber(row.variationPercentage),
+      row.riskLevel === null ? "" : RISK_LEVEL_LABELS[row.riskLevel],
+      provenance.source,
+      consultedOn,
+      CALCULATED_FROM_OFFICIAL,
+    ]);
 
     return {
-      fileName: `precios-${slugOf(region.name)}-${formatIsoDate(selection.today)}.csv`,
+      fileName: `precios-${slugOf(table.name)}-${formatIsoDate(selection.today)}.csv`,
       content: writeCsvDocument([header, ...lines]),
     };
+  };
+}
+
+type CsvTable = Readonly<{
+  name: string;
+  months: readonly CalendarMonth[];
+  rows: readonly Readonly<{ regionName: string; foodName: string; row: VarietyPriceRow }>[];
+  provenance: DataProvenance;
+}>;
+
+function csvTableOf(pricesPage: PricesPageScreen): CsvTable | null {
+  if (pricesPage.view === "all-regions") {
+    if (pricesPage.foodAcrossRegions.status !== "available") {
+      return null;
+    }
+    const { food, months, rows, provenance } = pricesPage.foodAcrossRegions.data;
+    return {
+      name: `${food.foodName} todas las regiones`,
+      months,
+      rows: rows.map((row) => ({ regionName: row.regionName, foodName: food.foodName, row })),
+      provenance,
+    };
+  }
+
+  const { region, regionalPrices } = pricesPage;
+  if (regionalPrices.status === "unavailable") {
+    return null;
+  }
+  const { months, foods, provenance } = regionalPrices.data;
+  return {
+    name: region.name,
+    months,
+    rows: foods.flatMap((food) =>
+      food.rows.map((row) => ({ regionName: region.name, foodName: food.foodName, row })),
+    ),
+    provenance,
   };
 }
 

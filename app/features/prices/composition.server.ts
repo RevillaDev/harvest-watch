@@ -2,10 +2,12 @@ import { createSystemClock } from "~/shared/infrastructure/clock/system-clock.se
 import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http-client";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
+import { makeGetFoodPricesAcrossRegions } from "./application/use-cases/get-food-prices-across-regions";
 import { makeGetFishPrices } from "./application/use-cases/get-fish-prices";
 import { makeGetLimaInflation } from "./application/use-cases/get-lima-inflation";
 import { makeGetNationalPriceRisks } from "./application/use-cases/get-national-price-risks";
 import { makeGetPricesCsv } from "./application/use-cases/get-prices-csv";
+import { makeGetPricesPage } from "./application/use-cases/get-prices-page";
 import { makeGetPricesScreen } from "./application/use-cases/get-prices-screen";
 import { makeGetRegionalPrices } from "./application/use-cases/get-regional-prices";
 import { createBcrpLimaConsumerPriceRepository } from "./infrastructure/adapters/bcrp-lima-consumer-price-repository.server";
@@ -45,7 +47,16 @@ export function getNationalPriceRisks() {
   return getNationalPriceRisksAsOf({ today: clock.today() });
 }
 
-const getPricesCsvAsOf = makeGetPricesCsv({ getPricesScreen: getPricesScreenAsOf });
+const getPricesPageAsOf = makeGetPricesPage({
+  getPricesScreen: getPricesScreenAsOf,
+  getFoodPricesAcrossRegions: makeGetFoodPricesAcrossRegions({
+    getRegionalPrices,
+    regionCodes: DEPARTMENT_PRICE_REGION_CODES,
+    regionsAtATime: SISAP_REGIONS_AT_A_TIME,
+  }),
+});
+
+const getPricesCsvAsOf = makeGetPricesCsv({ getPricesPage: getPricesPageAsOf });
 
 export function getPricesCsv(searchFilters: {
   regionCode: string | null;
@@ -53,6 +64,14 @@ export function getPricesCsv(searchFilters: {
   marketLevel: string | null;
 }) {
   return getPricesCsvAsOf({ ...searchFilters, today: clock.today() });
+}
+
+export function getPricesPage(searchFilters: {
+  regionCode: string | null;
+  foodCode: string | null;
+  marketLevel: string | null;
+}) {
+  return getPricesPageAsOf({ ...searchFilters, today: clock.today() });
 }
 
 export function getPricesScreen(searchFilters: {

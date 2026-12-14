@@ -35,6 +35,8 @@ export const DEPARTMENT_PRICE_REGION_CODES: readonly string[] = PRICE_REGIONS.ma
   (region) => region.code,
 ).filter((code) => code.endsWith("0000"));
 
+export const ALL_PRICE_REGIONS_SEARCH_VALUE = "todas";
+
 export const DEFAULT_PRICE_REGION: PriceRegion = { code: "150000", name: "Lima" };
 
 export function resolvePriceRegion(code: string | null): PriceRegion {

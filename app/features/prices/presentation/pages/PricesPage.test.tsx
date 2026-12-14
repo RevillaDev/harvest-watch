@@ -1,14 +1,15 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import type { PricesScreen } from "../../application/use-cases/get-prices-screen";
+import type { PricesPageScreen } from "../../application/use-cases/get-prices-page";
 import { PricesPage } from "./PricesPage";
 
 const TODAY = { year: 2026, month: 12, day: 13 };
 const JUNIN = { code: "120000", name: "Junín" };
 
-const AVAILABLE: PricesScreen = {
+const AVAILABLE: Extract<PricesPageScreen, { view: "region" }> = {
+  view: "region",
   region: JUNIN,
   regions: [JUNIN, { code: "150000", name: "Lima" }],
   foods: [
@@ -37,7 +38,47 @@ const AVAILABLE: PricesScreen = {
   },
 };
 
-function renderPage(pricesScreen: PricesScreen) {
+const ALL_REGIONS: Extract<PricesPageScreen, { view: "all-regions" }> = {
+  view: "all-regions",
+  regions: AVAILABLE.regions,
+  foods: AVAILABLE.foods,
+  filters: { food: { productCode: "0104", name: "Papa" }, marketLevel: null },
+  foodAcrossRegions: {
+    status: "available",
+    data: {
+      food: { productCode: "0104", foodName: "Papa" },
+      months: [
+        { year: 2026, month: 10 },
+        { year: 2026, month: 11 },
+        { year: 2026, month: 12 },
+      ],
+      rows: [
+        {
+          regionCode: "120000",
+          regionName: "Junín",
+          varietyCode: "010415",
+          varietyName: "Papa yungay",
+          marketLevel: "wholesale",
+          publishedUnit: { name: "Kilogramo", kilograms: 1 },
+          pricesPerKilogram: [1.13, 1.5, 3.5],
+          variationPercentage: 133.33,
+          riskLevel: "very-high",
+        },
+      ],
+      regionsAsked: 25,
+      regionsRead: 25,
+      regionsWithPrices: 24,
+      provenance: {
+        source: "MIDAGRI, SISAP",
+        observedAt: TODAY,
+        retrievedAt: TODAY,
+        kind: "official",
+      },
+    },
+  },
+};
+
+function renderPage(pricesScreen: PricesPageScreen) {
   const Stub = createRoutesStub([
     {
       path: "/precios",
@@ -156,6 +197,52 @@ describe("PricesPage", () => {
 
     expect(await screen.findByRole("region", { name: "Pescado" })).toHaveTextContent(
       "Fuente por integrar",
+    );
+  });
+
+  it("compares the chosen food across every region, with the largest rise in the headline", () => {
+    renderPage(ALL_REGIONS);
+
+    expect(screen.getByRole("combobox", { name: "Región" })).toHaveValue("todas");
+    expect(screen.getByRole("combobox", { name: "Alimento" })).toHaveValue("0104");
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Papa sube 133,3 % en Junín frente a noviembre",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Papa en todas las regiones" })).toBeInTheDocument();
+  });
+
+  it("downloads the chosen food of every region, within the chosen market level", () => {
+    renderPage({ ...ALL_REGIONS, filters: { ...ALL_REGIONS.filters, marketLevel: "retail" } });
+
+    expect(screen.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      "/precios.csv?region=todas&alimento=0104&precio=minorista",
+    );
+  });
+
+  it("asks to choose a food to compare across every region", () => {
+    renderPage({
+      ...ALL_REGIONS,
+      filters: { food: null, marketLevel: "retail" },
+      foodAcrossRegions: { status: "no-food-chosen" },
+    });
+
+    const prompt = screen.getByRole("region", { name: "Todas las regiones" });
+    expect(prompt).toHaveTextContent("Elige un alimento para comparar su precio en las regiones.");
+    expect(within(prompt).getByRole("link", { name: "Limón" })).toHaveAttribute(
+      "href",
+      "/precios?region=todas&alimento=0611&precio=minorista",
+    );
+  });
+
+  it("says the prices across regions could not be obtained when SISAP fails", () => {
+    renderPage({ ...ALL_REGIONS, foodAcrossRegions: { status: "unavailable" } });
+
+    expect(screen.getByRole("region", { name: "Papa en todas las regiones" })).toHaveTextContent(
+      "No pudimos obtener los precios de SISAP. Vuelve a intentarlo en unos minutos.",
     );
   });
 });

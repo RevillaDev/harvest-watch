@@ -2,7 +2,7 @@ import { PricesPage } from "~/features/prices";
 import {
   getFishPrices,
   getPricesDataDownloadedAt,
-  getPricesScreen,
+  getPricesPage,
 } from "~/features/prices/composition.server";
 
 import type { Route } from "./+types/prices";
@@ -21,7 +21,7 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   const searchParams = new URL(request.url).searchParams;
   const [pricesScreen, fishPrices] = await Promise.all([
-    getPricesScreen({
+    getPricesPage({
       regionCode: searchParams.get("region"),
       foodCode: searchParams.get("alimento"),
       marketLevel: searchParams.get("precio"),

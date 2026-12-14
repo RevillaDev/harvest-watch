@@ -4,6 +4,7 @@ import { Button } from "~/shared/ui/atoms/button";
 import { FilterSelect } from "~/shared/ui/molecules/FilterSelect";
 
 import type { PriceFilters } from "../../../application/use-cases/get-prices-screen";
+import { ALL_REGIONS_SEARCH_VALUE } from "../all-regions-search-value";
 import { MARKET_LEVEL_SEARCH_VALUES } from "../market-level-search-values";
 
 type MarketLevel = NonNullable<PriceFilters["marketLevel"]>;
@@ -34,6 +35,7 @@ export function PriceFilterForm({
       className="flex flex-wrap items-end gap-3"
     >
       <FilterSelect label="Región" name="region" defaultValue={selectedRegionCode}>
+        <option value={ALL_REGIONS_SEARCH_VALUE}>Todas</option>
         {regions.map((region) => (
           <option key={region.code} value={region.code}>
             {region.name}
