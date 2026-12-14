@@ -138,6 +138,23 @@ describe("getDepartmentRainfall", () => {
     expect(tumbes.multipleOfNormal).toBeNull();
   });
 
+  it("keeps the rain of each day of the window, for the day-by-day chart", async () => {
+    const { repository } = repositoryWith((_, date) =>
+      countDaysBetween(date, LAST_DAY_WITH_DATA) < 0 ? null : date.day / 10,
+    );
+
+    const result = await getDepartmentRainfall(repository);
+
+    if (result.status !== "available") throw new Error("expected rainfall");
+    const [piura] = result.data.departments;
+    expect(piura.days).toHaveLength(30);
+    expect(piura.days[0]).toEqual({
+      date: { year: 2026, month: 11, day: 8 },
+      precipitationMillimeters: 0.8,
+    });
+    expect(piura.days.at(-1)).toEqual({ date: LAST_DAY_WITH_DATA, precipitationMillimeters: 0.7 });
+  });
+
   it("asks only for the 45 days before today and keeps the model provenance up to the last day", async () => {
     const { repository, requestedPeriods } = repositoryWith((_, date) =>
       isRecent(date) && countDaysBetween(date, LAST_DAY_WITH_DATA) < 0 ? null : 1,
