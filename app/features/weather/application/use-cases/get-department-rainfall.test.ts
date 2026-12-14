@@ -138,4 +138,26 @@ describe("getDepartmentRainfall", () => {
     expect(await getDepartmentRainfall(failing)).toEqual({ status: "unavailable" });
     expect(await getDepartmentRainfall(empty)).toEqual({ status: "unavailable" });
   });
+
+  it("asks for at most 5 years of the normal period at the same time, to respect the source", async () => {
+    const { repository } = repositoryWith((_, date) =>
+      isRecent(date) && countDaysBetween(date, LAST_DAY_WITH_DATA) < 0 ? null : 1,
+    );
+    let requestsInFlight = 0;
+    let mostRequestsInFlight = 0;
+    const countingRepository: DailyRainfallRepository = {
+      async fetchDailyRainfall(period) {
+        requestsInFlight++;
+        mostRequestsInFlight = Math.max(mostRequestsInFlight, requestsInFlight);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        requestsInFlight--;
+        return repository.fetchDailyRainfall(period);
+      },
+    };
+
+    const result = await getDepartmentRainfall(countingRepository);
+
+    expect(result.status).toBe("available");
+    expect(mostRequestsInFlight).toBe(5);
+  });
 });
