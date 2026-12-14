@@ -9,13 +9,19 @@ import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNoti
 import type { DepartmentForecastBlock } from "../../../application/use-cases/get-department-forecast";
 import type { DepartmentRainfallBlock } from "../../../application/use-cases/get-department-rainfall";
 import { RainfallAverageSourceTag } from "../molecules/RainfallAverageSourceTag";
+import {
+  addDays,
+  type Day,
+  dayKey,
+  daysBetween,
+  formatShortDay,
+  lowercaseFirst,
+} from "../chart-days";
 import { formatDateRange } from "../rainfall-format";
 
 const TITLE = "Lluvia día a día";
-const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const SCALE_STEP_MILLIMETERS = 10;
 
-type Day = Readonly<{ year: number; month: number; day: number }>;
 type ChartDayKind = "observed" | "missing" | "today" | "forecast";
 type ChartDay = Readonly<{ date: Day; millimeters: number | null; kind: ChartDayKind }>;
 
@@ -295,29 +301,4 @@ function describeChart(capitalName: string, period: string, wettestDay: ChartDay
 
 function formatMillimeters(millimeters: number | null): string {
   return millimeters === null ? "sin dato" : `${formatDecimal(millimeters, 1)} mm`;
-}
-
-function formatShortDay(date: Day): string {
-  return formatShortDate(date).replace(` ${date.year}`, "");
-}
-
-function dayKey({ year, month, day }: Day): string {
-  return `${year}-${month}-${day}`;
-}
-
-function toUtc({ year, month, day }: Day): number {
-  return Date.UTC(year, month - 1, day);
-}
-
-function daysBetween(from: Day, until: Day): number {
-  return Math.round((toUtc(until) - toUtc(from)) / DAY_IN_MILLISECONDS);
-}
-
-function addDays(date: Day, days: number): Day {
-  const moved = new Date(toUtc(date) + days * DAY_IN_MILLISECONDS);
-  return { year: moved.getUTCFullYear(), month: moved.getUTCMonth() + 1, day: moved.getUTCDate() };
-}
-
-function lowercaseFirst(text: string): string {
-  return text.charAt(0).toLocaleLowerCase("es") + text.slice(1);
 }
