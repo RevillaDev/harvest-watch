@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: Lima potato price chart from FrutiData
+
+- `prices`: FrutiData adapter (`frutidata-lima-potato-wholesale-price-repository.server.ts`, schema,
+  trimmed recorded fixture), port `LimaPotatoWholesalePriceRepository`, use case
+  `getLimaPotatoPrices` (monthly averages of Amarilla, Canchán and Blanca, latest and highest daily
+  price) and organism `LimaPotatoPriceChart` on Precios; route `precios` loads it.
+- FrutiData publishes 12 Feb 2026 as `12/12/26`; that misplaced copy is dropped, not guessed.
+- "Zonas afectadas: últimos 30 días" checked again: INDECI still has no file after 30 Jun 2026
+  (`BD_2026_Semestre_II.csv` answers 404), so the decision of 2026-12-13 stands.
+- Docs: `features/prices.md`, `project/data-sources.md`, inventory row Built.
+
 ## 2026-12-14 — feat: a food's prices across all regions
 
 - `prices`: "Región: Todas" (`?region=todas`) shows one food in the 25 departments, largest rise

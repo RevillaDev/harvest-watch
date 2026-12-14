@@ -13,14 +13,14 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 
 ## Slices
 
-| Slice | Content                                                                                                  | Sources       | Status      |
-| ----- | -------------------------------------------------------------------------------------------------------- | ------------- | ----------- |
-| 1     | One region (URL `?region=`): key foods by variety, wholesale and retail, last 3 months per kg, variation | MIDAGRI SISAP | Done        |
-| 2     | Filters "Alimento" and "Precio" (URL `?alimento=`, `?precio=`) and "Descargar CSV" of the shown table    | MIDAGRI SISAP | Done        |
-| 3     | Price risk level from the variation against the previous month (developer decision 3)                    | MIDAGRI SISAP | Done        |
-| Cards | Summary card per food: the variety and market with the largest rise of the month                         | MIDAGRI SISAP | Done        |
-| All   | "Región: Todas" (URL `?region=todas`): one food in the 25 departments, largest rise first, and its CSV   | MIDAGRI SISAP | Done        |
-| Later | Lima daily chart (FrutiData)                                                                             | —             | Not started |
+| Slice | Content                                                                                                  | Sources       | Status |
+| ----- | -------------------------------------------------------------------------------------------------------- | ------------- | ------ |
+| 1     | One region (URL `?region=`): key foods by variety, wholesale and retail, last 3 months per kg, variation | MIDAGRI SISAP | Done   |
+| 2     | Filters "Alimento" and "Precio" (URL `?alimento=`, `?precio=`) and "Descargar CSV" of the shown table    | MIDAGRI SISAP | Done   |
+| 3     | Price risk level from the variation against the previous month (developer decision 3)                    | MIDAGRI SISAP | Done   |
+| Cards | Summary card per food: the variety and market with the largest rise of the month                         | MIDAGRI SISAP | Done   |
+| All   | "Región: Todas" (URL `?region=todas`): one food in the 25 departments, largest rise first, and its CSV   | MIDAGRI SISAP | Done   |
+| Lima  | "Papa en mercados mayoristas de Lima": monthly average of the daily series of three varieties            | FrutiData     | Done   |
 
 ## Decisions (developer, 2026-12-13)
 
@@ -175,6 +175,38 @@ sugiere para este reporte…</p>` (245 bytes, `__fixtures__/sisap-no-data.html`)
   2,86 per kg). All equal the raw SISAP report.
 - Differences with the canvas: "Todas" with "Todos" asks for a food instead of listing ~400 rows;
   the variation is against the previous month (decision of 2026-12-13).
+
+## Built (Lima potato chart, 2026-12-14)
+
+- Source: `GET https://frutidata.agromercado.gob.pe/api/public/cultivos/papa` (JSON, about 850 KB,
+  no charset declared, one request a day through the 24 h cache). The chart used is the one titled
+  "Precio promedio en mercados mayoristas de Lima Metropolitana (S/ kg) año 2026"; its own source
+  line says "Elaborado por DOM Agromercado. A base de SISAP - MIDAGRI". Ten varieties, one point a
+  day from 1 Jan to 14 Dec 2026 (348 days).
+- Parsing rules (`frutidata-crop-response.schema.ts`, adapter
+  `frutidata-lima-potato-wholesale-price-repository.server.ts`):
+  - Dates come as `DD/MM/YY` and, since 11 Dec, as `DD/MM/YYYY`; both are read.
+  - Prices under one sol come without the leading zero (`.93`); `null` or empty means no price.
+  - **Source error (2026-12-14):** 12 Feb 2026 is published as `12/12/26` between 11 and 13 Feb in
+    all ten varieties, so 12 Dec appears twice. A repeated date that is not between its neighbours
+    is dropped, not corrected: February is averaged over 27 days. If FrutiData fixes the label, the
+    day comes back on its own.
+  - A chart missing, a date or price in another format, or no price at all is an
+    `InvalidSourcePayloadError`; the block shows its unavailable notice.
+  - Provenance: "MIDAGRI, FrutiData (con datos de SISAP)", observed on the last day with a price,
+    kind `official`.
+- Application: `getLimaPotatoPrices` keeps Amarilla, Canchán and Blanca (the canvas varieties) in
+  the year of the latest price, averages each month over its days with a price, and gives each
+  variety its latest and its highest daily price. Kind `calculated`.
+- Presentation: `LimaPotatoPriceChart` on Precios, between the summary cards and the table (in
+  every view). One line per variety in a fixed colour (`chart-1` Amarilla, `chart-2` Canchán,
+  `chart-3` Blanca), direct labels at the line ends kept apart, a legend, a tooltip per month, the
+  current month marked "del 1 al N", a sentence on the highest daily price of the year, the monthly
+  table, and the source with the daily period. On phones the axis names every third month.
+- Real data (2026-12-14): December (1–14) amarilla S/ 4,89, canchán S/ 5,27, blanca S/ 3,11;
+  canchán July S/ 0,99 (31 days); highest canchán S/ 5,95 on 11 Dec. All equal to averaging the raw
+  JSON by hand. The fixture `frutidata-papa-2026-12-14-trimmed.json` is the recorded answer keeping
+  only 1–5 Jan and December (both date formats and the misplaced `12/12/26`).
 
 ## Manual record: fish prices (2026-12-14)
 
