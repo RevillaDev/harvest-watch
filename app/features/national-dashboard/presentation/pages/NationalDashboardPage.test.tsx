@@ -3,7 +3,7 @@ import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import type { OceanKeyFigures } from "~/features/el-nino";
-import type { LimaInflationBlock } from "~/features/prices";
+import type { LimaInflationBlock, NationalPriceRisksBlock } from "~/features/prices";
 import type { DepartmentRainfallBlock } from "~/features/weather";
 
 import { NationalDashboardPage } from "./NationalDashboardPage";
@@ -90,6 +90,36 @@ const RAINFALL: DepartmentRainfallBlock = {
   },
 };
 
+const NATIONAL_PRICE_RISKS: NationalPriceRisksBlock = {
+  status: "available",
+  data: {
+    rows: [
+      {
+        productCode: "0702",
+        foodName: "Tomate",
+        varietyName: "Tomate",
+        regionName: "Piura",
+        regionCode: "200000",
+        marketLevel: "wholesale",
+        previousPricePerKilogram: 3.87,
+        pricePerKilogram: 7.2,
+        variationPercentage: 86.1,
+        riskLevel: "very-high",
+      },
+    ],
+    previousMonth: { year: 2026, month: 11 },
+    currentMonth: { year: 2026, month: 12 },
+    regionsRead: 25,
+    regionsAsked: 25,
+    provenance: {
+      source: "MIDAGRI, SISAP",
+      observedAt: { year: 2026, month: 12, day: 13 },
+      retrievedAt: { year: 2026, month: 12, day: 14 },
+      kind: "calculated",
+    },
+  },
+};
+
 async function renderPage() {
   const Stub = createRoutesStub([
     {
@@ -99,12 +129,16 @@ async function renderPage() {
           oceanKeyFigures={OCEAN_KEY_FIGURES}
           limaInflation={LIMA_INFLATION}
           rainfall={RAINFALL}
+          nationalPriceRisks={NATIONAL_PRICE_RISKS}
         />
       ),
     },
   ]);
   render(<Stub initialEntries={["/"]} />);
-  await screen.findByRole("heading", { level: 1, name: "Panel nacional" });
+  await screen.findByRole("heading", {
+    level: 1,
+    name: "El Niño hoy: dónde llueve, qué se daña y qué sube de precio",
+  });
 }
 
 describe("NationalDashboardPage", () => {
@@ -145,5 +179,33 @@ describe("NationalDashboardPage", () => {
     expect(
       within(keyFigures).getByRole("article", { name: "Lluvia en Piura · últimos 30 días" }),
     ).toHaveTextContent("341 mm");
+  });
+
+  it("names the screen in the eyebrow line", async () => {
+    await renderPage();
+
+    expect(screen.getByText("Panel nacional · Perú")).toBeInTheDocument();
+  });
+
+  it("shows the foods at risk of rising across the regions", async () => {
+    await renderPage();
+
+    const section = screen.getByRole("region", { name: "Alimentos con riesgo de alza" });
+    const rows = within(section).getAllByRole("row");
+    expect(
+      within(rows[1])
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent),
+    ).toEqual(["TomateTomate", "Piura (mayorista)", "S/ 3,87", "S/ 7,20", "+86 %", "Muy alto"]);
+    expect(section).toHaveTextContent(
+      "Para cada alimento, la región donde más subió su precio por kg en diciembre frente a noviembre, entre 25 de 25 regiones de SISAP.",
+    );
+    expect(section).toHaveTextContent(
+      "Fuente: MIDAGRI, SISAP · 13 dic 2026 · Calculado por Harvest Watch",
+    );
+    expect(within(section).getByRole("link", { name: "Ver todos los precios" })).toHaveAttribute(
+      "href",
+      "/precios",
+    );
   });
 });
