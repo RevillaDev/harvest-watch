@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: national dashboard with the ocean key figures
+
+- `national-dashboard` slice 1 on `/` (replaces "Esta pantalla está en construcción"): Niño 1+2
+  weekly anomaly and the ONI of the latest season against the two strongest past El Niño peaks,
+  with a link to "El Niño hoy". No level chips until there is a rule.
+- `el-nino`: `getLatestOceanicNinoIndex`, `getOceanKeyFigures` and `OceanKeyFigureTiles` in its
+  public API; key figure tiles and ONI season months moved to their own files.
+- Real data, 2026-12-14: Niño 1+2 +6,4 °C; ONI SON 2026 +2,73, above 1997-98 (+2,37) and 2014-16
+  (+2,59). Browser: 1280 px light, 375 px dark.
+- Docs: `docs/features/national-dashboard.md`, feature index, inventory.
+
 ## 2026-12-14 — feat: largest price rise of each food
 
 - `prices`: cards "Mayor alza del mes por alimento" above the table: for each food, the variety and

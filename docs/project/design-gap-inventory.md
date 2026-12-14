@@ -34,15 +34,13 @@ is built.
 | Headline that states the news (e.g. "El mar frente al Perú está 6,4 °C más caliente de lo normal") | Fixed title ("El Niño hoy")                                                        | **Decision**  | Only if generated from the data with its source; needs a rule per screen.                                                                                                           |
 | Cards with a light shadow (`0 1px 2px rgb(0 0 0 / 5%)`)                                            | `shadow-xs` on every solid card                                                    | **Built**     |                                                                                                                                                                                     |
 
-## 1 · Panel nacional (`national-dashboard`, not started)
-
-The app shows "Esta pantalla está en construcción." Everything below is missing.
+## 1 · Panel nacional (`national-dashboard`, slice 1 done)
 
 | Design element                                                     | Status       | Notes                                                                          |
 | ------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------ |
 | Filters "Fecha" (hoy, 7 días, 30 días) and "Región"                | **Proposed** | URL search params, as in Precios.                                              |
-| KPI: Niño 1+2 anomaly with level chip                              | **Proposed** | Data exists (`el-nino`); the level chip needs a rule (**Decision**).           |
-| KPI: ONI with comparison to past peaks                             | **Proposed** | Data exists (`el-nino`).                                                       |
+| KPI: Niño 1+2 anomaly with level chip                              | **Built**    | Slice 1, without the level chip: it needs a rule (**Decision**).               |
+| KPI: ONI with comparison to past peaks                             | **Built**    | Slice 1: against the 2 strongest past peaks; no level chip.                    |
 | KPI: rain in a city, last 30 days vs normal                        | **Decision** | Open-Meteo (model data) is not integrated yet; which city or region?           |
 | KPI: Lima inflation, 12 months                                     | **Proposed** | BCRP API (official), not integrated.                                           |
 | Region cartogram with layers (tabs) and region detail panel        | **Decision** | Needs Open-Meteo and INDECI per region, and a tile layout for 25 departments.  |
