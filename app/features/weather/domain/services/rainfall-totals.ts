@@ -10,6 +10,12 @@ export type DailyRainfall = Readonly<{
   precipitationMillimeters: number | null;
 }>;
 
+export type DailyRainfallNormal = Readonly<{
+  month: number;
+  day: number;
+  millimeters: number;
+}>;
+
 export function findLastDayWithRainfall(days: readonly DailyRainfall[]): CalendarDate | null {
   return [...days].reverse().find((day) => day.precipitationMillimeters !== null)?.date ?? null;
 }
@@ -38,4 +44,24 @@ export function calculateMultipleOfNormal(
   normalMillimeters: number,
 ): number | null {
   return normalMillimeters === 0 ? null : rainfallMillimeters / normalMillimeters;
+}
+
+export function sumNormalRainfallBetween(
+  dailyNormals: readonly DailyRainfallNormal[],
+  from: CalendarDate,
+  until: CalendarDate,
+): number | null {
+  const normalsByMonthDay = new Map(
+    dailyNormals.map((normal) => [`${normal.month}-${normal.day}`, normal.millimeters]),
+  );
+  let total = 0;
+  for (let offset = 0; offset <= countDaysBetween(from, until); offset++) {
+    const date = addDaysToDate(from, offset);
+    const millimeters = normalsByMonthDay.get(`${date.month}-${date.day}`);
+    if (millimeters === undefined) {
+      return null;
+    }
+    total += millimeters;
+  }
+  return total;
 }

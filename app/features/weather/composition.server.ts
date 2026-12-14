@@ -6,6 +6,8 @@ import { makeGetDepartmentForecast } from "./application/use-cases/get-departmen
 import { makeGetDepartmentRainfall } from "./application/use-cases/get-department-rainfall";
 import { createOpenMeteoDailyRainfallRepository } from "./infrastructure/adapters/open-meteo-daily-rainfall-repository.server";
 import { createOpenMeteoDailyWeatherForecastRepository } from "./infrastructure/adapters/open-meteo-daily-weather-forecast-repository.server";
+import { createRecordedRainfallNormalRepository } from "./infrastructure/adapters/recorded-rainfall-normal-repository.server";
+import rainfallNormalsRecord from "./infrastructure/records/rainfall-normals-1991-2020.json";
 
 const clock = createSystemClock();
 const OPEN_METEO_CLIENT_NAME = "HarvestWatch/1.0";
@@ -28,6 +30,9 @@ const getDepartmentRainfallAsOf = makeGetDepartmentRainfall({
   dailyRainfallRepository: createOpenMeteoDailyRainfallRepository({
     httpClient: reanalysisHttpClient,
     clock,
+  }),
+  rainfallNormalRepository: createRecordedRainfallNormalRepository({
+    record: rainfallNormalsRecord,
   }),
 });
 
