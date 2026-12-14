@@ -5,7 +5,7 @@ import type { Route } from "./+types/affected-zones";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Zonas afectadas · Harvest Watch" },
+    { title: "Zonas afectadas · Monitor El Niño Perú" },
     {
       name: "description",
       content:

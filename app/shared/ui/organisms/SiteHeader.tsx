@@ -20,7 +20,7 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
           className="flex min-h-11 items-center gap-2.5 rounded-lg font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <img src="/logo.svg" alt="" width={28} height={28} />
-          Harvest Watch
+          Monitor El Niño Perú
         </Link>
         <nav aria-label="Secciones" className="flex flex-wrap gap-0.5">
           {sections.map((section) => (

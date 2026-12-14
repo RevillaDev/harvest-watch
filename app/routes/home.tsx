@@ -6,7 +6,7 @@ import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Panel nacional · Harvest Watch" },
+    { title: "Panel nacional · Monitor El Niño Perú" },
     {
       name: "description",
       content:

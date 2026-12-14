@@ -5,7 +5,7 @@ import type { Route } from "./+types/el-nino";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "El Niño hoy · Harvest Watch" },
+    { title: "El Niño hoy · Monitor El Niño Perú" },
     {
       name: "description",
       content:

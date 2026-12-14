@@ -5,7 +5,7 @@ import type { Route } from "./+types/prices";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Precios de alimentos · Harvest Watch" },
+    { title: "Precios de alimentos · Monitor El Niño Perú" },
     {
       name: "description",
       content:
