@@ -44,5 +44,13 @@ The feature owns no adapter. It composes other features through their public API
 
 - Province and district selectors (need a UBIGEO list source).
 - Daily rain and temperature charts.
-- "Qué produce y cómo le afecta" (SIEA, manual record).
 - "Recibe alertas de {región}" (alerts ADR).
+
+## Manual record: SIEA production (2026-12-14)
+
+ADR 0019. `infrastructure/records/siea-crop-production.json`, validated by
+`recorded-crop-production-repository.server.ts` (the department cannot produce more than the
+country; months 1–12). `getRegionCropProduction({ departmentCode })` calculates the national share
+from the two production figures (kind `calculated`, source "MIDAGRI, SIEA") and sorts by it. Block
+"Qué produce {región}"; empty today, so it shows "Fuente por integrar". Only the developer adds
+entries.

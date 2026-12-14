@@ -142,3 +142,10 @@ Oct | Nov | Dic` (one column per requested month, after `Anual`).
   alza".
 - Real data (SISAP Lima, 2026-12-14): papa única mayorista +79,8 % Muy alto; limón sutil +24,9 %
   Alto; cebolla roja +31,5 % Alto; tomate +6,4 % Vigilar; arroz superior +3,8 % Estable.
+
+## Manual record: fish prices (2026-12-14)
+
+ADR 0019. `infrastructure/records/fish-prices.json` (each entry names its own source and document),
+validated by `recorded-fish-price-repository.server.ts`. `getFishPrices` shows the prices of the
+latest `observedOn` (kind `official`). Block "Pescado" at the end of Precios; empty today, so it
+shows "Fuente por integrar". Only the developer adds entries.

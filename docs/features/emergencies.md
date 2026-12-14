@@ -186,3 +186,13 @@ Developer decision 4: "Zonas afectadas" also shows the CENEPRED rain risk scenar
 (the SIGRID list has none). The block comes from the `el-nino` public API
 (`RainRiskScenariosSection`, `getRainRiskScenarios`); it fails on its own without hiding the INDECI
 blocks.
+
+## Manual records: COEN season and rivers (2026-12-14)
+
+ADR 0019. `infrastructure/records/coen-season-reports.json` and `river-alerts.json`, validated by
+`recorded-coen-season-report-repository.server.ts` and `recorded-river-alert-repository.server.ts`.
+Use cases `getCurrentSeasonEmergencies` (latest report by `publishedOn`, kind `official`, source
+"COEN, {reportName}") and `getRiverAlerts` (alerts of the latest `observedOn`, red → orange →
+yellow, source "SENAMHI, Phisis"). Blocks "Temporada de lluvias actual" and "Ríos en alerta" on
+Zonas afectadas; both records are empty today, so both show "Fuente por integrar". Only the developer
+adds entries.

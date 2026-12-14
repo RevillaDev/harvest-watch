@@ -71,36 +71,36 @@ is built.
 | Emergencies by month chart and main hazards list                                  | **Built**                | Horizontal bars with the value beside each bar.                                                                  |
 | Damage by region table                                                            | **Built**                | Top 12 by hectares damaged. Column "Por lluvias intensas" (Cusco 446; the canvas says 479).                      |
 | District drill-down and "Descargar CSV"                                           | **Built**                | Slice 2. Region names link to their districts.                                                                   |
-| "Ríos en alerta"                                                                  | **Decision**             | SENAMHI Phisis has no automated endpoint validated; the canvas marks it "Fuente por integrar".                   |
-| Current season (from November)                                                    | **Decision**             | Only COEN daily PDF reports exist; needs a manual record or a source decision.                                   |
+| "Ríos en alerta"                                                                  | **Built**                | SENAMHI Phisis. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry.  |
+| Current season (from November)                                                    | **Built**                | COEN reports. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry.    |
 
 ## 4 · Precios (`prices`, slice 1 done)
 
-| Design element                                         | App today                                   | Status        | Notes                                                                                          |
-| ------------------------------------------------------ | ------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
-| Region filter                                          | Built ("Región", GET form)                  | **Built**     | The canvas also offers "Todas".                                                                |
-| Filters "Alimento" and "Precio" (mayorista, minorista) | `PriceFilterForm`, `?alimento=`, `?precio=` | **Built**     | Slice 2.                                                                                       |
-| Table with a "Región" column across regions ("Todas")  | One region at a time                        | **Planned**   | Slice 2 ("a food across regions").                                                             |
-| Variation against October                              | Against the previous month                  | **Different** | Developer decision (2026-12-13).                                                               |
-| "Riesgo" column and status chips                       | None                                        | **Built**     | Slice 3, rule of decision 3.                                                                   |
-| Summary cards per food (price, variation, level)       | "Mayor alza del mes por alimento"           | **Built**     | The variety and market with the largest rise, against the previous month, with its risk level. |
-| Lima potato chart (FrutiData daily series)             | None                                        | **Planned**   | Slice 2.                                                                                       |
-| Lemon chart with the "Piura sube antes que Lima" note  | None                                        | **Decision**  | The note is an interpretation; needs a rule or must be dropped.                                |
-| "Descargar CSV"                                        | `/precios.csv` with the shown selection     | **Built**     | Slice 2.                                                                                       |
-| "Pescado" in the food filter                           | Six key foods                               | **Decision**  | SISAP has no fish; needs another source.                                                       |
+| Design element                                         | App today                                   | Status        | Notes                                                                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region filter                                          | Built ("Región", GET form)                  | **Built**     | The canvas also offers "Todas".                                                                                                                                |
+| Filters "Alimento" and "Precio" (mayorista, minorista) | `PriceFilterForm`, `?alimento=`, `?precio=` | **Built**     | Slice 2.                                                                                                                                                       |
+| Table with a "Región" column across regions ("Todas")  | One region at a time                        | **Planned**   | Slice 2 ("a food across regions").                                                                                                                             |
+| Variation against October                              | Against the previous month                  | **Different** | Developer decision (2026-12-13).                                                                                                                               |
+| "Riesgo" column and status chips                       | None                                        | **Built**     | Slice 3, rule of decision 3.                                                                                                                                   |
+| Summary cards per food (price, variation, level)       | "Mayor alza del mes por alimento"           | **Built**     | The variety and market with the largest rise, against the previous month, with its risk level.                                                                 |
+| Lima potato chart (FrutiData daily series)             | None                                        | **Planned**   | Slice 2.                                                                                                                                                       |
+| Lemon chart with the "Piura sube antes que Lima" note  | None                                        | **Decision**  | The note is an interpretation; needs a rule or must be dropped.                                                                                                |
+| "Descargar CSV"                                        | `/precios.csv` with the shown selection     | **Built**     | Slice 2.                                                                                                                                                       |
+| "Pescado" in the food filter                           | Six key foods                               | **Built**     | Separate "Pescado" block on Precios (not in the SISAP filter). Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry. |
 
 ## 5 · Ficha regional (`region-profile`, slice 1)
 
-| Design element                                                           | Status       | Notes                                                                                                      |
-| ------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------- |
-| Region, province and district selectors                                  | **Partial**  | Region selector (25 departments by UBIGEO). Province and district need a UBIGEO list (HDX COD-AB or INEI). |
-| KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Built**    | Open-Meteo at the capital (model); INDECI emergencies and crops of the latest file (to 30 jun 2026).       |
-| 7-day forecast strip, daily rain and temperature charts                  | **Partial**  | Strip built (rain, probability, min/max temperature). Daily charts not built yet.                          |
-| "Qué produce y cómo le afecta": national share and harvest calendar      | **Decision** | MIDAGRI SIEA has no API (Power BI); the canvas itself marks these fields as pending.                       |
-| Same table: prices and variation per crop                                | **Built**    | `RegionalPriceTable` of `prices` for the region (SISAP).                                                   |
-| Same table: risk and reason                                              | **Built**    | Risk column of Precios slice 3; no "reason" text (no source states it).                                    |
-| Most affected districts                                                  | **Built**    | INDECI, sorted by affected people, with UBIGEO.                                                            |
-| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Proposed** | ADR 0018 (Proposed): feed per region first, no personal data; email or WhatsApp in later ADRs.             |
+| Design element                                                           | Status       | Notes                                                                                                                                       |
+| ------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region, province and district selectors                                  | **Partial**  | Region selector (25 departments by UBIGEO). Province and district need a UBIGEO list (HDX COD-AB or INEI).                                  |
+| KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Built**    | Open-Meteo at the capital (model); INDECI emergencies and crops of the latest file (to 30 jun 2026).                                        |
+| 7-day forecast strip, daily rain and temperature charts                  | **Partial**  | Strip built (rain, probability, min/max temperature). Daily charts not built yet.                                                           |
+| "Qué produce y cómo le afecta": national share and harvest calendar      | **Built**    | "Qué produce {región}" block, MIDAGRI SIEA. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry. |
+| Same table: prices and variation per crop                                | **Built**    | `RegionalPriceTable` of `prices` for the region (SISAP).                                                                                    |
+| Same table: risk and reason                                              | **Built**    | Risk column of Precios slice 3; no "reason" text (no source states it).                                                                     |
+| Most affected districts                                                  | **Built**    | INDECI, sorted by affected people, with UBIGEO.                                                                                             |
+| "Recibe alertas de Piura" form (email or WhatsApp)                       | **Proposed** | ADR 0018 (Proposed): feed per region first, no personal data; email or WhatsApp in later ADRs.                                              |
 
 ## Developer decisions (2026-12-14)
 

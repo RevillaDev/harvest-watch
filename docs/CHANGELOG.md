@@ -4,6 +4,13 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: manual records for SIEA, fish, COEN and rivers
+
+- `shared-ui`: `PendingSourceNotice` ("Fuente por integrar").
+- `region-profile`: "Qué produce {región}" (SIEA). `prices`: "Pescado". `emergencies`: "Temporada de
+  lluvias actual" (COEN) and "Ríos en alerta" (SENAMHI Phisis). All four records are empty and wait
+  for the developer's transcription (ADR 0019).
+
 ## 2026-12-14 — docs: manual records for sources without an API
 
 - ADR 0019 (Accepted, developer decision 7): JSON records for MIDAGRI SIEA production, fish prices,
