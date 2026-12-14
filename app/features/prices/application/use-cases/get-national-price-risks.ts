@@ -2,6 +2,11 @@ import type { CalendarDate } from "~/shared/domain/value-objects/calendar-date";
 import type { CalendarMonth } from "~/shared/domain/value-objects/calendar-month";
 import type { DataProvenance } from "~/shared/domain/value-objects/data-provenance";
 
+import {
+  earliestObservedProvenance,
+  type GetRegionalPrices,
+  readRegionalPricesInBatches,
+} from "../read-regional-prices-in-batches";
 import type { RegionalPrices, VarietyPriceRow } from "./get-regional-prices";
 
 export type RegionalPriceRise = Readonly<{
@@ -32,10 +37,7 @@ export type NationalPriceRisksBlock =
 const DEFAULT_REGIONS_AT_A_TIME = 5;
 
 type Dependencies = {
-  getRegionalPrices: (input: {
-    regionCode: string | null;
-    today: CalendarDate;
-  }) => Promise<RegionalPrices>;
+  getRegionalPrices: GetRegionalPrices;
   regionCodes: readonly string[];
   regionsAtATime?: number;
 };
@@ -50,16 +52,12 @@ export function makeGetNationalPriceRisks({
   }: {
     today: CalendarDate;
   }): Promise<NationalPriceRisksBlock> {
-    const answered: RegionalPrices[] = [];
-    for (let start = 0; start < regionCodes.length; start += regionsAtATime) {
-      const batch = regionCodes.slice(start, start + regionsAtATime);
-      const results = await Promise.allSettled(
-        batch.map((regionCode) => getRegionalPrices({ regionCode, today })),
-      );
-      for (const result of results) {
-        if (result.status === "fulfilled") answered.push(result.value);
-      }
-    }
+    const answered = await readRegionalPricesInBatches({
+      getRegionalPrices,
+      regionCodes,
+      regionsAtATime,
+      today,
+    });
 
     const [first] = answered;
     const currentMonth = first?.months.at(-1);
@@ -76,7 +74,7 @@ export function makeGetNationalPriceRisks({
         currentMonth,
         regionsRead: answered.length,
         regionsAsked: regionCodes.length,
-        provenance: { ...earliestObserved(answered), kind: "calculated" },
+        provenance: { ...earliestObservedProvenance(answered), kind: "calculated" },
       },
     };
   };
@@ -126,16 +124,4 @@ function toRise(
     variationPercentage: row.variationPercentage,
     riskLevel: row.riskLevel,
   };
-}
-
-function earliestObserved(answered: readonly RegionalPrices[]): DataProvenance {
-  return answered
-    .map((regionalPrices) => regionalPrices.provenance)
-    .reduce((earliest, provenance) =>
-      dayNumber(provenance.observedAt) < dayNumber(earliest.observedAt) ? provenance : earliest,
-    );
-}
-
-function dayNumber({ year, month, day }: CalendarDate): number {
-  return year * 10_000 + month * 100 + day;
 }
