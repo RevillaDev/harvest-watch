@@ -55,12 +55,13 @@ export function makeGetNationalPriceRisks({
     today: CalendarDate;
     departmentCode: string | null;
   }): Promise<NationalPriceRisksBlock> {
-    if (departmentCode !== null) {
-      throw new Error(`Not implemented: department ${departmentCode}`);
-    }
+    const departmentRegionCode = regionCodes.find(
+      (code) => departmentCode !== null && code === `${departmentCode}0000`,
+    );
+    const askedRegionCodes = departmentRegionCode ? [departmentRegionCode] : regionCodes;
     const answered = await readRegionalPricesInBatches({
       getRegionalPrices,
-      regionCodes,
+      regionCodes: askedRegionCodes,
       regionsAtATime,
       today,
     });
@@ -79,8 +80,8 @@ export function makeGetNationalPriceRisks({
         previousMonth,
         currentMonth,
         regionsRead: answered.length,
-        regionsAsked: regionCodes.length,
-        region: null,
+        regionsAsked: askedRegionCodes.length,
+        region: departmentRegionCode ? first.region : null,
         provenance: { ...earliestObservedProvenance(answered), kind: "calculated" },
       },
     };
