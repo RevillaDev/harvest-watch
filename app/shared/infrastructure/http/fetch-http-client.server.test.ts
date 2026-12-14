@@ -58,6 +58,45 @@ describe("createFetchHttpClient", () => {
     await expect(httpClient.getText(SOURCE_URL)).resolves.toBe("Niño");
   });
 
+  it("decodes with the fallback charset the caller gives when the source declares none", async () => {
+    const latin1Body = Uint8Array.from([
+      0x41, 0xd1, 0x4f, 0x3b, 0xc1, 0x4e, 0x43, 0x41, 0x53, 0x48,
+    ]);
+    server.use(
+      http.get(
+        SOURCE_URL,
+        () =>
+          new HttpResponse(latin1Body, {
+            headers: { "Content-Type": "application/octet-stream" },
+          }),
+      ),
+    );
+
+    const httpClient = createFetchHttpClient();
+
+    await expect(httpClient.getText(SOURCE_URL, { fallbackCharset: "iso-8859-1" })).resolves.toBe(
+      "AÑO;ÁNCASH",
+    );
+  });
+
+  it("prefers the declared charset over the fallback", async () => {
+    server.use(
+      http.get(
+        SOURCE_URL,
+        () =>
+          new HttpResponse(new TextEncoder().encode("Niño"), {
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          }),
+      ),
+    );
+
+    const httpClient = createFetchHttpClient();
+
+    await expect(httpClient.getText(SOURCE_URL, { fallbackCharset: "iso-8859-1" })).resolves.toBe(
+      "Niño",
+    );
+  });
+
   it("fails with the status and address when the source answers with an error", async () => {
     server.use(http.get(SOURCE_URL, () => new HttpResponse(null, { status: 503 })));
 

@@ -9,13 +9,15 @@ const SIX_HOURS_IN_MILLISECONDS = 6 * 60 * 60 * 1000;
 
 function createCountingSource(responses: Record<string, () => Promise<string>>) {
   const requestedUrls: string[] = [];
+  const requestOptions: unknown[] = [];
   const httpClient: HttpClient = {
-    getText(url) {
+    getText(url, options) {
       requestedUrls.push(url);
+      requestOptions.push(options);
       return responses[url]();
     },
   };
-  return { httpClient, requestedUrls };
+  return { httpClient, requestedUrls, requestOptions };
 }
 
 function createManualClock() {
@@ -78,6 +80,19 @@ describe("createCachedHttpClient", () => {
 
     expect(texts).toEqual(["weekly file", "weekly file"]);
     expect(source.requestedUrls).toEqual([WEEKLY_FILE_URL]);
+  });
+
+  it("passes the fallback charset on to the source", async () => {
+    const source = createCountingSource({ [WEEKLY_FILE_URL]: async () => "weekly file" });
+    const cachedClient = createCachedHttpClient({
+      httpClient: source.httpClient,
+      timeToLiveInMilliseconds: SIX_HOURS_IN_MILLISECONDS,
+      now: createManualClock().now,
+    });
+
+    await cachedClient.getText(WEEKLY_FILE_URL, { fallbackCharset: "iso-8859-1" });
+
+    expect(source.requestOptions).toEqual([{ fallbackCharset: "iso-8859-1" }]);
   });
 
   it("keeps each URL apart", async () => {
