@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: header search of regions and foods
+
+- `shared-ui`: `SiteSearch` (Base UI Autocomplete) in `SiteHeader`; `AppShell` takes `searchEntries`.
+- `region-profile` and `prices` expose `REGION_SEARCH_ENTRIES` and `FOOD_SEARCH_ENTRIES`; `root.tsx`
+  joins them. Districts are not searchable yet (no UBIGEO list source decided).
+
 ## 2026-12-14 — feat: rain day by day on the ficha regional
 
 - `weather`: daily values in `getDepartmentRainfall`; `DailyRainfallChart` (observed, without data,
