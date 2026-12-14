@@ -5,6 +5,8 @@ import {
   formatIsoDate,
   InvalidCalendarDateError,
   parseCalendarDate,
+  addDaysToDate,
+  moveDateToYear,
 } from "./calendar-date";
 
 describe("parseCalendarDate", () => {
@@ -38,5 +40,35 @@ describe("countDaysBetween", () => {
 describe("formatIsoDate", () => {
   it("writes the day back as YYYY-MM-DD with leading zeros", () => {
     expect(formatIsoDate(parseCalendarDate("2027-01-02"))).toBe("2027-01-02");
+  });
+});
+
+describe("addDaysToDate", () => {
+  it("moves a date forwards and backwards across months and years", () => {
+    expect(addDaysToDate({ year: 2026, month: 12, day: 7 }, -29)).toEqual({
+      year: 2026,
+      month: 11,
+      day: 8,
+    });
+    expect(addDaysToDate({ year: 2026, month: 12, day: 31 }, 1)).toEqual({
+      year: 2027,
+      month: 1,
+      day: 1,
+    });
+  });
+});
+
+describe("moveDateToYear", () => {
+  it("keeps the day of the year, using 28 February for 29 February in a common year", () => {
+    expect(moveDateToYear({ year: 2026, month: 12, day: 7 }, 1991)).toEqual({
+      year: 1991,
+      month: 12,
+      day: 7,
+    });
+    expect(moveDateToYear({ year: 2024, month: 2, day: 29 }, 1991)).toEqual({
+      year: 1991,
+      month: 2,
+      day: 28,
+    });
   });
 });
