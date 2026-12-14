@@ -39,7 +39,12 @@ const AVAILABLE: PricesScreen = {
 
 function renderPage(pricesScreen: PricesScreen) {
   const Stub = createRoutesStub([
-    { path: "/precios", Component: () => <PricesPage pricesScreen={pricesScreen} /> },
+    {
+      path: "/precios",
+      Component: () => (
+        <PricesPage pricesScreen={pricesScreen} fishPrices={{ status: "not-recorded" }} />
+      ),
+    },
   ]);
   render(<Stub initialEntries={["/precios"]} />);
 }
@@ -144,5 +149,13 @@ describe("PricesPage", () => {
         name: "Papa sube 79,8 % en Junín frente a noviembre",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("shows the fish block, pending while its source is not recorded", async () => {
+    renderPage(AVAILABLE);
+
+    expect(await screen.findByRole("region", { name: "Pescado" })).toHaveTextContent(
+      "Fuente por integrar",
+    );
   });
 });

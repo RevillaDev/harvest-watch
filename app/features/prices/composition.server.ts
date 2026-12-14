@@ -2,6 +2,7 @@ import { createSystemClock } from "~/shared/infrastructure/clock/system-clock.se
 import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http-client";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
+import { makeGetFishPrices } from "./application/use-cases/get-fish-prices";
 import { makeGetLimaInflation } from "./application/use-cases/get-lima-inflation";
 import { makeGetNationalPriceRisks } from "./application/use-cases/get-national-price-risks";
 import { makeGetPricesCsv } from "./application/use-cases/get-prices-csv";
@@ -9,7 +10,9 @@ import { makeGetPricesScreen } from "./application/use-cases/get-prices-screen";
 import { makeGetRegionalPrices } from "./application/use-cases/get-regional-prices";
 import { createBcrpLimaConsumerPriceRepository } from "./infrastructure/adapters/bcrp-lima-consumer-price-repository.server";
 import { DEPARTMENT_PRICE_REGION_CODES } from "./domain/value-objects/price-region";
+import { createRecordedFishPriceRepository } from "./infrastructure/adapters/recorded-fish-price-repository.server";
 import { createSisapRegionalPriceRepository } from "./infrastructure/adapters/sisap-regional-price-repository.server";
+import fishPriceRecord from "./infrastructure/records/fish-prices.json";
 
 const clock = createSystemClock();
 const SOURCE_FILES_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
@@ -32,6 +35,10 @@ const getNationalPriceRisksAsOf = makeGetNationalPriceRisks({
   getRegionalPrices,
   regionCodes: DEPARTMENT_PRICE_REGION_CODES,
   regionsAtATime: SISAP_REGIONS_AT_A_TIME,
+});
+
+export const getFishPrices = makeGetFishPrices({
+  fishPriceRepository: createRecordedFishPriceRepository({ record: fishPriceRecord }),
 });
 
 export function getNationalPriceRisks() {

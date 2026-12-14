@@ -3,9 +3,11 @@ import { formatDecimal } from "~/shared/lib/format-decimal";
 import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
+import type { FishPricesBlock } from "../../application/use-cases/get-fish-prices";
 import type { PricesScreen } from "../../application/use-cases/get-prices-screen";
 import { MARKET_LEVEL_SEARCH_VALUES } from "../components/market-level-search-values";
 import { PriceFilterForm } from "../components/molecules/PriceFilterForm";
+import { FishPriceTable } from "../components/organisms/FishPriceTable";
 import { LargestPriceRises } from "../components/organisms/LargestPriceRises";
 import { RegionalPriceTable } from "../components/organisms/RegionalPriceTable";
 
@@ -32,9 +34,10 @@ function describeLargestRise({ region, regionalPrices }: PricesScreen): string {
 
 type PricesPageProps = {
   pricesScreen: PricesScreen;
+  fishPrices: FishPricesBlock;
 };
 
-export function PricesPage({ pricesScreen }: PricesPageProps) {
+export function PricesPage({ pricesScreen, fishPrices }: PricesPageProps) {
   const { region, regions, foods, filters, regionalPrices } = pricesScreen;
 
   return (
@@ -78,6 +81,7 @@ export function PricesPage({ pricesScreen }: PricesPageProps) {
           message="No pudimos obtener los precios de SISAP. Vuelve a intentarlo en unos minutos."
         />
       )}
+      <FishPriceTable fishPrices={fishPrices} />
     </div>
   );
 }

@@ -14,7 +14,9 @@ import { formatDecimal } from "~/shared/lib/format-decimal";
 import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
+import type { RegionCropProductionBlock } from "../../application/use-cases/get-region-crop-production";
 import { RegionPickerForm } from "../components/molecules/RegionPickerForm";
+import { RegionCropProduction } from "../components/organisms/RegionCropProduction";
 
 type ProfileRegion = Readonly<{ code: string; name: string; priceRegionCode: string }>;
 
@@ -25,6 +27,7 @@ type RegionProfilePageProps = {
   forecast: DepartmentForecastBlock;
   regionEmergencies: RegionEmergenciesBlock;
   pricesScreen: PricesScreen;
+  cropProduction: RegionCropProductionBlock;
 };
 
 export function RegionProfilePage({
@@ -34,6 +37,7 @@ export function RegionProfilePage({
   forecast,
   regionEmergencies,
   pricesScreen,
+  cropProduction,
 }: RegionProfilePageProps) {
   const { regionalPrices } = pricesScreen;
 
@@ -72,6 +76,7 @@ export function RegionProfilePage({
           message="No pudimos obtener los precios de MIDAGRI (SISAP) para esta región. Vuelve a intentarlo en unos minutos."
         />
       )}
+      <RegionCropProduction regionName={region.name} cropProduction={cropProduction} />
       <MostAffectedDistrictsTable regionEmergencies={regionEmergencies} />
     </div>
   );

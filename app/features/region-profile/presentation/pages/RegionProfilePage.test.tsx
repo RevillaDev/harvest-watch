@@ -81,6 +81,7 @@ async function renderPage(rainfall: DepartmentRainfallBlock = RAINFALL) {
           forecast={UNAVAILABLE_FORECAST}
           regionEmergencies={UNAVAILABLE_EMERGENCIES}
           pricesScreen={PRICES}
+          cropProduction={{ status: "not-recorded" }}
         />
       ),
     },
@@ -136,5 +137,8 @@ describe("RegionProfilePage", () => {
     expect(screen.getByRole("region", { name: "Pronóstico 7 días" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Emergencias en la región" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Precios en Piura" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Qué produce Piura" })).toHaveTextContent(
+      "Fuente por integrar",
+    );
   });
 });

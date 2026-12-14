@@ -4,7 +4,11 @@ import {
 } from "~/features/emergencies/composition.server";
 import { getPricesDataDownloadedAt, getPricesScreen } from "~/features/prices/composition.server";
 import { RegionProfilePage } from "~/features/region-profile";
-import { findProfileRegion, getProfileRegions } from "~/features/region-profile/composition.server";
+import {
+  findProfileRegion,
+  getProfileRegions,
+  getRegionCropProduction,
+} from "~/features/region-profile/composition.server";
 import {
   getDepartmentForecast,
   getDepartmentRainfall,
@@ -28,11 +32,12 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const region = findProfileRegion(new URL(request.url).searchParams.get("region"));
-  const [rainfall, forecast, regionEmergencies, pricesScreen] = await Promise.all([
+  const [rainfall, forecast, regionEmergencies, pricesScreen, cropProduction] = await Promise.all([
     getDepartmentRainfall(),
     getDepartmentForecast(),
     getRegionEmergencies({ departmentCode: region.code }),
     getPricesScreen({ regionCode: region.priceRegionCode, foodCode: null, marketLevel: null }),
+    getRegionCropProduction({ departmentCode: region.code }),
   ]);
   return {
     region,
@@ -41,6 +46,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     forecast,
     regionEmergencies,
     pricesScreen,
+    cropProduction,
     dataDownloadedAt: findEarliestMoment([
       getRainfallDataDownloadedAt(),
       getForecastDataDownloadedAt(),
@@ -59,6 +65,7 @@ export default function RegionProfile({ loaderData }: Route.ComponentProps) {
       forecast={loaderData.forecast}
       regionEmergencies={loaderData.regionEmergencies}
       pricesScreen={loaderData.pricesScreen}
+      cropProduction={loaderData.cropProduction}
     />
   );
 }
