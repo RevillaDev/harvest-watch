@@ -3,14 +3,18 @@ import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
 import { makeGetLimaInflation } from "./application/use-cases/get-lima-inflation";
+import { makeGetNationalPriceRisks } from "./application/use-cases/get-national-price-risks";
 import { makeGetPricesCsv } from "./application/use-cases/get-prices-csv";
 import { makeGetPricesScreen } from "./application/use-cases/get-prices-screen";
 import { makeGetRegionalPrices } from "./application/use-cases/get-regional-prices";
 import { createBcrpLimaConsumerPriceRepository } from "./infrastructure/adapters/bcrp-lima-consumer-price-repository.server";
+import { DEPARTMENT_PRICE_REGION_CODES } from "./domain/value-objects/price-region";
 import { createSisapRegionalPriceRepository } from "./infrastructure/adapters/sisap-regional-price-repository.server";
 
 const clock = createSystemClock();
 const SOURCE_FILES_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
+// SISAP dropped most requests when asked 5 regions at a time (2026-12-14); one at a time takes ~0.2 s each.
+const SISAP_REGIONS_AT_A_TIME = 1;
 
 const httpClient = createCachedHttpClient({
   httpClient: createFetchHttpClient(),
@@ -18,11 +22,21 @@ const httpClient = createCachedHttpClient({
   now: Date.now,
 });
 
-const getPricesScreenAsOf = makeGetPricesScreen({
-  getRegionalPrices: makeGetRegionalPrices({
-    regionalPriceRepository: createSisapRegionalPriceRepository({ httpClient }),
-  }),
+const getRegionalPrices = makeGetRegionalPrices({
+  regionalPriceRepository: createSisapRegionalPriceRepository({ httpClient }),
 });
+
+const getPricesScreenAsOf = makeGetPricesScreen({ getRegionalPrices });
+
+const getNationalPriceRisksAsOf = makeGetNationalPriceRisks({
+  getRegionalPrices,
+  regionCodes: DEPARTMENT_PRICE_REGION_CODES,
+  regionsAtATime: SISAP_REGIONS_AT_A_TIME,
+});
+
+export function getNationalPriceRisks() {
+  return getNationalPriceRisksAsOf({ today: clock.today() });
+}
 
 const getPricesCsvAsOf = makeGetPricesCsv({ getPricesScreen: getPricesScreenAsOf });
 

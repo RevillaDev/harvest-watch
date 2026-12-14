@@ -6,6 +6,8 @@ import { NationalDashboardPage } from "~/features/national-dashboard";
 import {
   getLimaInflation,
   getLimaInflationDataDownloadedAt,
+  getNationalPriceRisks,
+  getPricesDataDownloadedAt,
 } from "~/features/prices/composition.server";
 import {
   getDepartmentRainfall,
@@ -27,19 +29,22 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const [oceanKeyFigures, limaInflation, rainfall] = await Promise.all([
+  const [oceanKeyFigures, limaInflation, rainfall, nationalPriceRisks] = await Promise.all([
     getOceanKeyFigures(),
     getLimaInflation(),
     getDepartmentRainfall(),
+    getNationalPriceRisks(),
   ]);
   return {
     oceanKeyFigures,
     limaInflation,
     rainfall,
+    nationalPriceRisks,
     dataDownloadedAt: findEarliestMoment([
       getElNinoDataDownloadedAt(),
       getLimaInflationDataDownloadedAt(),
       getRainfallDataDownloadedAt(),
+      getPricesDataDownloadedAt(),
     ]),
   };
 }
@@ -50,6 +55,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       oceanKeyFigures={loaderData.oceanKeyFigures}
       limaInflation={loaderData.limaInflation}
       rainfall={loaderData.rainfall}
+      nationalPriceRisks={loaderData.nationalPriceRisks}
     />
   );
 }

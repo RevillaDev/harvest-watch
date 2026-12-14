@@ -196,7 +196,14 @@ describe("NationalDashboardPage", () => {
       within(rows[1])
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["TomateTomate", "Piura (mayorista)", "S/ 3,87", "S/ 7,20", "+86 %", "Muy alto"]);
+    ).toEqual([
+      "TomateTomate",
+      "Piura (mayorista)",
+      "S/ 3,87",
+      "S/ 7,20",
+      "Sube +86 %",
+      "Muy alto",
+    ]);
     expect(section).toHaveTextContent(
       "Para cada alimento, la región donde más subió su precio por kg en diciembre frente a noviembre, entre 25 de 25 regiones de SISAP.",
     );

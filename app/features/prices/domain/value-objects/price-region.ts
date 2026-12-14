@@ -31,6 +31,10 @@ export const PRICE_REGIONS: readonly PriceRegion[] = [
   { code: "250000", name: "Ucayali" },
 ];
 
+export const DEPARTMENT_PRICE_REGION_CODES: readonly string[] = PRICE_REGIONS.map(
+  (region) => region.code,
+).filter((code) => code.endsWith("0000"));
+
 export const DEFAULT_PRICE_REGION: PriceRegion = { code: "150000", name: "Lima" };
 
 export function resolvePriceRegion(code: string | null): PriceRegion {
