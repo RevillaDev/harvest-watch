@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { formatMonthName, formatShortDate } from "~/shared/lib/format-date";
 import { formatDecimal } from "~/shared/lib/format-decimal";
+import { CsvDownloadLink } from "~/shared/ui/molecules/CsvDownloadLink";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type { FoodPricesAcrossRegions } from "../../../application/use-cases/get-food-prices-across-regions";
@@ -18,6 +19,7 @@ type FoodPricesAcrossRegionsTableProps = {
 
 export function FoodPricesAcrossRegionsTable({
   foodAcrossRegions,
+  downloadHref,
 }: FoodPricesAcrossRegionsTableProps) {
   const headingId = useId();
   const { food, months, rows, provenance } = foodAcrossRegions;
@@ -28,15 +30,18 @@ export function FoodPricesAcrossRegionsTable({
       aria-labelledby={headingId}
       className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs"
     >
-      <div className="flex max-w-3xl flex-col gap-1">
-        <h2 id={headingId} className="text-base font-semibold">
-          {title}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Promedio mensual por kilo, en soles, de la mayor a la menor variación del mes en curso
-          frente al anterior.
-        </p>
-        <p className="text-sm text-muted-foreground">{describeCoverage(foodAcrossRegions)}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex max-w-3xl flex-col gap-1">
+          <h2 id={headingId} className="text-base font-semibold">
+            {title}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Promedio mensual por kilo, en soles, de la mayor a la menor variación del mes en curso
+            frente al anterior.
+          </p>
+          <p className="text-sm text-muted-foreground">{describeCoverage(foodAcrossRegions)}</p>
+        </div>
+        {rows.length === 0 ? null : <CsvDownloadLink href={downloadHref} />}
       </div>
       {rows.length === 0 ? null : (
         <div

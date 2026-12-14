@@ -149,7 +149,12 @@ function RegionPrices({ pricesScreen }: { pricesScreen: RegionPricesScreen }) {
 function AllRegionsPrices({ pricesScreen }: { pricesScreen: AllRegionsPricesScreen }) {
   const { foods, filters, foodAcrossRegions } = pricesScreen;
   if (foodAcrossRegions.status === "available") {
-    return <FoodPricesAcrossRegionsTable foodAcrossRegions={foodAcrossRegions.data} />;
+    return (
+      <FoodPricesAcrossRegionsTable
+        foodAcrossRegions={foodAcrossRegions.data}
+        downloadHref={`/precios.csv?${allRegionsSearchParams(foodAcrossRegions.data.food.productCode, filters.marketLevel)}`}
+      />
+    );
   }
   if (foodAcrossRegions.status === "unavailable" && filters.food) {
     return (
