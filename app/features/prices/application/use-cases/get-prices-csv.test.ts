@@ -33,6 +33,7 @@ const PIURA_SCREEN: PricesScreen = {
               publishedUnit: { name: "Bolsa", kilograms: 50 },
               pricesPerKilogram: [2, 2.02, 2.5],
               variationPercentage: 23.762376,
+              riskLevel: "high",
             },
             {
               varietyCode: "061101",
@@ -41,6 +42,7 @@ const PIURA_SCREEN: PricesScreen = {
               publishedUnit: { name: "Kilogramo", kilograms: 1 },
               pricesPerKilogram: [4.19, null, 4.63],
               variationPercentage: null,
+              riskLevel: null,
             },
           ],
         },
@@ -91,9 +93,9 @@ describe("getPricesCsv", () => {
 
     expect((await csv)?.content).toBe(
       [
-        "\uFEFFRegión,Alimento,Código de variedad,Variedad,Mercado,Unidad publicada,Kg por unidad,Precio por kg 2026-10,Precio por kg 2026-11,Precio por kg 2026-12 (en curso),Variación % frente al mes anterior,Fuente,Fecha de consulta,Tipo de dato",
-        'Piura,Limón,061101,Limon sutil bolsa,Mayorista,Bolsa,50,2.00,2.02,2.50,23.76,"MIDAGRI, SISAP",2026-12-13,Calculado por Harvest Watch a partir de dato oficial',
-        'Piura,Limón,061101,"Limon sutil, ""granel""",Minorista,Kilogramo,1,4.19,,4.63,,"MIDAGRI, SISAP",2026-12-13,Calculado por Harvest Watch a partir de dato oficial',
+        "\uFEFFRegión,Alimento,Código de variedad,Variedad,Mercado,Unidad publicada,Kg por unidad,Precio por kg 2026-10,Precio por kg 2026-11,Precio por kg 2026-12 (en curso),Variación % frente al mes anterior,Riesgo de alza,Fuente,Fecha de consulta,Tipo de dato",
+        'Piura,Limón,061101,Limon sutil bolsa,Mayorista,Bolsa,50,2.00,2.02,2.50,23.76,Alto,"MIDAGRI, SISAP",2026-12-13,Calculado por Harvest Watch a partir de dato oficial',
+        'Piura,Limón,061101,"Limon sutil, ""granel""",Minorista,Kilogramo,1,4.19,,4.63,,,"MIDAGRI, SISAP",2026-12-13,Calculado por Harvest Watch a partir de dato oficial',
         "",
       ].join("\r\n"),
     );

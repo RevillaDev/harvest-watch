@@ -31,6 +31,7 @@ function renderRises() {
           marketLevel: "wholesale",
           pricePerKilogram: 4.71,
           variationPercentage: 79.77,
+          riskLevel: "very-high",
         },
         {
           productCode: "0228",
@@ -39,6 +40,7 @@ function renderRises() {
           marketLevel: "retail",
           pricePerKilogram: 5.84,
           variationPercentage: -0.51,
+          riskLevel: "stable",
         },
       ]}
     />,
@@ -67,6 +69,8 @@ describe("LargestPriceRises", () => {
     expect(potato).toHaveTextContent("Sube +80 % frente a noviembre");
     expect(tomato).toHaveTextContent("Tomate · minorista");
     expect(tomato).toHaveTextContent("Baja −1 % frente a noviembre");
+    expect(within(potato).getByText("Muy alto")).toBeVisible();
+    expect(within(tomato).getByText("Estable")).toBeVisible();
   });
 
   it("says the figures are calculated from SISAP, with their date", () => {
