@@ -1,5 +1,6 @@
 import { getOceanKeyFigures } from "~/features/el-nino/composition.server";
 import { NationalDashboardPage } from "~/features/national-dashboard";
+import { getLimaInflation } from "~/features/prices/composition.server";
 
 import type { Route } from "./+types/home";
 
@@ -15,9 +16,18 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  return { oceanKeyFigures: await getOceanKeyFigures() };
+  const [oceanKeyFigures, limaInflation] = await Promise.all([
+    getOceanKeyFigures(),
+    getLimaInflation(),
+  ]);
+  return { oceanKeyFigures, limaInflation };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  return <NationalDashboardPage oceanKeyFigures={loaderData.oceanKeyFigures} />;
+  return (
+    <NationalDashboardPage
+      oceanKeyFigures={loaderData.oceanKeyFigures}
+      limaInflation={loaderData.limaInflation}
+    />
+  );
 }

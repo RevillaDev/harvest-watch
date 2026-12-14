@@ -27,6 +27,7 @@ const DATA_SOURCES = [
   "INDECI",
   "MIDAGRI (SISAP)",
   "CENEPRED (SIGRID)",
+  "BCRP",
 ] as const;
 
 export async function loader() {
