@@ -1,16 +1,80 @@
 import { render, screen, within } from "@testing-library/react";
+import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
+import type { AffectedZonesBlock } from "../../application/use-cases/get-affected-zones";
 import { AFFECTED_ZONES_2026_I } from "../affected-zones.fixture";
 import { AffectedZonesPage } from "./AffectedZonesPage";
 
 const SOURCE_LINE =
   "Fuente: INDECI, datos abiertos · 1 ene – 30 jun 2026 · Calculado por Harvest Watch";
 
-function renderPage() {
-  render(
-    <AffectedZonesPage affectedZones={{ status: "available", data: AFFECTED_ZONES_2026_I }} />,
-  );
+const AVAILABLE: AffectedZonesBlock = { status: "available", data: AFFECTED_ZONES_2026_I };
+
+const CUSCO_FLOODS_DATA = {
+  ...AFFECTED_ZONES_2026_I,
+  filters: {
+    hazardType: {
+      code: "inundacion",
+      label: "Inundación",
+      coveredHazards: ["Inundación por desborde de canales", "Inundación por desborde de rio"],
+    },
+    region: { code: "cusco", name: "Cusco" },
+  },
+  selectedRegion: {
+    name: "Cusco",
+    districtCount: 9,
+    mostDamagedDistricts: [
+      {
+        districtUbigeo: "080401",
+        province: "Calca",
+        district: "Calca",
+        emergencies: 2,
+        heavyRainEmergencies: 0,
+        affectedPeople: 192,
+        homelessPeople: 0,
+        cropHectaresDestroyed: 0,
+        cropHectaresDamaged: 1250.5,
+        roadKilometersDamaged: 0.25,
+      },
+      {
+        districtUbigeo: "080606",
+        province: "Canchis",
+        district: "San Pablo",
+        emergencies: 1,
+        heavyRainEmergencies: 0,
+        affectedPeople: 0,
+        homelessPeople: 0,
+        cropHectaresDestroyed: 0,
+        cropHectaresDamaged: 0,
+        roadKilometersDamaged: 0,
+      },
+    ],
+  },
+} satisfies Extract<AffectedZonesBlock, { status: "available" }>["data"];
+
+const CUSCO_FLOODS: AffectedZonesBlock = { status: "available", data: CUSCO_FLOODS_DATA };
+
+async function renderPage(affectedZones: AffectedZonesBlock = AVAILABLE) {
+  const Stub = createRoutesStub([
+    {
+      path: "/zonas-afectadas",
+      Component: () => <AffectedZonesPage affectedZones={affectedZones} />,
+    },
+  ]);
+  render(<Stub initialEntries={["/zonas-afectadas"]} />);
+  await screen.findByRole("heading", { level: 1, name: "Zonas afectadas" });
+}
+
+function withCuscoFloods(
+  changes: Partial<Extract<AffectedZonesBlock, { status: "available" }>["data"]>,
+): AffectedZonesBlock {
+  return { status: "available", data: { ...CUSCO_FLOODS_DATA, ...changes } };
+}
+
+function selectedOptionOf(name: string) {
+  const select = screen.getByRole("combobox", { name });
+  return within(select).getByRole("option", { selected: true }).textContent;
 }
 
 function tile(name: string) {
@@ -18,8 +82,8 @@ function tile(name: string) {
 }
 
 describe("AffectedZonesPage", () => {
-  it("says until which day INDECI's open data goes", () => {
-    renderPage();
+  it("says until which day INDECI's open data goes", async () => {
+    await renderPage();
 
     expect(screen.getByRole("heading", { level: 1, name: "Zonas afectadas" })).toBeVisible();
     expect(screen.getByRole("note")).toHaveTextContent(
@@ -27,8 +91,8 @@ describe("AffectedZonesPage", () => {
     );
   });
 
-  it("shows the national totals with thousands separated, each with its source", () => {
-    renderPage();
+  it("shows the national totals with thousands separated, each with its source", async () => {
+    await renderPage();
 
     expect(within(tile("Emergencias registradas")).getByText("9 352")).toBeInTheDocument();
     expect(within(tile("Hectáreas de cultivo dañadas")).getByText("62 433 ha")).toBeInTheDocument();
@@ -37,8 +101,8 @@ describe("AffectedZonesPage", () => {
     expect(tile("Fallecidos")).toHaveTextContent(SOURCE_LINE);
   });
 
-  it("counts the emergencies of each month", () => {
-    renderPage();
+  it("counts the emergencies of each month", async () => {
+    await renderPage();
 
     expect(
       within(screen.getByRole("list", { name: "Emergencias por mes" }))
@@ -47,8 +111,8 @@ describe("AffectedZonesPage", () => {
     ).toEqual(["Enero1\u00a0848", "Febrero2\u00a0498", "Marzo2\u00a0629"]);
   });
 
-  it("lists the main hazards", () => {
-    renderPage();
+  it("lists the main hazards", async () => {
+    await renderPage();
 
     expect(
       within(screen.getByRole("list", { name: "Principales peligros" }))
@@ -57,8 +121,8 @@ describe("AffectedZonesPage", () => {
     ).toEqual(["Lluvias intensas5\u00a0510", "Incendios urbanos904"]);
   });
 
-  it("shows the damage of the most affected regions in a table", () => {
-    renderPage();
+  it("shows the damage of the most affected regions in a table", async () => {
+    await renderPage();
 
     const table = screen.getByRole("table", { name: "Daños por región" });
     expect(
@@ -86,8 +150,143 @@ describe("AffectedZonesPage", () => {
     );
   });
 
-  it("says the totals could not be obtained when INDECI fails", () => {
-    render(<AffectedZonesPage affectedZones={{ status: "unavailable" }} />);
+  it("lets the reader choose a hazard type and a region to see its districts", async () => {
+    await renderPage();
+
+    const form = await screen.findByRole("search", { name: "Filtrar emergencias" });
+    expect(
+      within(within(form).getByRole("combobox", { name: "Tipo de peligro" }))
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Todos", "Lluvias intensas", "Inundación"]);
+    expect(
+      within(within(form).getByRole("combobox", { name: "Ver distritos de" }))
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Ninguna región", "Cusco", "Puno"]);
+    expect(selectedOptionOf("Tipo de peligro")).toBe("Todos");
+    expect(within(form).getByRole("button", { name: "Ver emergencias" })).toBeVisible();
+  });
+
+  it("links each region of the table to its districts", async () => {
+    await renderPage();
+
+    const table = await screen.findByRole("table", { name: "Daños por región" });
+    expect(within(table).getByRole("link", { name: "Cusco" })).toHaveAttribute(
+      "href",
+      "/zonas-afectadas?region=cusco",
+    );
+  });
+
+  it("downloads every region as CSV", async () => {
+    await renderPage();
+
+    expect(await screen.findByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      "/zonas-afectadas.csv",
+    );
+  });
+
+  it("says which INDECI types the chosen hazard type covers and keeps the choices", async () => {
+    await renderPage(CUSCO_FLOODS);
+
+    expect(
+      await screen.findByText(
+        "Solo emergencias de tipo Inundación. Incluye estos tipos de INDECI: Inundación por desborde de canales y Inundación por desborde de rio.",
+      ),
+    ).toBeVisible();
+    expect(selectedOptionOf("Tipo de peligro")).toBe("Inundación");
+    expect(selectedOptionOf("Ver distritos de")).toBe("Cusco");
+    expect(screen.getByRole("link", { name: "Puno" })).toHaveAttribute(
+      "href",
+      "/zonas-afectadas?peligro=inundacion&region=puno",
+    );
+    expect(screen.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      "/zonas-afectadas.csv?peligro=inundacion&region=cusco",
+    );
+  });
+
+  it("shows the most damaged districts of the chosen region", async () => {
+    await renderPage(CUSCO_FLOODS);
+
+    const districts = await screen.findByRole("region", { name: "Distritos de Cusco" });
+    expect(districts).toHaveTextContent(
+      "Los 2 distritos con más hectáreas de cultivo dañadas, de 9 con emergencias.",
+    );
+    const table = within(districts).getByRole("table", { name: "Distritos de Cusco" });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual([
+      "Distrito",
+      "Provincia",
+      "Emergencias",
+      "Por lluvias intensas",
+      "Afectados",
+      "Damnificados",
+      "Ha destruidas",
+      "Ha dañadas",
+      "Vías dañadas (km)",
+    ]);
+    expect(
+      within(within(table).getByRole("row", { name: /Calca/ }))
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Calca", "2", "0", "192", "0", "0", "1\u00a0251", "0,3"]);
+    expect(districts).toHaveTextContent(
+      "Fuente: INDECI, datos abiertos · 1 ene – 30 jun 2026 · Calculado por Harvest Watch",
+    );
+  });
+
+  it.each([
+    [9, 9, "Los 9 distritos con emergencias, ordenados por hectáreas de cultivo dañadas."],
+    [1, 1, "El único distrito con emergencias."],
+    [
+      0,
+      0,
+      "INDECI no registra emergencias de tipo Inundación en Cusco entre el 1 ene y el 30 jun 2026.",
+    ],
+  ])("describes the %i districts shown out of %i", async (shownCount, districtCount, sentence) => {
+    await renderPage(
+      withCuscoFloods({
+        selectedRegion: {
+          name: "Cusco",
+          districtCount,
+          mostDamagedDistricts: Array.from({ length: shownCount }, (_, index) => ({
+            ...CUSCO_FLOODS_DATA.selectedRegion.mostDamagedDistricts[0],
+            districtUbigeo: `0804${String(index).padStart(2, "0")}`,
+          })),
+        },
+      }),
+    );
+
+    expect(screen.getByRole("region", { name: "Distritos de Cusco" })).toHaveTextContent(sentence);
+  });
+
+  it.each([
+    [
+      [AFFECTED_ZONES_2026_I.mostDamagedDepartments[0]],
+      1,
+      "La única región con emergencias de tipo Inundación.",
+    ],
+    [
+      AFFECTED_ZONES_2026_I.mostDamagedDepartments,
+      2,
+      "Las 2 regiones con emergencias de tipo Inundación, ordenadas por hectáreas de cultivo dañadas.",
+    ],
+    [[], 0, "INDECI no registra emergencias de tipo Inundación entre el 1 ene y el 30 jun 2026."],
+  ])("describes the regions shown when there are %#", async (shown, departmentCount, sentence) => {
+    await renderPage(
+      withCuscoFloods({ mostDamagedDepartments: shown, departmentCount, selectedRegion: null }),
+    );
+
+    expect(screen.getByRole("region", { name: "Daños por región" })).toHaveTextContent(sentence);
+  });
+
+  it("says the totals could not be obtained when INDECI fails", async () => {
+    await renderPage({ status: "unavailable" });
 
     expect(
       screen.getByRole("region", { name: "Emergencias registradas por INDECI" }),
