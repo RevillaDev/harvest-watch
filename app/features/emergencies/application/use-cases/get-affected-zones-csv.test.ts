@@ -69,14 +69,42 @@ const SOURCE_FIELDS = [
   "Calculado por Harvest Watch a partir de dato oficial",
 ];
 
+const HISTORY: PublishedEmergencyRecords = {
+  records: [
+    emergency({
+      occurredOn: { year: 2003, month: 2, day: 11 },
+      hazard: "Lluvia intensa",
+      hazardCatalogue: "grouped",
+      cropHectaresAffected: 8,
+    }),
+    emergency({ occurredOn: { year: 2025, month: 12, day: 31 }, hazardCatalogue: "grouped" }),
+  ],
+  provenance: {
+    source: "INDECI, datos abiertos",
+    observedAt: { year: 2025, month: 12, day: 31 },
+    retrievedAt: TODAY,
+    kind: "official",
+  },
+};
+
 function getCsv(
-  selection: { hazardCode: string | null; regionCode: string | null },
+  selection: { periodCode?: string | null; hazardCode: string | null; regionCode: string | null },
   fetchEmergencyRecords: () => Promise<PublishedEmergencyRecords> = async () => PUBLISHED,
 ) {
-  return makeGetAffectedZonesCsv({ emergencyRecordRepository: { fetchEmergencyRecords } })({
-    ...selection,
-    today: TODAY,
-  });
+  return makeGetAffectedZonesCsv({
+    datasets: [
+      {
+        code: "2026-i",
+        label: "Ene–jun 2026",
+        emergencyRecordRepository: { fetchEmergencyRecords },
+      },
+      {
+        code: "2003-2025",
+        label: "2003–2025",
+        emergencyRecordRepository: { fetchEmergencyRecords: async () => HISTORY },
+      },
+    ],
+  })({ periodCode: null, ...selection, today: TODAY });
 }
 
 function rowsOf(content: string): string[][] {
@@ -146,6 +174,28 @@ describe("getAffectedZonesCsv", () => {
         "Inundación",
         ...SOURCE_FIELDS,
       ],
+    ]);
+  });
+
+  it("names the period in the file and its rows when it is not the latest file", async () => {
+    const csv = await getCsv({ periodCode: "2003-2025", hazardCode: null, regionCode: null });
+
+    expect(csv?.fileName).toBe("zonas-afectadas-peru-2003-2025-2026-12-13.csv");
+    expect(rowsOf(csv?.content ?? "")[1]).toEqual([
+      "Cusco",
+      "2",
+      "1",
+      "0",
+      "0",
+      "0",
+      "8",
+      "0",
+      "Todos",
+      "2003-02-11",
+      "2025-12-31",
+      "INDECI, datos abiertos",
+      "2026-12-13",
+      "Calculado por Harvest Watch a partir de dato oficial",
     ]);
   });
 

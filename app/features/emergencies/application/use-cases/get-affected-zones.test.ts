@@ -76,25 +76,64 @@ const PUBLISHED: PublishedEmergencyRecords = {
   },
 };
 
-const NO_SELECTION = { hazardCode: null, regionCode: null };
+const HISTORY: PublishedEmergencyRecords = {
+  records: [
+    emergency({
+      occurredOn: { year: 2003, month: 2, day: 11 },
+      hazard: "Lluvia intensa",
+      hazardCatalogue: "grouped",
+      cropHectaresAffected: 8,
+    }),
+    emergency({
+      occurredOn: { year: 2005, month: 7, day: 1 },
+      department: "Puno",
+      hazard: "Bajas temperaturas",
+      hazardCatalogue: "grouped",
+      cropHectaresAffected: 50,
+    }),
+  ],
+  provenance: {
+    source: "INDECI, datos abiertos",
+    observedAt: { year: 2005, month: 7, day: 1 },
+    retrievedAt: TODAY,
+    kind: "official",
+  },
+};
+
+type Selection = {
+  periodCode: string | null;
+  hazardCode: string | null;
+  regionCode: string | null;
+};
+
+const NO_SELECTION: Selection = { periodCode: null, hazardCode: null, regionCode: null };
 
 async function affectedZonesFor(
-  selection: { hazardCode: string | null; regionCode: string | null },
+  selection: Partial<Selection>,
   fetchEmergencyRecords: () => Promise<PublishedEmergencyRecords> = async () => PUBLISHED,
+  fetchHistory: () => Promise<PublishedEmergencyRecords> = async () => HISTORY,
 ) {
   const affectedZones = await makeGetAffectedZones({
-    emergencyRecordRepository: { fetchEmergencyRecords },
+    datasets: [
+      {
+        code: "2026-i",
+        label: "Ene–jun 2026",
+        emergencyRecordRepository: { fetchEmergencyRecords },
+      },
+      {
+        code: "2003-2025",
+        label: "2003–2025",
+        emergencyRecordRepository: { fetchEmergencyRecords: fetchHistory },
+      },
+    ],
     mainHazardCount: 2,
     mostDamagedDepartmentCount: 3,
     mostDamagedDistrictCount: 1,
-  })(selection);
+  })({ ...NO_SELECTION, ...selection });
   return affectedZones;
 }
 
-async function availableAffectedZonesFor(selection: {
-  hazardCode: string | null;
-  regionCode: string | null;
-}) {
+async function availableAffectedZonesFor(selection: Partial<Selection>) {
   const affectedZones = await affectedZonesFor(selection);
   if (affectedZones.status !== "available") {
     throw new Error("expected the affected zones");
@@ -159,11 +198,15 @@ describe("getAffectedZones", () => {
       from: { year: 2026, month: 1, day: 2 },
       until: { year: 2026, month: 6, day: 30 },
     });
-    expect(affectedZones.monthly.map(({ emergencies }) => emergencies)).toEqual([0, 0, 2, 0, 0, 0]);
+    expect(affectedZones.timeline.unit).toBe("month");
+    expect(affectedZones.timeline.points.map(({ emergencies }) => emergencies)).toEqual([
+      0, 0, 2, 0, 0, 0,
+    ]);
     expect(affectedZones.filters.hazardType).toEqual({
       code: "inundacion",
       label: "Inundación",
       coveredHazards: ["Inundación por desborde de canales", "Inundación por desborde de rio"],
+      isRecordedInPeriod: true,
     });
   });
 
@@ -202,6 +245,55 @@ describe("getAffectedZones", () => {
     expect(affectedZones.selectedRegion).toBeNull();
   });
 
+  it("offers the periods and uses the first one when none or an unknown one is chosen", async () => {
+    const affectedZones = await availableAffectedZonesFor({ periodCode: "1990" });
+
+    expect(affectedZones.periods).toEqual([
+      { code: "2026-i", label: "Ene–jun 2026" },
+      { code: "2003-2025", label: "2003–2025" },
+    ]);
+    expect(affectedZones.filters.period).toEqual({ code: "2026-i", label: "Ene–jun 2026" });
+    expect(affectedZones.totals.emergencies).toBe(6);
+  });
+
+  it("reads only the history file for 2003–2025 and counts it per year", async () => {
+    const affectedZones = await affectedZonesFor({ periodCode: "2003-2025" }, () =>
+      Promise.reject(new Error("the semester file must not be read")),
+    );
+
+    if (affectedZones.status !== "available") {
+      throw new Error("expected the affected zones");
+    }
+    expect(affectedZones.data.filters.period).toEqual({ code: "2003-2025", label: "2003–2025" });
+    expect(affectedZones.data.timeline).toEqual({
+      unit: "year",
+      points: [
+        { year: 2003, emergencies: 1 },
+        { year: 2004, emergencies: 0 },
+        { year: 2005, emergencies: 1 },
+      ],
+    });
+    expect(affectedZones.data.mostDamagedDepartments[1]).toMatchObject({
+      department: "Cusco",
+      heavyRainEmergencies: 1,
+    });
+  });
+
+  it("says Helada is not recorded in 2003–2025 and counts nothing for it", async () => {
+    const affectedZones = await availableAffectedZonesFor({
+      periodCode: "2003-2025",
+      hazardCode: "helada",
+    });
+
+    expect(affectedZones.filters.hazardType).toEqual({
+      code: "helada",
+      label: "Helada",
+      coveredHazards: [],
+      isRecordedInPeriod: false,
+    });
+    expect(affectedZones.totals.emergencies).toBe(0);
+  });
+
   it("labels the sums as calculated from INDECI's records, dated by the last record", async () => {
     expect(await affectedZonesFor(NO_SELECTION)).toMatchObject({
       status: "available",
@@ -217,8 +309,8 @@ describe("getAffectedZones", () => {
   });
 
   it("is unavailable, instead of failing the screen, when INDECI cannot be read", async () => {
-    expect(
-      await affectedZonesFor(NO_SELECTION, () => Promise.reject(new Error("timeout"))),
-    ).toEqual({ status: "unavailable" });
+    expect(await affectedZonesFor({}, () => Promise.reject(new Error("timeout")))).toEqual({
+      status: "unavailable",
+    });
   });
 });
