@@ -7,6 +7,10 @@ import {
   getLimaInflation,
   getLimaInflationDataDownloadedAt,
 } from "~/features/prices/composition.server";
+import {
+  getDepartmentRainfall,
+  getRainfallDataDownloadedAt,
+} from "~/features/weather/composition.server";
 import { findEarliestMoment } from "~/shared/lib/earliest-moment";
 
 import type { Route } from "./+types/home";
@@ -23,16 +27,19 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const [oceanKeyFigures, limaInflation] = await Promise.all([
+  const [oceanKeyFigures, limaInflation, rainfall] = await Promise.all([
     getOceanKeyFigures(),
     getLimaInflation(),
+    getDepartmentRainfall(),
   ]);
   return {
     oceanKeyFigures,
     limaInflation,
+    rainfall,
     dataDownloadedAt: findEarliestMoment([
       getElNinoDataDownloadedAt(),
       getLimaInflationDataDownloadedAt(),
+      getRainfallDataDownloadedAt(),
     ]),
   };
 }
@@ -42,6 +49,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <NationalDashboardPage
       oceanKeyFigures={loaderData.oceanKeyFigures}
       limaInflation={loaderData.limaInflation}
+      rainfall={loaderData.rainfall}
     />
   );
 }

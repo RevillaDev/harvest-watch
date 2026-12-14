@@ -29,6 +29,7 @@ const DATA_SOURCES = [
   "MIDAGRI (SISAP)",
   "CENEPRED (SIGRID)",
   "BCRP",
+  "Open-Meteo (CC BY 4.0)",
 ] as const;
 
 export async function loader() {

@@ -1,0 +1,9 @@
+export type {
+  DepartmentForecastBlock,
+  DepartmentForecastSummary,
+} from "./application/use-cases/get-department-forecast";
+export type {
+  DepartmentRainfallBlock,
+  DepartmentRainfallSummary,
+} from "./application/use-cases/get-department-rainfall";
+export { RainfallKeyFigureTile } from "./presentation/components/organisms/RainfallKeyFigureTile";

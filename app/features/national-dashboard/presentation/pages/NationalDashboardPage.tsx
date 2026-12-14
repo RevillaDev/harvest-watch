@@ -3,15 +3,18 @@ import { Link } from "react-router";
 
 import { type OceanKeyFigures, OceanKeyFigureTiles } from "~/features/el-nino";
 import { type LimaInflationBlock, LimaInflationTile } from "~/features/prices";
+import { type DepartmentRainfallBlock, RainfallKeyFigureTile } from "~/features/weather";
 
 type NationalDashboardPageProps = {
   oceanKeyFigures: OceanKeyFigures;
   limaInflation: LimaInflationBlock;
+  rainfall: DepartmentRainfallBlock;
 };
 
 export function NationalDashboardPage({
   oceanKeyFigures,
   limaInflation,
+  rainfall,
 }: NationalDashboardPageProps) {
   return (
     <div className="flex flex-col gap-6">
@@ -25,6 +28,7 @@ export function NationalDashboardPage({
       <section aria-label="Indicadores clave" className="flex flex-col gap-3">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <OceanKeyFigureTiles oceanKeyFigures={oceanKeyFigures} />
+          <RainfallKeyFigureTile rainfall={rainfall} />
           <LimaInflationTile limaInflation={limaInflation} />
         </div>
         <Link
