@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: price risk level
+
+- `prices` slice 3: "Riesgo" column, risk chip on each summary card and "Riesgo de alza" in the CSV,
+  from the variation against the previous month (Muy alto ≥ +50 %, Alto ≥ +20 %, Vigilar ≥ +5 %,
+  Estable below). Domain `classifyPriceRisk`; `PriceRiskChip`.
+- Real data, SISAP Lima 2026-12-14: papa +79,8 % Muy alto, limón +24,9 % Alto, tomate +6,4 %
+  Vigilar, arroz +3,8 % Estable.
+- Docs: `docs/features/prices.md`, inventory.
+
 ## 2026-12-14 — feat: product name, level labels, headlines and update date
 
 - Developer decisions recorded in `docs/project/design-gap-inventory.md` (all 8 open decisions).
