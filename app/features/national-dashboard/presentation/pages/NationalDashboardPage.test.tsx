@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
@@ -6,6 +7,7 @@ import type { OceanKeyFigures } from "~/features/el-nino";
 import type { LimaInflationBlock, NationalPriceRisksBlock } from "~/features/prices";
 import type { DepartmentRainfallBlock } from "~/features/weather";
 
+import type { DashboardFilters } from "../../application/read-dashboard-filters";
 import { NationalDashboardPage } from "./NationalDashboardPage";
 
 const NOAA = {
@@ -122,12 +124,15 @@ const NATIONAL_PRICE_RISKS: NationalPriceRisksBlock = {
   },
 };
 
-async function renderPage() {
+const WHOLE_COUNTRY: DashboardFilters = { departmentCode: null, rainPeriod: "next-7-days" };
+
+async function renderPage(filters: DashboardFilters = WHOLE_COUNTRY) {
   const Stub = createRoutesStub([
     {
       path: "/",
       Component: () => (
         <NationalDashboardPage
+          filters={filters}
           oceanKeyFigures={OCEAN_KEY_FIGURES}
           limaInflation={LIMA_INFLATION}
           rainfall={RAINFALL}
@@ -146,6 +151,39 @@ async function renderPage() {
 }
 
 describe("NationalDashboardPage", () => {
+  it("offers the region and rain period filters, with the whole country by default", async () => {
+    await renderPage();
+
+    const form = screen.getByRole("search", { name: "Filtrar el panel" });
+    const region = within(form).getByRole("combobox", { name: "Región" });
+    expect(region).toHaveValue("");
+    expect(within(region).getByRole("option", { name: "Todo el Perú" })).toBeInTheDocument();
+    expect(within(region).getAllByRole("option")).toHaveLength(26);
+    const period = within(form).getByRole("combobox", { name: "Fecha" });
+    expect(period).toHaveValue("7-dias");
+    expect(
+      within(period)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Hoy (pronóstico)", "Próximos 7 días (pronóstico)", "Últimos 30 días (estimación)"]);
+    expect(form).toHaveTextContent(
+      "«Fecha» cambia la lluvia del mapa y del resumen. Los demás bloques indican su propio periodo.",
+    );
+  });
+
+  it("shows the chosen filters and sends them in the address", async () => {
+    const user = userEvent.setup();
+    await renderPage({ departmentCode: "20", rainPeriod: "last-30-days" });
+
+    const form = screen.getByRole("search", { name: "Filtrar el panel" });
+    expect(within(form).getByRole("combobox", { name: "Región" })).toHaveValue("20");
+    expect(within(form).getByRole("combobox", { name: "Fecha" })).toHaveValue("30-dias");
+    expect(screen.getByRole("tab", { name: "Lluvia 30 días" })).toBeInTheDocument();
+
+    await user.selectOptions(within(form).getByRole("combobox", { name: "Fecha" }), "hoy");
+    expect(within(form).getByRole("button", { name: "Aplicar" })).toHaveAttribute("type", "submit");
+  });
+
   it("shows the map by region", async () => {
     await renderPage();
 

@@ -16,9 +16,11 @@ import {
 } from "~/features/weather";
 import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 
+import type { DashboardFilters } from "../../application/read-dashboard-filters";
 import { RegionTileMap } from "../components/organisms/RegionTileMap";
 
 type NationalDashboardPageProps = {
+  filters: DashboardFilters;
   oceanKeyFigures: OceanKeyFigures;
   limaInflation: LimaInflationBlock;
   rainfall: DepartmentRainfallBlock;
@@ -28,6 +30,7 @@ type NationalDashboardPageProps = {
 };
 
 export function NationalDashboardPage({
+  filters,
   oceanKeyFigures,
   limaInflation,
   rainfall,
@@ -64,8 +67,8 @@ export function NationalDashboardPage({
         forecast={forecast}
         emergencies={departmentEmergencies}
         rainfall={rainfall}
-        rainPeriod="next-7-days"
-        focusedDepartmentCode={null}
+        rainPeriod={filters.rainPeriod}
+        focusedDepartmentCode={filters.departmentCode}
       />
       <NationalPriceRiskTable nationalPriceRisks={nationalPriceRisks} />
     </div>
