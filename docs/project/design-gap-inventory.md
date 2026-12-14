@@ -23,7 +23,7 @@ is built.
 | Design element                                                                                     | App today                                                                          | Status        | Notes                                                                                                                                                                               |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Brand "Monitor El Niño Perú"                                                                       | "Harvest Watch"                                                                    | **Decision**  | The product name in `docs/project/overview.md` is Harvest Watch. Confirm which one ships.                                                                                           |
-| Menu with 5 sections (adds "Zonas afectadas", "Ficha regional")                                    | 3 sections                                                                         | **Planned**   | Each item arrives with its screen.                                                                                                                                                  |
+| Menu with 5 sections (adds "Zonas afectadas", "Ficha regional")                                    | 4 sections ("Zonas afectadas" added)                                               | **Planned**   | "Ficha regional" arrives with its screen.                                                                                                                                           |
 | Search "Buscar región, distrito o alimento"                                                        | None                                                                               | **Decision**  | Needs a search index over regions, districts (UBIGEO) and foods; no feature owns it.                                                                                                |
 | Light/dark switch button                                                                           | Theme follows the system                                                           | **Different** | ADR 0014: the switch only exists in the canvas; a toggle needs a new ADR.                                                                                                           |
 | "Configurar alertas" button                                                                        | None                                                                               | **Decision**  | Alerts need a backend, sending (mail/WhatsApp) and personal data handling.                                                                                                          |
@@ -62,16 +62,17 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 | "Impacto esperado por zona": typical-pattern table with a level per zone   | "Zonas en riesgo por lluvias según CENEPRED" card                        | **Different** | Developer decision (2026-12-13): CENEPRED scenarios instead of the research pattern.                                                        |
 | —                                                                          | CENEPRED card lives here; the canvas puts scenarios in "Zonas afectadas" | **Decision**  | Keep it here, move it, or show it in both when that screen exists.                                                                          |
 
-## 3 · Zonas afectadas (`emergencies`, not started)
+## 3 · Zonas afectadas (`emergencies`, slice 1 done)
 
 | Design element                                                                    | Status       | Notes                                                                                          |
 | --------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------- |
 | Filters "Tipo de peligro" and "Periodo"                                           | **Proposed** |                                                                                                |
-| KPIs: emergencies, crop hectares damaged, people left homeless, deaths            | **Proposed** | INDECI open data, official, to 30 jun 2026 (lags a semester).                                  |
-| Note that INDECI data stops at 30 jun 2026                                        | **Proposed** | Required by the stale-data rule.                                                               |
+| KPIs: emergencies, crop hectares damaged, people left homeless, deaths            | **Built**    | INDECI open data, sums `calculated`, to 30 jun 2026 (lags a semester).                         |
+| Note that INDECI data stops at 30 jun 2026                                        | **Built**    | The date comes from the last record, not from code.                                            |
 | "Escenarios de riesgo vigentes" with a level per scenario (Muy alto, Alto, Medio) | **Decision** | Scenarios exist (`el-nino`), but the SIGRID list has no level; it is only in each PDF.         |
-| Emergencies by month chart and main hazards list                                  | **Proposed** | INDECI.                                                                                        |
-| Damage by region table, district drill-down and "Descargar CSV"                   | **Proposed** | INDECI.                                                                                        |
+| Emergencies by month chart and main hazards list                                  | **Built**    | Horizontal bars with the value beside each bar.                                                |
+| Damage by region table                                                            | **Built**    | Top 12 by hectares damaged. Column "Por lluvias intensas" (Cusco 446; the canvas says 479).    |
+| District drill-down and "Descargar CSV"                                           | **Proposed** | Slice 2.                                                                                       |
 | "Ríos en alerta"                                                                  | **Decision** | SENAMHI Phisis has no automated endpoint validated; the canvas marks it "Fuente por integrar". |
 | Current season (from November)                                                    | **Decision** | Only COEN daily PDF reports exist; needs a manual record or a source decision.                 |
 
@@ -126,5 +127,6 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
    2026-12-13 (`feature/el-nino-design-layout`).
 3. ~~**Precios slice 2:** "Alimento" and "Precio" filters and CSV.~~ Done on 2026-12-13
    (`feature/prices-filters-csv`). Summary cards and "Todas las regiones" stay proposed.
-4. **Zonas afectadas slice 1:** INDECI open data (KPIs, by month, by region) with the lag notice.
+4. ~~**Zonas afectadas slice 1:** INDECI open data (KPIs, by month, by region) with the lag notice.~~
+   Done on 2026-12-13 (`feature/emergencies-indeci`).
 5. The rest after decisions 3–7.

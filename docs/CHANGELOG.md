@@ -4,6 +4,20 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-13 — feat: affected zones screen with INDECI open data
+
+- New feature `emergencies`, slice 1: route `/zonas-afectadas` ("Zonas afectadas" in the menu) with
+  key figures, emergencies per month and per hazard, and damage in the 12 regions with most
+  cropland damaged, read from INDECI's `BD_2026_Semestre_I.csv` (cached 24 h).
+- `shared-infrastructure`: `HttpClient.getText` takes a `fallbackCharset` for sources that declare
+  none (INDECI sends Latin-1 as `application/octet-stream`).
+- `shared-lib`: `formatGroupedDecimal` separates thousands with a non-breaking space.
+- `.gitattributes`: files under `__fixtures__/` are kept byte for byte.
+- Real data, 2026-12-13: 9 352 emergencies (1 ene – 30 jun 2026), 62 433 ha, 59 987 homeless, 94
+  deaths; Cusco first with 11 754 ha. They match the file and the canvas, except the canvas's rain
+  column (Cusco 479; the file has 446 "LLUVIAS INTENSAS"). Browser: 1280 px light, 375 px dark.
+- Docs: `docs/features/emergencies.md`, feature index, data sources, inventory.
+
 ## 2026-12-13 — feat: price filters and CSV download
 
 - `prices` slice 2: filters "Alimento" and "Precio" (`?alimento=`, `?precio=`) applied after the

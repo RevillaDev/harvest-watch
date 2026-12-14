@@ -15,7 +15,7 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 
 | Slice | Content                                                                                                              | Sources          | Status      |
 | ----- | -------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
-| 1     | Totals (emergencies, crop hectares damaged, homeless people, deaths), lag notice, per month, hazards, top 12 regions | INDECI open data | In progress |
+| 1     | Totals (emergencies, crop hectares damaged, homeless people, deaths), lag notice, per month, hazards, top 12 regions | INDECI open data | Done        |
 | 2     | Filters "Tipo de peligro" and "Periodo" (with the 2003–2025 file), CSV, districts of a region                        | INDECI open data | Not started |
 | Later | CENEPRED scenarios on this screen (decision 4), current season (COEN PDFs), rivers (SENAMHI Phisis)                  | —                | Not started |
 
@@ -47,3 +47,36 @@ Differences with the reference canvas: [design gap inventory](../project/design-
   affected.
 - Lima Metropolitana and Lima Provincias stay apart, as INDECI publishes them.
 - The screen always says until which day the data goes, since the current season is not in it.
+- The column "Por lluvias intensas" counts only rows whose `PELIGRO` is "LLUVIAS INTENSAS" (Cusco
+  446). The canvas shows 479 for Cusco under "Por lluvias"; no grouping of the file's hazards gives
+  that figure, so it is not copied.
+- A row that does not parse rejects the whole file: a partial sum would be a wrong total.
+- Hectares and kilometres are added in thousandths (the file has values such as 1.066 km), then
+  rounded only for display: hectares to whole numbers, kilometres to one decimal.
+
+## Built (slice 1)
+
+| Layer          | Piece                                                                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain         | `EmergencyRecord`, port `EmergencyRecordRepository`, service `summarizeEmergencies` (period, totals, months without gaps, hazards, departments) |
+| Application    | `makeGetAffectedZones` → `available` (top 5 hazards, top 12 departments by hectares damaged, provenance `calculated`) or `unavailable`          |
+| Infrastructure | `createIndeciEmergencyRecordRepository` (Latin-1 fallback charset), mapper `parseIndeciEmergenciesCsv`, schema `indeciEmergencyRowSchema`       |
+| Presentation   | `AffectedZonesPage` with the lag notice, `EmergencyKeyFigures`, `EmergenciesOverTime`, `DepartmentDamageTable`                                  |
+| Route          | `app/routes/affected-zones.tsx` at `/zonas-afectadas`; menu item "Zonas afectadas"; "INDECI" in the footer sources                              |
+
+Department and hazard names are shown in Spanish sentence case from the capitals of the file
+("MADRE DE DIOS" → "Madre de Dios", "INUNDACIÓN POR DESBORDE DE RIO" → "Inundación por desborde de
+rio"); INDECI's own spelling is kept.
+
+Fixture: `infrastructure/__fixtures__/indeci-bd-2026-semestre-i-excerpt.csv`, nine unmodified lines
+of the real file plus its header, in Latin-1 with CRLF; `.gitattributes` keeps fixtures byte for
+byte.
+
+### Verified with real data (2026-12-13)
+
+Use case with the real file: 9 352 emergencies, 1 ene – 30 jun 2026, 62 433,45 ha damaged, 59 987
+homeless, 94 deaths, 26 departments; months 1 848 / 2 498 / 2 629 / 1 158 / 643 / 576; hazards
+Lluvias intensas 5 510, Incendios urbanos 904, Deslizamiento 635, Vientos fuertes 517, Granizadas
+249; Cusco first (11 753,81 ha), then Puno (11 677,27) and Ucayali (7 861,85). All match the file
+and the canvas, except the rain column noted above. Browser: 1280 px light and 375 px dark; the page
+has no horizontal scroll and the table scrolls inside its box.
