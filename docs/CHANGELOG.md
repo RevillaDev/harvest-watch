@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: cenepred scenarios on zonas afectadas
+
+- `emergencies`: "Zonas en riesgo por lluvias según CENEPRED" below the INDECI blocks (decision 4),
+  from `el-nino` (`RainRiskScenariosSection`, `getRainRiskScenarios`, extracted in a refactor).
+- Real data, 2026-12-14: two scenarios valid 12–14 dic, one upcoming 15–17 dic.
+
 ## 2026-12-14 — feat: rain and forecast from Open-Meteo
 
 - New feature `weather` (`docs/features/weather.md`): ERA5 daily rain of the 25 department
