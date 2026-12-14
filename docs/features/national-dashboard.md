@@ -12,10 +12,11 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 
 ## Slices
 
-| Slice | Content                                                                                    | Sources                         | Status      |
-| ----- | ------------------------------------------------------------------------------------------ | ------------------------------- | ----------- |
-| 1     | Key figures: Niño 1+2 weekly anomaly, ONI of the latest season against the strongest peaks | NOAA CPC (through `el-nino`)    | In progress |
-| Later | Lima inflation (BCRP), rain (Open-Meteo, decision 5), region map, news feed, price risk    | BCRP, Open-Meteo, INDECI, SISAP | Not started |
+| Slice | Content                                                                                    | Sources                      | Status      |
+| ----- | ------------------------------------------------------------------------------------------ | ---------------------------- | ----------- |
+| 1     | Key figures: Niño 1+2 weekly anomaly, ONI of the latest season against the strongest peaks | NOAA CPC (through `el-nino`) | In progress |
+| 2     | Key figure: Lima inflation over 12 months and the food and beverages index of the month    | BCRP (through `prices`)      | In progress |
+| Later | Rain (Open-Meteo, decision 5), region map, news feed, price risk                           | Open-Meteo, INDECI, SISAP    | Not started |
 
 ## Slice 1 decisions (2026-12-14, agent proposal within the existing rules)
 
@@ -29,6 +30,16 @@ Differences with the reference canvas: [design gap inventory](../project/design-
   same NOAA ONI table, events found by `findElNinoEvents`), in chronological order, and says which
   ones it exceeds. Values with two decimals, as NOAA publishes them.
 - Filters "Fecha" and "Región" wait until a figure depends on them (rain, emergencies, prices).
+
+## Slice 2 decisions (2026-12-14, agent proposal within the existing rules)
+
+- The inflation belongs to `prices` (food prices and what they do to the cost of living): its
+  adapter, use case and tile live there, and `prices/index.ts` exports the tile.
+- BCRPData API, one request for both series, cached 24 h: `PN01273PM` (Lima CPI, % change over 12
+  months) and `PN39445PM` (Lima CPI food and beverages, index Dec 2021 = 100). The tile shows the
+  latest month with a value, and the food index change against the month before (`calculated`).
+- No "Sobre la meta 1–3 %" chip: the BCRP target is policy, not data in this response, so it would
+  be a hard-coded figure. It needs the developer's decision.
 
 ## Built (slice 1, 2026-12-14)
 
