@@ -98,6 +98,7 @@ describe("PricesPage", () => {
             varietyName: "Limon sutil bolsa",
             marketLevel: "wholesale",
             pricePerKilogram: 1.5,
+            riskLevel: "high",
             variationPercentage: 24.85,
           },
         ],
@@ -123,6 +124,7 @@ describe("PricesPage", () => {
       varietyName: "Única",
       marketLevel: "wholesale" as const,
       pricePerKilogram: 4.71,
+      riskLevel: "very-high" as const,
     };
     renderPage({
       ...AVAILABLE,

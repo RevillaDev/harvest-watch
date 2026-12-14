@@ -25,6 +25,13 @@ const MARKET_LEVEL_LABELS: Record<VarietyPriceRow["marketLevel"], string> = {
   retail: "Minorista",
 };
 
+const RISK_LEVEL_LABELS: Record<NonNullable<VarietyPriceRow["riskLevel"]>, string> = {
+  "very-high": "Muy alto",
+  high: "Alto",
+  watch: "Vigilar",
+  stable: "Estable",
+};
+
 export function makeGetPricesCsv({ getPricesScreen }: Dependencies) {
   return async function getPricesCsv(selection: PricesSelection): Promise<PricesCsv | null> {
     const { region, regionalPrices } = await getPricesScreen(selection);
@@ -47,6 +54,7 @@ export function makeGetPricesCsv({ getPricesScreen }: Dependencies) {
           `Precio por kg ${formatIsoMonth(month)}${index === months.length - 1 ? " (en curso)" : ""}`,
       ),
       "Variación % frente al mes anterior",
+      "Riesgo de alza",
       "Fuente",
       "Fecha de consulta",
       "Tipo de dato",
@@ -62,6 +70,7 @@ export function makeGetPricesCsv({ getPricesScreen }: Dependencies) {
         String(row.publishedUnit.kilograms),
         ...row.pricesPerKilogram.map(formatOptionalNumber),
         formatOptionalNumber(row.variationPercentage),
+        row.riskLevel === null ? "" : RISK_LEVEL_LABELS[row.riskLevel],
         provenance.source,
         consultedOn,
         CALCULATED_FROM_OFFICIAL,

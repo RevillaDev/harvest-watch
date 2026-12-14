@@ -7,6 +7,7 @@ export type FoodPriceRise = Readonly<{
   marketLevel: VarietyPriceRow["marketLevel"];
   pricePerKilogram: number;
   variationPercentage: number;
+  riskLevel: VarietyPriceRow["riskLevel"];
 }>;
 
 export function findLargestPriceRises(foods: readonly FoodPrices[]): FoodPriceRise[] {
@@ -31,6 +32,7 @@ function largestRiseAmong(rows: readonly VarietyPriceRow[]) {
         marketLevel: row.marketLevel,
         pricePerKilogram,
         variationPercentage: row.variationPercentage,
+        riskLevel: row.riskLevel,
       };
     }
   }

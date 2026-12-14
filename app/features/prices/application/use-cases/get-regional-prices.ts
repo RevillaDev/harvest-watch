@@ -18,6 +18,7 @@ import {
   convertToPricePerKilogram,
 } from "../../domain/services/price-per-kilogram";
 import { type PriceRegion, resolvePriceRegion } from "../../domain/value-objects/price-region";
+import { classifyPriceRisk, type PriceRiskLevel } from "../../domain/value-objects/price-risk";
 
 export type VarietyPriceRow = Readonly<{
   varietyCode: string;
@@ -26,6 +27,7 @@ export type VarietyPriceRow = Readonly<{
   publishedUnit: PublishedUnit;
   pricesPerKilogram: readonly (number | null)[];
   variationPercentage: number | null;
+  riskLevel: PriceRiskLevel | null;
 }>;
 
 export type FoodPrices = Readonly<{
@@ -100,6 +102,7 @@ function toVarietyPriceRow(
 ): VarietyPriceRow {
   const publishedPrices = months.map((month) => publishedPriceIn(variety, month));
   const [previousPrice = null, currentPrice = null] = publishedPrices.slice(-2);
+  const variationPercentage = calculatePriceVariationPercentage(previousPrice, currentPrice);
 
   return {
     varietyCode: variety.varietyCode,
@@ -109,7 +112,8 @@ function toVarietyPriceRow(
     pricesPerKilogram: publishedPrices.map((price) =>
       price === null ? null : convertToPricePerKilogram(price, variety.unit.kilograms),
     ),
-    variationPercentage: calculatePriceVariationPercentage(previousPrice, currentPrice),
+    variationPercentage,
+    riskLevel: variationPercentage === null ? null : classifyPriceRisk(variationPercentage),
   };
 }
 

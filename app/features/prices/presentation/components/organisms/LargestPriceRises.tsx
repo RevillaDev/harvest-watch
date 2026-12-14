@@ -6,6 +6,7 @@ import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type { FoodPriceRise } from "../../../application/largest-price-rises";
 import type { RegionalPrices } from "../../../application/use-cases/get-regional-prices";
+import { PRICE_RISK_RULE, PriceRiskChip } from "../molecules/PriceRiskChip";
 import { PriceVariation } from "../molecules/PriceVariation";
 
 const MARKET_LEVEL_NAMES: Record<FoodPriceRise["marketLevel"], string> = {
@@ -44,7 +45,10 @@ export function LargestPriceRises({ largestRises, months, provenance }: LargestP
             key={rise.productCode}
             className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-xs"
           >
-            <h3 className="text-sm font-medium">{rise.foodName}</h3>
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="text-sm font-medium">{rise.foodName}</h3>
+              {rise.riskLevel === null ? null : <PriceRiskChip riskLevel={rise.riskLevel} />}
+            </div>
             <p className="flex items-baseline gap-1">
               <span className="text-2xl font-semibold tabular-nums">
                 S/ {formatDecimal(rise.pricePerKilogram, 2)}
@@ -61,11 +65,14 @@ export function LargestPriceRises({ largestRises, months, provenance }: LargestP
           </li>
         ))}
       </ul>
-      <SourceTag
-        source={provenance.source}
-        dateLabel={formatShortDate(provenance.observedAt)}
-        kind="calculated"
-      />
+      <div className="flex flex-col gap-0.5">
+        <SourceTag
+          source={provenance.source}
+          dateLabel={formatShortDate(provenance.observedAt)}
+          kind="calculated"
+        />
+        <p className="text-xs text-muted-foreground">{PRICE_RISK_RULE}</p>
+      </div>
     </section>
   );
 }

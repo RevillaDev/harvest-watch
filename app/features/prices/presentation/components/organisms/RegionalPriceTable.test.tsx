@@ -151,6 +151,7 @@ describe("RegionalPriceTable", () => {
       "S/ 4,31",
       "Sin dato",
       "Sin dato",
+      "Sin dato",
     ]);
   });
 
