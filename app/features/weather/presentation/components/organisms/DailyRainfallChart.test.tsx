@@ -46,6 +46,9 @@ describe("DailyRainfallChart", () => {
       }),
     ).toBeInTheDocument();
     expect(section).toHaveTextContent("Promedio 2020–2025: 0,3 mm por día");
+    expect(section).toHaveTextContent(
+      "Fuente: Open-Meteo, ERA5 · 2020–2025 · Calculado por Harvest Watch",
+    );
   });
 
   it("offers the same values as a table", () => {

@@ -19,6 +19,9 @@ describe("RegionWeatherTiles", () => {
     expect(tile).toHaveTextContent("341 mm");
     expect(tile).toHaveTextContent("41 veces el promedio");
     expect(tile).toHaveTextContent("El promedio 2020–2025 para esas fechas es 8 mm.");
+    expect(tile).toHaveTextContent(
+      "Fuente: Open-Meteo, ERA5 · 2020–2025 · Calculado por Harvest Watch",
+    );
     expect(tile).toHaveTextContent("Ciudad de Piura · del 8 nov al 7 dic 2026.");
     expect(tile).toHaveTextContent("Fuente: Open-Meteo, ERA5 · 7 dic 2026 · Modelo (estimación)");
   });

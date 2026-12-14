@@ -64,6 +64,9 @@ describe("RainfallKeyFigureTile", () => {
     expect(tile).toHaveTextContent("341 mm");
     expect(tile).toHaveTextContent("Del 8 nov al 7 dic 2026.");
     expect(tile).toHaveTextContent("El promedio 2020–2025 para las mismas fechas es 8 mm.");
+    expect(tile).toHaveTextContent(
+      "Fuente: Open-Meteo, ERA5 · 2020–2025 · Calculado por Harvest Watch",
+    );
     expect(tile).toHaveTextContent("41 veces el promedio");
     expect(tile).toHaveTextContent(
       "La capital con más lluvia frente a su promedio 2020–2025 entre las 25 capitales.",
