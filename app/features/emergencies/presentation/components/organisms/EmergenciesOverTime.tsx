@@ -15,6 +15,7 @@ export function EmergenciesOverTime({ affectedZones, periodLabel }: EmergenciesO
   const headingId = useId();
   const { timeline, mainHazards, provenance } = affectedZones;
   const timelineBars = barsOf(timeline);
+  const timelineUnitName = timeline.unit === "month" ? "mes" : "año";
   const busiestPoint = Math.max(...timelineBars.map(({ value }) => value));
   const mostCommonHazard = Math.max(...mainHazards.map(({ emergencies }) => emergencies));
 
@@ -24,12 +25,12 @@ export function EmergenciesOverTime({ affectedZones, periodLabel }: EmergenciesO
       className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs"
     >
       <h2 id={headingId} className="text-base font-semibold">
-        Emergencias por mes y por peligro
+        Emergencias por {timelineUnitName} y por peligro
       </h2>
       <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-3">
-          <h3 className="text-sm font-medium">Por mes</h3>
-          <ul aria-label="Emergencias por mes" className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium">Por {timelineUnitName}</h3>
+          <ul aria-label={`Emergencias por ${timelineUnitName}`} className="flex flex-col gap-2">
             {timelineBars.map(({ key, label, value }) => (
               <BarItem key={key} label={label} value={value} largestValue={busiestPoint} />
             ))}

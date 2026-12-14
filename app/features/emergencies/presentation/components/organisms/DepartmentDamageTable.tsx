@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type { AffectedZones } from "../../../application/use-cases/get-affected-zones";
-import { searchFor } from "../../affected-zones-search";
+import { periodCodeInSearch, searchFor } from "../../affected-zones-search";
 import { formatPeriodBetween } from "../../format-emergency-period";
 import { DamageFiguresTable } from "./DamageFiguresTable";
 
@@ -52,6 +52,7 @@ export function DepartmentDamageTable({
               <Link
                 to={{
                   search: searchFor({
+                    periodCode: periodCodeInSearch(affectedZones),
                     hazardCode: filters.hazardType?.code ?? null,
                     regionCode: damage.regionCode,
                   }),

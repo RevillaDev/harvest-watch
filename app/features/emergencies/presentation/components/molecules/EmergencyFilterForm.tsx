@@ -6,12 +6,18 @@ import { FilterSelect } from "~/shared/ui/molecules/FilterSelect";
 import type { AffectedZones } from "../../../application/use-cases/get-affected-zones";
 
 type EmergencyFilterFormProps = {
+  periods: AffectedZones["periods"];
   hazardTypes: AffectedZones["hazardTypes"];
   regions: AffectedZones["regions"];
   filters: AffectedZones["filters"];
 };
 
-export function EmergencyFilterForm({ hazardTypes, regions, filters }: EmergencyFilterFormProps) {
+export function EmergencyFilterForm({
+  periods,
+  hazardTypes,
+  regions,
+  filters,
+}: EmergencyFilterFormProps) {
   return (
     <Form
       method="get"
@@ -19,6 +25,13 @@ export function EmergencyFilterForm({ hazardTypes, regions, filters }: Emergency
       aria-label="Filtrar emergencias"
       className="flex flex-wrap items-end gap-3"
     >
+      <FilterSelect label="Periodo" name="periodo" defaultValue={filters.period.code}>
+        {periods.map((period) => (
+          <option key={period.code} value={period.code}>
+            {period.label}
+          </option>
+        ))}
+      </FilterSelect>
       <FilterSelect
         label="Tipo de peligro"
         name="peligro"

@@ -1,4 +1,5 @@
 import { Info } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { formatShortDate } from "~/shared/lib/format-date";
 import { CsvDownloadLink } from "~/shared/ui/molecules/CsvDownloadLink";
@@ -8,7 +9,7 @@ import type {
   AffectedZones,
   AffectedZonesBlock,
 } from "../../application/use-cases/get-affected-zones";
-import { searchFor } from "../affected-zones-search";
+import { isLatestPeriod, periodCodeInSearch, searchFor } from "../affected-zones-search";
 import { EmergencyFilterForm } from "../components/molecules/EmergencyFilterForm";
 import { DepartmentDamageTable } from "../components/organisms/DepartmentDamageTable";
 import { DistrictDamageTable } from "../components/organisms/DistrictDamageTable";
@@ -45,11 +46,12 @@ export function AffectedZonesPage({ affectedZones }: AffectedZonesPageProps) {
 }
 
 function AvailableAffectedZones({ affectedZones }: { affectedZones: AffectedZones }) {
-  const { period, filters, selectedRegion } = affectedZones;
+  const { period, filters } = affectedZones;
   const periodLabel = formatPeriodRange(period);
   const csvDownloadLink = (
     <CsvDownloadLink
       href={`${CSV_PATH}${searchFor({
+        periodCode: periodCodeInSearch(affectedZones),
         hazardCode: filters.hazardType?.code ?? null,
         regionCode: filters.region?.code ?? null,
       })}`}
@@ -60,11 +62,12 @@ function AvailableAffectedZones({ affectedZones }: { affectedZones: AffectedZone
     <>
       <div className="flex flex-col gap-2">
         <EmergencyFilterForm
+          periods={affectedZones.periods}
           hazardTypes={affectedZones.hazardTypes}
           regions={affectedZones.regions}
           filters={filters}
         />
-        {filters.hazardType ? (
+        {filters.hazardType?.isRecordedInPeriod ? (
           <p className="text-sm">{describeHazardFilter(filters.hazardType)}</p>
         ) : null}
       </div>
@@ -73,9 +76,43 @@ function AvailableAffectedZones({ affectedZones }: { affectedZones: AffectedZone
         className="flex items-start gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-sm"
       >
         <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        Los datos abiertos de INDECI llegan hasta el {formatShortDate(period.until)}. Las
-        emergencias de la temporada de lluvias actual todavía no están en esta fuente.
+        {isLatestPeriod(affectedZones)
+          ? `Los datos abiertos de INDECI llegan hasta el ${formatShortDate(period.until)}. Las emergencias de la temporada de lluvias actual todavía no están en esta fuente.`
+          : `Historial de INDECI del ${formatShortDate(period.from)} al ${formatShortDate(period.until)}. En este archivo INDECI agrupa los peligros en tipos más amplios que desde 2026.`}
       </p>
+      {filters.hazardType && !filters.hazardType.isRecordedInPeriod ? (
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-dashed border-border bg-card p-5 text-sm text-card-foreground"
+        >
+          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          INDECI separa las heladas solo desde 2026. En {filters.period.label} las agrupa con el
+          friaje, las nevadas y los descensos de temperatura en «Bajas temperaturas».
+        </p>
+      ) : (
+        <AffectedZonesFigures
+          affectedZones={affectedZones}
+          periodLabel={periodLabel}
+          csvDownloadLink={csvDownloadLink}
+        />
+      )}
+    </>
+  );
+}
+
+function AffectedZonesFigures({
+  affectedZones,
+  periodLabel,
+  csvDownloadLink,
+}: {
+  affectedZones: AffectedZones;
+  periodLabel: string;
+  csvDownloadLink: ReactNode;
+}) {
+  const { selectedRegion } = affectedZones;
+
+  return (
+    <>
       <EmergencyKeyFigures affectedZones={affectedZones} periodLabel={periodLabel} />
       <EmergenciesOverTime affectedZones={affectedZones} periodLabel={periodLabel} />
       <DepartmentDamageTable
