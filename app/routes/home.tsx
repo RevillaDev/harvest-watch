@@ -46,7 +46,7 @@ export async function loader() {
     getOceanKeyFigures(),
     getLimaInflation(),
     getDepartmentRainfall(),
-    getNationalPriceRisks(),
+    getNationalPriceRisks({ departmentCode: null }),
     getDepartmentForecast(),
     getDepartmentEmergencies(),
   ]);

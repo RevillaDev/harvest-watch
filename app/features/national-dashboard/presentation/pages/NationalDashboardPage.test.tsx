@@ -112,6 +112,7 @@ const NATIONAL_PRICE_RISKS: NationalPriceRisksBlock = {
     currentMonth: { year: 2026, month: 12 },
     regionsRead: 25,
     regionsAsked: 25,
+    region: null,
     provenance: {
       source: "MIDAGRI, SISAP",
       observedAt: { year: 2026, month: 12, day: 13 },

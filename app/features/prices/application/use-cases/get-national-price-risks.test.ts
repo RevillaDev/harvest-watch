@@ -79,7 +79,7 @@ describe("getNationalPriceRisks", () => {
       regionCodes: ["150000", "200000"],
     });
 
-    const result = await getNationalPriceRisks({ today: TODAY });
+    const result = await getNationalPriceRisks({ today: TODAY, departmentCode: null });
 
     if (result.status !== "available") throw new Error("expected price risks");
     expect(result.data.rows).toEqual([
@@ -120,6 +120,58 @@ describe("getNationalPriceRisks", () => {
     });
   });
 
+  it("keeps, for each food, the variety and market that rose the most in one department", async () => {
+    const regionsAskedFor: (string | null)[] = [];
+    const getNationalPriceRisks = makeGetNationalPriceRisks({
+      getRegionalPrices: async ({ regionCode }) => {
+        regionsAskedFor.push(regionCode);
+        return PRICES_BY_REGION[regionCode ?? ""];
+      },
+      regionCodes: ["150000", "200000"],
+    });
+
+    const result = await getNationalPriceRisks({ today: TODAY, departmentCode: "20" });
+
+    if (result.status !== "available") throw new Error("expected price risks");
+    expect(regionsAskedFor).toEqual(["200000"]);
+    expect(result.data.region).toEqual({ code: "200000", name: "Piura" });
+    expect(result.data.rows.map((rise) => [rise.varietyName, rise.regionName])).toEqual([
+      ["Papa canchan", "Piura"],
+      ["Limón sutil", "Piura"],
+    ]);
+    expect(result.data.regionsRead).toBe(1);
+    expect(result.data.regionsAsked).toBe(1);
+  });
+
+  it("looks at the whole country when the department has no SISAP region", async () => {
+    const getNationalPriceRisks = makeGetNationalPriceRisks({
+      getRegionalPrices: async ({ regionCode }) => PRICES_BY_REGION[regionCode ?? ""],
+      regionCodes: ["150000", "200000"],
+    });
+
+    const national = await getNationalPriceRisks({ today: TODAY, departmentCode: null });
+    const unknown = await getNationalPriceRisks({ today: TODAY, departmentCode: "04" });
+
+    for (const result of [national, unknown]) {
+      if (result.status !== "available") throw new Error("expected price risks");
+      expect(result.data.region).toBeNull();
+      expect(result.data.regionsAsked).toBe(2);
+    }
+  });
+
+  it("is unavailable when SISAP does not answer for the department", async () => {
+    const getNationalPriceRisks = makeGetNationalPriceRisks({
+      getRegionalPrices: async ({ regionCode }) => {
+        throw new Error(`down ${regionCode}`);
+      },
+      regionCodes: ["150000", "200000"],
+    });
+
+    expect(await getNationalPriceRisks({ today: TODAY, departmentCode: "15" })).toEqual({
+      status: "unavailable",
+    });
+  });
+
   it("skips the regions SISAP could not answer, and is unavailable when none answered", async () => {
     const partly = makeGetNationalPriceRisks({
       getRegionalPrices: async ({ regionCode }) => {
@@ -135,11 +187,11 @@ describe("getNationalPriceRisks", () => {
       regionCodes: ["150000", "200000"],
     });
 
-    const partlyResult = await partly({ today: TODAY });
+    const partlyResult = await partly({ today: TODAY, departmentCode: null });
     if (partlyResult.status !== "available") throw new Error("expected price risks");
     expect(partlyResult.data.rows.map((rise) => rise.regionName)).toEqual(["Piura", "Piura"]);
     expect(partlyResult.data.regionsRead).toBe(1);
-    expect(await none({ today: TODAY })).toEqual({ status: "unavailable" });
+    expect(await none({ today: TODAY, departmentCode: null })).toEqual({ status: "unavailable" });
   });
 
   it("asks SISAP a few regions at a time", async () => {
@@ -157,7 +209,7 @@ describe("getNationalPriceRisks", () => {
       regionsAtATime: 3,
     });
 
-    await getNationalPriceRisks({ today: TODAY });
+    await getNationalPriceRisks({ today: TODAY, departmentCode: null });
 
     expect(mostRegionsInFlight).toBe(3);
   });

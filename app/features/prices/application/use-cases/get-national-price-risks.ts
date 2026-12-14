@@ -28,6 +28,7 @@ export type NationalPriceRisks = Readonly<{
   currentMonth: CalendarMonth;
   regionsRead: number;
   regionsAsked: number;
+  region: Readonly<{ code: string; name: string }> | null;
   provenance: DataProvenance;
 }>;
 
@@ -49,9 +50,14 @@ export function makeGetNationalPriceRisks({
 }: Dependencies) {
   return async function getNationalPriceRisks({
     today,
+    departmentCode,
   }: {
     today: CalendarDate;
+    departmentCode: string | null;
   }): Promise<NationalPriceRisksBlock> {
+    if (departmentCode !== null) {
+      throw new Error(`Not implemented: department ${departmentCode}`);
+    }
     const answered = await readRegionalPricesInBatches({
       getRegionalPrices,
       regionCodes,
@@ -74,6 +80,7 @@ export function makeGetNationalPriceRisks({
         currentMonth,
         regionsRead: answered.length,
         regionsAsked: regionCodes.length,
+        region: null,
         provenance: { ...earliestObservedProvenance(answered), kind: "calculated" },
       },
     };

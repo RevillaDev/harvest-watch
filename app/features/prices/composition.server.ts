@@ -43,8 +43,8 @@ export const getFishPrices = makeGetFishPrices({
   fishPriceRepository: createRecordedFishPriceRepository({ record: fishPriceRecord }),
 });
 
-export function getNationalPriceRisks() {
-  return getNationalPriceRisksAsOf({ today: clock.today() });
+export function getNationalPriceRisks({ departmentCode }: { departmentCode: string | null }) {
+  return getNationalPriceRisksAsOf({ today: clock.today(), departmentCode });
 }
 
 const getPricesPageAsOf = makeGetPricesPage({
