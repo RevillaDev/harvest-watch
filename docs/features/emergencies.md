@@ -17,7 +17,7 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | ----- | -------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
 | 1     | Totals (emergencies, crop hectares damaged, homeless people, deaths), lag notice, per month, hazards, top 12 regions | INDECI open data | Done        |
 | 2     | Filter "Tipo de peligro", districts of a region, CSV                                                                 | INDECI open data | Done        |
-| 3     | Filter "Periodo" with the 2003–2025 file                                                                             | INDECI open data | Not started |
+| 3     | Filter "Periodo" with the 2003–2025 file                                                                             | INDECI open data | In progress |
 | Later | CENEPRED scenarios on this screen (decision 4), current season (COEN PDFs), rivers (SENAMHI Phisis)                  | —                | Not started |
 
 ## Source access (2026-12-13)
@@ -88,6 +88,31 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 - 22 broad hazard categories ("LLUVIA INTENSA", "INUNDACION", "HUAYCO", "SEQUIA", "BAJAS
   TEMPERATURAS", "zOTROS"…), so the two files need a mapping before one filter can serve both.
 - Empty cells in the school columns, which this screen does not use.
+
+## Slice 3 decisions (2026-12-14, developer)
+
+- "Periodo" (`?periodo=`) offers the semester file (default, "Ene–jun 2026") and "2003–2025". The
+  labels and file URLs live together in `composition.server.ts`, so a new semester file changes both.
+  The 2003–2025 file is only downloaded when that period is chosen.
+- The two files use two INDECI hazard catalogues. In 2003–2025 each canvas option is one broad
+  category: "LLUVIA INTENSA", "INUNDACION", "HUAYCO", "DESLIZAMIENTO", "SEQUIA". **Helada has no
+  figures over 2003–2025**: that file has no "HELADA"; INDECI groups frost with friaje, snowfall and
+  temperature drops under "BAJAS TEMPERATURAS". The screen says so instead of showing numbers.
+- "Por lluvias intensas" counts "LLUVIA INTENSA" in 2003–2025.
+- Over 2003–2025 the chart counts emergencies **per year** (23 bars); a period inside one year keeps
+  the bars per month.
+- Department names of the history file have no accents ("ANCASH"); they are shown with the same
+  names as the semester file ("Áncash"). Province and district names stay as INDECI publishes them.
+- Dates: `DD/MM/YYYY` (2003–2024) and `MM/DD/YY` (2025) are read by their format; a row whose date
+  disagrees with its `AÑO` and `MES` rejects the file (none did on 2026-12-14).
+- The adapter parses the 142 139 rows once per downloaded file, not on every request.
+
+### Checked on 2026-12-14
+
+All 142 139 rows: every date agrees with `AÑO` and `MES` in its format, every `COD. DISTRITO` has 6
+digits, every figure used parses. Totals: 3 595 deaths, 2 463 550 homeless, 1 109 454,9 ha
+destroyed + 3 112 591,8 ha affected; 16 142,37 km of road destroyed + 69 295,59 km affected.
+Emergencies per year go from 3 306 (2003) to 16 401 (2025).
 
 ## Built (slice 2)
 
