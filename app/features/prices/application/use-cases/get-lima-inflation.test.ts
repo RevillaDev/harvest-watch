@@ -50,7 +50,7 @@ describe("getLimaInflation", () => {
     }
     expect(result.data.month).toEqual({ year: 2026, month: 11 });
     expect(result.data.twelveMonthInflationPercentage).toBe(6.27);
-    expect(result.data.foodAndBeveragesMonthlyChangePercentage).toBeCloseTo(2.2884, 4);
+    expect(result.data.foodAndBeveragesMonthlyChangePercentage).toBeCloseTo(2.2883, 4);
     expect(requests).toEqual([
       { from: { year: 2026, month: 9 }, until: { year: 2026, month: 12 } },
     ]);

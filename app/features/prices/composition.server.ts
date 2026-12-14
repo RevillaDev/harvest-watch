@@ -2,17 +2,19 @@ import { createSystemClock } from "~/shared/infrastructure/clock/system-clock.se
 import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http-client";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
+import { makeGetLimaInflation } from "./application/use-cases/get-lima-inflation";
 import { makeGetPricesCsv } from "./application/use-cases/get-prices-csv";
 import { makeGetPricesScreen } from "./application/use-cases/get-prices-screen";
 import { makeGetRegionalPrices } from "./application/use-cases/get-regional-prices";
+import { createBcrpLimaConsumerPriceRepository } from "./infrastructure/adapters/bcrp-lima-consumer-price-repository.server";
 import { createSisapRegionalPriceRepository } from "./infrastructure/adapters/sisap-regional-price-repository.server";
 
 const clock = createSystemClock();
-const SISAP_REPORTS_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
+const SOURCE_FILES_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 const httpClient = createCachedHttpClient({
   httpClient: createFetchHttpClient(),
-  timeToLiveInMilliseconds: SISAP_REPORTS_TIME_TO_LIVE_IN_MILLISECONDS,
+  timeToLiveInMilliseconds: SOURCE_FILES_TIME_TO_LIVE_IN_MILLISECONDS,
   now: Date.now,
 });
 
@@ -38,4 +40,12 @@ export function getPricesScreen(searchFilters: {
   marketLevel: string | null;
 }) {
   return getPricesScreenAsOf({ ...searchFilters, today: clock.today() });
+}
+
+const getLimaInflationAsOf = makeGetLimaInflation({
+  limaConsumerPriceRepository: createBcrpLimaConsumerPriceRepository({ httpClient, clock }),
+});
+
+export function getLimaInflation() {
+  return getLimaInflationAsOf({ today: clock.today() });
 }
