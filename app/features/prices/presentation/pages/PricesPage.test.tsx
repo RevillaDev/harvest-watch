@@ -18,6 +18,7 @@ const AVAILABLE: PricesScreen = {
   filters: { food: null, marketLevel: null },
   regionalPrices: {
     status: "available",
+    largestRises: [],
     data: {
       region: JUNIN,
       months: [
