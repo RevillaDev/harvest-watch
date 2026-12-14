@@ -207,6 +207,24 @@ describe("AffectedZonesPage", () => {
     );
   });
 
+  it("says in the key figures that only the chosen hazard type is counted", async () => {
+    await renderPage(CUSCO_FLOODS);
+
+    expect(tile("Emergencias registradas")).toHaveTextContent("Solo de tipo Inundación.");
+    expect(tile("Emergencias registradas")).not.toHaveTextContent("De todo tipo");
+    expect(tile("Fallecidos")).toHaveTextContent("Por emergencias de tipo Inundación.");
+    expect(tile("Fallecidos")).not.toHaveTextContent("Por todo tipo de emergencia.");
+  });
+
+  it("says in the key figures that every hazard type is counted when none is chosen", async () => {
+    await renderPage();
+
+    expect(tile("Emergencias registradas")).toHaveTextContent(
+      "De todo tipo: naturales y causadas por personas.",
+    );
+    expect(tile("Fallecidos")).toHaveTextContent("Por todo tipo de emergencia.");
+  });
+
   it("shows the most damaged districts of the chosen region", async () => {
     await renderPage(CUSCO_FLOODS);
 
