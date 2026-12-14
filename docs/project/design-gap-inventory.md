@@ -62,7 +62,7 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 | "Impacto esperado por zona": typical-pattern table with a level per zone   | "Zonas en riesgo por lluvias según CENEPRED" card                        | **Different** | Developer decision (2026-12-13): CENEPRED scenarios instead of the research pattern.                                                        |
 | —                                                                          | CENEPRED card lives here; the canvas puts scenarios in "Zonas afectadas" | **Decision**  | Keep it here, move it, or show it in both when that screen exists.                                                                          |
 
-## 3 · Zonas afectadas (`emergencies`, slices 1–2 done)
+## 3 · Zonas afectadas (`emergencies`, slices 1–3 done)
 
 | Design element                                                                    | Status                   | Notes                                                                                                            |
 | --------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
@@ -78,18 +78,18 @@ The app shows "Esta pantalla está en construcción." Everything below is missin
 
 ## 4 · Precios (`prices`, slice 1 done)
 
-| Design element                                         | App today                                   | Status        | Notes                                                                                        |
-| ------------------------------------------------------ | ------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
-| Region filter                                          | Built ("Región", GET form)                  | **Built**     | The canvas also offers "Todas".                                                              |
-| Filters "Alimento" and "Precio" (mayorista, minorista) | `PriceFilterForm`, `?alimento=`, `?precio=` | **Built**     | Slice 2.                                                                                     |
-| Table with a "Región" column across regions ("Todas")  | One region at a time                        | **Planned**   | Slice 2 ("a food across regions").                                                           |
-| Variation against October                              | Against the previous month                  | **Different** | Developer decision (2026-12-13).                                                             |
-| "Riesgo" column and status chips                       | None                                        | **Planned**   | Slice 3; needs the risk rule (**Decision**).                                                 |
-| Summary cards per food (price, variation, level)       | None                                        | **Proposed**  | Rule decided: the variety and market with the largest rise. Without the level until slice 3. |
-| Lima potato chart (FrutiData daily series)             | None                                        | **Planned**   | Slice 2.                                                                                     |
-| Lemon chart with the "Piura sube antes que Lima" note  | None                                        | **Decision**  | The note is an interpretation; needs a rule or must be dropped.                              |
-| "Descargar CSV"                                        | `/precios.csv` with the shown selection     | **Built**     | Slice 2.                                                                                     |
-| "Pescado" in the food filter                           | Six key foods                               | **Decision**  | SISAP has no fish; needs another source.                                                     |
+| Design element                                         | App today                                   | Status        | Notes                                                                                       |
+| ------------------------------------------------------ | ------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------- |
+| Region filter                                          | Built ("Región", GET form)                  | **Built**     | The canvas also offers "Todas".                                                             |
+| Filters "Alimento" and "Precio" (mayorista, minorista) | `PriceFilterForm`, `?alimento=`, `?precio=` | **Built**     | Slice 2.                                                                                    |
+| Table with a "Región" column across regions ("Todas")  | One region at a time                        | **Planned**   | Slice 2 ("a food across regions").                                                          |
+| Variation against October                              | Against the previous month                  | **Different** | Developer decision (2026-12-13).                                                            |
+| "Riesgo" column and status chips                       | None                                        | **Planned**   | Slice 3; needs the risk rule (**Decision**).                                                |
+| Summary cards per food (price, variation, level)       | "Mayor alza del mes por alimento"           | **Built**     | The variety and market with the largest rise, against the previous month. Level in slice 3. |
+| Lima potato chart (FrutiData daily series)             | None                                        | **Planned**   | Slice 2.                                                                                    |
+| Lemon chart with the "Piura sube antes que Lima" note  | None                                        | **Decision**  | The note is an interpretation; needs a rule or must be dropped.                             |
+| "Descargar CSV"                                        | `/precios.csv` with the shown selection     | **Built**     | Slice 2.                                                                                    |
+| "Pescado" in the food filter                           | Six key foods                               | **Decision**  | SISAP has no fish; needs another source.                                                    |
 
 ## 5 · Ficha regional (`region-profile`, not started)
 

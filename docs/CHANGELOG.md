@@ -4,6 +4,16 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: largest price rise of each food
+
+- `prices`: cards "Mayor alza del mes por alimento" above the table: for each food, the variety and
+  market whose price per kg rose the most against the previous month (`findLargestPriceRises`).
+  They follow the "Alimento" and "Precio" filters.
+- Fix: the price table no longer widens the page on phones (hidden labels escaped its scroll box).
+- Real data, 2026-12-14: Lima, papa única mayorista S/ 4,71 (+80 %); Piura minorista, tomate
+  S/ 8,48 (+81 %). Browser: 1280 px light, 375 px dark.
+- Docs: `docs/features/prices.md`, feature index, inventory.
+
 ## 2026-12-14 — feat: affected zones over 2003–2025
 
 - `emergencies` slice 3: "Periodo" filter (`?periodo=`) with INDECI's `BD_2003-2025_EMERGENCIAS.csv`
