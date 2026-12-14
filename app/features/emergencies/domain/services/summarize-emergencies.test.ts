@@ -60,7 +60,7 @@ describe("summarizeEmergencies", () => {
     });
   });
 
-  it("adds up the national totals, hectares to the hundredth", () => {
+  it("adds up the national totals", () => {
     expect(summarizeEmergencies(RECORDS).totals).toEqual({
       emergencies: 4,
       cropHectaresDamaged: 4.93,
@@ -111,6 +111,15 @@ describe("summarizeEmergencies", () => {
         roadKilometersDamaged: 0,
       },
     ]);
+  });
+
+  it("keeps the thousandths INDECI publishes for kilometres", () => {
+    const summary = summarizeEmergencies([
+      emergency({ roadKilometersAffected: 1.066 }),
+      emergency({ roadKilometersAffected: 1.066 }),
+    ]);
+
+    expect(summary.departments[0].roadKilometersDamaged).toBe(2.132);
   });
 
   it("has no period and no months without records", () => {
