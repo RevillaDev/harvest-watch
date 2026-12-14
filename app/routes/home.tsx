@@ -1,3 +1,6 @@
+import { getOceanKeyFigures } from "~/features/el-nino/composition.server";
+import { NationalDashboardPage } from "~/features/national-dashboard";
+
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
@@ -11,11 +14,10 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <h1 className="text-3xl font-semibold tracking-tight">Panel nacional</h1>
-      <p className="text-muted-foreground">Esta pantalla está en construcción.</p>
-    </div>
-  );
+export async function loader() {
+  return { oceanKeyFigures: await getOceanKeyFigures() };
+}
+
+export default function Home({ loaderData }: Route.ComponentProps) {
+  return <NationalDashboardPage oceanKeyFigures={loaderData.oceanKeyFigures} />;
 }
