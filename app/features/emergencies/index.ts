@@ -4,3 +4,5 @@ export type {
   RegionEmergenciesBlock,
 } from "./application/use-cases/get-region-emergencies";
 export { AffectedZonesPage } from "./presentation/pages/AffectedZonesPage";
+export { MostAffectedDistrictsTable } from "./presentation/components/organisms/MostAffectedDistrictsTable";
+export { RegionEmergencyTiles } from "./presentation/components/organisms/RegionEmergencyTiles";

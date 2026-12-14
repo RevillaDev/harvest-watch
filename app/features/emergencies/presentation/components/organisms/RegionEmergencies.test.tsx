@@ -84,7 +84,7 @@ describe("MostAffectedDistrictsTable", () => {
       within(rows[1])
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["Paimas", "Ayabaca", "200207", "4", "5 480", "0"]);
+    ).toEqual(["Paimas", "Ayabaca", "200207", "4", "5\u00a0480", "0"]);
     expect(within(rows[2]).getAllByRole("cell").at(-1)?.textContent).toBe("990");
     expect(section).toHaveTextContent(SOURCE);
   });

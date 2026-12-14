@@ -20,6 +20,7 @@ const SITE_SECTIONS = [
   { label: "El Niño hoy", href: "/el-nino" },
   { label: "Zonas afectadas", href: "/zonas-afectadas" },
   { label: "Precios", href: "/precios" },
+  { label: "Ficha regional", href: "/ficha-regional" },
 ] as const;
 
 const DATA_SOURCES = [

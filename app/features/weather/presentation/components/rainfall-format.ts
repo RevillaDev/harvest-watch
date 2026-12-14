@@ -12,9 +12,13 @@ export function formatMultipleOfNormal(multiple: number): string {
 }
 
 export function formatDateRange(from: Day, until: Day): string {
+  const untilLabel = formatShortDate(until);
+  if (from.year !== until.year) {
+    return `Del ${formatShortDate(from)} al ${untilLabel}`;
+  }
   const fromLabel =
-    from.year === until.year
-      ? formatShortDate(from).replace(` ${from.year}`, "")
-      : formatShortDate(from);
-  return `Del ${fromLabel} al ${formatShortDate(until)}`;
+    from.month === until.month
+      ? String(from.day)
+      : formatShortDate(from).replace(` ${from.year}`, "");
+  return `Del ${fromLabel} al ${untilLabel}`;
 }
