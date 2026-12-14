@@ -42,8 +42,20 @@ export function getPricesScreen(searchFilters: {
   return getPricesScreenAsOf({ ...searchFilters, today: clock.today() });
 }
 
+// The BCRP API appends a PHP notice to its JSON when the User-Agent has no "/" (2026-12-14).
+const BCRP_CLIENT_NAME = "HarvestWatch/1.0";
+
+const bcrpHttpClient = createCachedHttpClient({
+  httpClient: createFetchHttpClient({ clientName: BCRP_CLIENT_NAME }),
+  timeToLiveInMilliseconds: SOURCE_FILES_TIME_TO_LIVE_IN_MILLISECONDS,
+  now: Date.now,
+});
+
 const getLimaInflationAsOf = makeGetLimaInflation({
-  limaConsumerPriceRepository: createBcrpLimaConsumerPriceRepository({ httpClient, clock }),
+  limaConsumerPriceRepository: createBcrpLimaConsumerPriceRepository({
+    httpClient: bcrpHttpClient,
+    clock,
+  }),
 });
 
 export function getLimaInflation() {
