@@ -61,7 +61,7 @@ export function summarizeEmergencies(
   return {
     totals: {
       emergencies: records.length,
-      cropHectaresDamaged: sumToThousandths(records.map(cropHectaresDamaged)),
+      cropHectaresDamaged: sumExactly(records.map(cropHectaresDamaged)),
       homelessPeople: sum(records.map((record) => record.homelessPeople)),
       deaths: sum(records.map((record) => record.deaths)),
     },
@@ -138,9 +138,9 @@ function addUpDamage(records: readonly EmergencyRecord[]): DamageFigures {
       .length,
     affectedPeople: sum(records.map((record) => record.affectedPeople)),
     homelessPeople: sum(records.map((record) => record.homelessPeople)),
-    cropHectaresDestroyed: sumToThousandths(records.map((record) => record.cropHectaresDestroyed)),
-    cropHectaresDamaged: sumToThousandths(records.map(cropHectaresDamaged)),
-    roadKilometersDamaged: sumToThousandths(
+    cropHectaresDestroyed: sumExactly(records.map((record) => record.cropHectaresDestroyed)),
+    cropHectaresDamaged: sumExactly(records.map(cropHectaresDamaged)),
+    roadKilometersDamaged: sumExactly(
       records.map((record) => record.roadKilometersDestroyed + record.roadKilometersAffected),
     ),
   };
@@ -177,8 +177,13 @@ function sum(values: readonly number[]): number {
   return values.reduce((total, value) => total + value, 0);
 }
 
-function sumToThousandths(values: readonly number[]): number {
-  return sum(values.map((value) => Math.round(value * 1000))) / 1000;
+const PUBLISHED_DECIMAL_SCALE = 100_000;
+
+function sumExactly(values: readonly number[]): number {
+  return (
+    sum(values.map((value) => Math.round(value * PUBLISHED_DECIMAL_SCALE))) /
+    PUBLISHED_DECIMAL_SCALE
+  );
 }
 
 function compareDates(a: CalendarDate, b: CalendarDate): number {
