@@ -17,6 +17,7 @@ import {
 import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 
 import type { DashboardFilters } from "../../application/read-dashboard-filters";
+import { DashboardFilterForm } from "../components/molecules/DashboardFilterForm";
 import { RegionTileMap } from "../components/organisms/RegionTileMap";
 
 type NationalDashboardPageProps = {
@@ -49,6 +50,7 @@ export function NationalDashboardPage({
           alimentos suben de precio.
         </p>
       </PageHeading>
+      <DashboardFilterForm filters={filters} />
       <section aria-label="Indicadores clave" className="flex flex-col gap-3">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <OceanKeyFigureTiles oceanKeyFigures={oceanKeyFigures} />
@@ -64,6 +66,7 @@ export function NationalDashboardPage({
         </Link>
       </section>
       <RegionTileMap
+        key={filters.departmentCode ?? "peru"}
         forecast={forecast}
         emergencies={departmentEmergencies}
         rainfall={rainfall}
