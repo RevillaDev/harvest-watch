@@ -3,6 +3,7 @@ import { createCachedHttpClient } from "~/shared/infrastructure/http/cached-http
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
 import { makeGetAffectedZones } from "./application/use-cases/get-affected-zones";
+import { makeGetAffectedZonesCsv } from "./application/use-cases/get-affected-zones-csv";
 import { createIndeciEmergencyRecordRepository } from "./infrastructure/adapters/indeci-emergency-record-repository.server";
 
 const INDECI_LATEST_OPEN_DATA_FILE_URL =
@@ -21,13 +22,26 @@ const httpClient = createCachedHttpClient({
   now: Date.now,
 });
 
+const clock = createSystemClock();
+
+const emergencyRecordRepository = createIndeciEmergencyRecordRepository({
+  httpClient,
+  clock,
+  fileUrl: INDECI_LATEST_OPEN_DATA_FILE_URL,
+});
+
 export const getAffectedZones = makeGetAffectedZones({
-  emergencyRecordRepository: createIndeciEmergencyRecordRepository({
-    httpClient,
-    clock: createSystemClock(),
-    fileUrl: INDECI_LATEST_OPEN_DATA_FILE_URL,
-  }),
+  emergencyRecordRepository,
   mainHazardCount: MAIN_HAZARD_COUNT,
   mostDamagedDepartmentCount: MOST_DAMAGED_DEPARTMENT_COUNT,
   mostDamagedDistrictCount: MOST_DAMAGED_DISTRICT_COUNT,
 });
+
+const getAffectedZonesCsvAsOf = makeGetAffectedZonesCsv({ emergencyRecordRepository });
+
+export function getAffectedZonesCsv(selection: {
+  hazardCode: string | null;
+  regionCode: string | null;
+}) {
+  return getAffectedZonesCsvAsOf({ ...selection, today: clock.today() });
+}

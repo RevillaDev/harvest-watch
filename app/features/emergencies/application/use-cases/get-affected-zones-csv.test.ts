@@ -83,7 +83,11 @@ function rowsOf(content: string): string[][] {
     .replace(/^\uFEFF/, "")
     .split("\r\n")
     .filter((line) => line !== "")
-    .map((line) => line.match(/("([^"]|"")*"|[^,]+|(?<=,)(?=,|$)|^(?=,))/g) ?? []);
+    .map((line) =>
+      [...line.matchAll(/(?:^|,)("(?:[^"]|"")*"|[^,]*)/g)].map(([, field]) =>
+        field.startsWith('"') ? field.slice(1, -1).replaceAll('""', '"') : field,
+      ),
+    );
 }
 
 describe("getAffectedZonesCsv", () => {
