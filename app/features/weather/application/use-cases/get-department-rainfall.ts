@@ -10,6 +10,7 @@ import type {
 } from "../../domain/ports/daily-rainfall-repository";
 import {
   calculateMultipleOfNormal,
+  type DailyRainfall,
   findLastDayWithRainfall,
   sumNormalRainfallBetween,
   sumRainfallBetween,
@@ -28,6 +29,7 @@ export type DepartmentRainfallSummary = Readonly<{
   rainfallMillimeters: number | null;
   normalRainfallMillimeters: number | null;
   multipleOfNormal: number | null;
+  days: readonly DailyRainfall[];
 }>;
 
 export type DepartmentRainfall = Readonly<{
@@ -104,6 +106,9 @@ export function makeGetDepartmentRainfall({
                   rainfallMillimeters === null || normalRainfallMillimeters === null
                     ? null
                     : calculateMultipleOfNormal(rainfallMillimeters, normalRainfallMillimeters),
+                days: recentDays.days.filter(
+                  (day) => !isBefore(day.date, window.from) && !isBefore(window.until, day.date),
+                ),
               },
             ];
           }),

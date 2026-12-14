@@ -79,6 +79,7 @@ const RAINFALL: DepartmentRainfallBlock = {
         rainfallMillimeters: 340.5,
         normalRainfallMillimeters: 8.3,
         multipleOfNormal: 41,
+        days: [],
       },
     ],
     provenance: {

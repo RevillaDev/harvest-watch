@@ -21,6 +21,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-rain-observed: var(--rain-observed);
+  --color-rain-today: var(--rain-today);
+  --color-rain-forecast: var(--rain-forecast);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -99,6 +102,9 @@
   --chart-3: #00b894;
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+  --rain-observed: #257de0;
+  --rain-today: #1757ac;
+  --rain-forecast: #9dc8f7;
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -144,6 +150,9 @@
     --chart-3: #00a888;
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    --rain-observed: #338ced;
+    --rain-today: #84b9f3;
+    --rain-forecast: #1b4f8f;
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);

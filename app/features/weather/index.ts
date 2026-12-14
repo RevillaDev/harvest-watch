@@ -7,5 +7,6 @@ export type {
   DepartmentRainfallSummary,
 } from "./application/use-cases/get-department-rainfall";
 export { RainfallKeyFigureTile } from "./presentation/components/organisms/RainfallKeyFigureTile";
+export { DailyRainfallChart } from "./presentation/components/organisms/DailyRainfallChart";
 export { ForecastStrip } from "./presentation/components/organisms/ForecastStrip";
 export { RegionWeatherTiles } from "./presentation/components/organisms/RegionWeatherTiles";

@@ -22,6 +22,7 @@ function department(
     normalRainfallMillimeters,
     multipleOfNormal:
       normalRainfallMillimeters === null ? null : rainfallMillimeters / normalRainfallMillimeters,
+    days: [],
   };
 }
 

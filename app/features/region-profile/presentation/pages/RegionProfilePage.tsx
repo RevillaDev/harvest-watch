@@ -6,6 +6,7 @@ import {
 import { type PricesScreen, RegionalPriceTable } from "~/features/prices";
 import {
   type DepartmentForecastBlock,
+  DailyRainfallChart,
   type DepartmentRainfallBlock,
   ForecastStrip,
   RegionWeatherTiles,
@@ -63,6 +64,7 @@ export function RegionProfilePage({
         <RegionEmergencyTiles regionEmergencies={regionEmergencies} />
       </section>
       <ForecastStrip departmentCode={region.code} forecast={forecast} />
+      <DailyRainfallChart departmentCode={region.code} rainfall={rainfall} forecast={forecast} />
       {regionalPrices.status === "available" &&
       pricesScreen.region.code === region.priceRegionCode ? (
         <RegionalPriceTable

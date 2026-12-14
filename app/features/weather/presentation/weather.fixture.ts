@@ -20,6 +20,7 @@ export const RAINFALL_WITH_NORMALS: DepartmentRainfallBlock = {
         rainfallMillimeters: 340.5,
         normalRainfallMillimeters: 8.3,
         multipleOfNormal: 41.02,
+        days: [],
       },
     ],
     provenance: {

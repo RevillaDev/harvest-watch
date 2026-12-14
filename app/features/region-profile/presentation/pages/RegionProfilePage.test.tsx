@@ -29,6 +29,7 @@ const RAINFALL: DepartmentRainfallBlock = {
         rainfallMillimeters: 340.5,
         normalRainfallMillimeters: 8.3,
         multipleOfNormal: 41.02,
+        days: [],
       },
     ],
     provenance: {
@@ -114,6 +115,7 @@ describe("RegionProfilePage", () => {
             ...RAINFALL.data.departments[0],
             normalRainfallMillimeters: null,
             multipleOfNormal: null,
+            days: [],
           },
         ],
       },
