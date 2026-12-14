@@ -1,3 +1,4 @@
+import { writeCsvDocument } from "~/shared/application/csv-document";
 import type { CalendarDate } from "~/shared/domain/value-objects/calendar-date";
 import type { CalendarMonth } from "~/shared/domain/value-objects/calendar-month";
 
@@ -17,8 +18,6 @@ type Dependencies = {
   getPricesScreen: (selection: PricesSelection) => Promise<PricesScreen>;
 };
 
-const BYTE_ORDER_MARK = "\uFEFF";
-const LINE_BREAK = "\r\n";
 const CALCULATED_FROM_OFFICIAL = "Calculado por Harvest Watch a partir de dato oficial";
 
 const MARKET_LEVEL_LABELS: Record<VarietyPriceRow["marketLevel"], string> = {
@@ -71,20 +70,13 @@ export function makeGetPricesCsv({ getPricesScreen }: Dependencies) {
 
     return {
       fileName: `precios-${slugOf(region.name)}-${formatIsoDate(selection.today)}.csv`,
-      content:
-        BYTE_ORDER_MARK +
-        [header, ...lines].map((fields) => fields.map(escapeField).join(",")).join(LINE_BREAK) +
-        LINE_BREAK,
+      content: writeCsvDocument([header, ...lines]),
     };
   };
 }
 
 function formatOptionalNumber(value: number | null): string {
   return value === null ? "" : value.toFixed(2);
-}
-
-function escapeField(field: string): string {
-  return /[",\r\n]/.test(field) ? `"${field.replaceAll('"', '""')}"` : field;
 }
 
 function formatIsoMonth({ year, month }: CalendarMonth): string {
