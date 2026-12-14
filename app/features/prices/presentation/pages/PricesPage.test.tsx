@@ -214,6 +214,15 @@ describe("PricesPage", () => {
     expect(screen.getByRole("region", { name: "Papa en todas las regiones" })).toBeInTheDocument();
   });
 
+  it("downloads the chosen food of every region, within the chosen market level", () => {
+    renderPage({ ...ALL_REGIONS, filters: { ...ALL_REGIONS.filters, marketLevel: "retail" } });
+
+    expect(screen.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      "/precios.csv?region=todas&alimento=0104&precio=minorista",
+    );
+  });
+
   it("asks to choose a food to compare across every region", () => {
     renderPage({
       ...ALL_REGIONS,

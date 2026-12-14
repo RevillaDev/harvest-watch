@@ -61,7 +61,12 @@ function renderTable(foodAcrossRegions: FoodPricesAcrossRegions) {
   const Stub = createRoutesStub([
     {
       path: "/precios",
-      Component: () => <FoodPricesAcrossRegionsTable foodAcrossRegions={foodAcrossRegions} />,
+      Component: () => (
+        <FoodPricesAcrossRegionsTable
+          foodAcrossRegions={foodAcrossRegions}
+          downloadHref="/precios.csv?region=todas&alimento=0104"
+        />
+      ),
     },
   ]);
   render(<Stub initialEntries={["/precios"]} />);
@@ -93,6 +98,15 @@ describe("FoodPricesAcrossRegionsTable", () => {
     expect(within(rows[1]).getByText("Muy alto")).toBeInTheDocument();
     expect(rows[2]).toHaveTextContent(
       /Lima.*Papa blanca.*Publicado por saco de 50 kg.*Minorista.*Sin dato/,
+    );
+  });
+
+  it("downloads the table as CSV", () => {
+    renderTable(POTATO);
+
+    expect(screen.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute(
+      "href",
+      "/precios.csv?region=todas&alimento=0104",
     );
   });
 

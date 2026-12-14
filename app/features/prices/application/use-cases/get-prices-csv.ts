@@ -2,7 +2,7 @@ import { writeCsvDocument } from "~/shared/application/csv-document";
 import type { CalendarDate } from "~/shared/domain/value-objects/calendar-date";
 import type { CalendarMonth } from "~/shared/domain/value-objects/calendar-month";
 
-import type { PricesScreen } from "./get-prices-screen";
+import type { PricesPageScreen } from "./get-prices-page";
 import type { VarietyPriceRow } from "./get-regional-prices";
 
 export type PricesCsv = Readonly<{ fileName: string; content: string }>;
@@ -15,7 +15,7 @@ type PricesSelection = {
 };
 
 type Dependencies = {
-  getPricesScreen: (selection: PricesSelection) => Promise<PricesScreen>;
+  getPricesPage: (selection: PricesSelection) => Promise<PricesPageScreen>;
 };
 
 const CALCULATED_FROM_OFFICIAL = "Calculado por Harvest Watch a partir de dato oficial";
@@ -32,9 +32,13 @@ const RISK_LEVEL_LABELS: Record<NonNullable<VarietyPriceRow["riskLevel"]>, strin
   stable: "Estable",
 };
 
-export function makeGetPricesCsv({ getPricesScreen }: Dependencies) {
+export function makeGetPricesCsv({ getPricesPage }: Dependencies) {
   return async function getPricesCsv(selection: PricesSelection): Promise<PricesCsv | null> {
-    const { region, regionalPrices } = await getPricesScreen(selection);
+    const pricesPage = await getPricesPage(selection);
+    if (pricesPage.view !== "region") {
+      return null;
+    }
+    const { region, regionalPrices } = pricesPage;
     if (regionalPrices.status === "unavailable") {
       return null;
     }

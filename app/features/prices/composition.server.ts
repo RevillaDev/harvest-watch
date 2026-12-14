@@ -47,16 +47,6 @@ export function getNationalPriceRisks() {
   return getNationalPriceRisksAsOf({ today: clock.today() });
 }
 
-const getPricesCsvAsOf = makeGetPricesCsv({ getPricesScreen: getPricesScreenAsOf });
-
-export function getPricesCsv(searchFilters: {
-  regionCode: string | null;
-  foodCode: string | null;
-  marketLevel: string | null;
-}) {
-  return getPricesCsvAsOf({ ...searchFilters, today: clock.today() });
-}
-
 const getPricesPageAsOf = makeGetPricesPage({
   getPricesScreen: getPricesScreenAsOf,
   getFoodPricesAcrossRegions: makeGetFoodPricesAcrossRegions({
@@ -65,6 +55,16 @@ const getPricesPageAsOf = makeGetPricesPage({
     regionsAtATime: SISAP_REGIONS_AT_A_TIME,
   }),
 });
+
+const getPricesCsvAsOf = makeGetPricesCsv({ getPricesPage: getPricesPageAsOf });
+
+export function getPricesCsv(searchFilters: {
+  regionCode: string | null;
+  foodCode: string | null;
+  marketLevel: string | null;
+}) {
+  return getPricesCsvAsOf({ ...searchFilters, today: clock.today() });
+}
 
 export function getPricesPage(searchFilters: {
   regionCode: string | null;

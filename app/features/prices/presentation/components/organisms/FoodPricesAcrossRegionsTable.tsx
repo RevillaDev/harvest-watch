@@ -13,6 +13,7 @@ const MARKET_LEVEL_LABELS = { wholesale: "Mayorista", retail: "Minorista" } as c
 
 type FoodPricesAcrossRegionsTableProps = {
   foodAcrossRegions: FoodPricesAcrossRegions;
+  downloadHref: string;
 };
 
 export function FoodPricesAcrossRegionsTable({
