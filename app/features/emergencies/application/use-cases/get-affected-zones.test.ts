@@ -6,34 +6,66 @@ import { makeGetAffectedZones } from "./get-affected-zones";
 
 const TODAY = { year: 2026, month: 12, day: 13 };
 
-function emergencyIn(
-  department: string,
-  cropHectaresAffected: number,
-  hazard: string,
-): EmergencyRecord {
+function emergency(overrides: Partial<EmergencyRecord>): EmergencyRecord {
   return {
-    occurredOn: { year: 2026, month: 6, day: 30 },
+    occurredOn: { year: 2026, month: 3, day: 10 },
     districtUbigeo: "080101",
-    department,
-    province: department,
-    district: department,
-    hazard,
+    department: "Cusco",
+    province: "Cusco",
+    district: "Cusco",
+    hazard: "Lluvias intensas",
     deaths: 0,
     homelessPeople: 0,
     affectedPeople: 0,
     cropHectaresDestroyed: 0,
-    cropHectaresAffected,
+    cropHectaresAffected: 0,
     roadKilometersDestroyed: 0,
     roadKilometersAffected: 0,
+    ...overrides,
   };
 }
 
 const PUBLISHED: PublishedEmergencyRecords = {
   records: [
-    emergencyIn("Cusco", 30, "Lluvias intensas"),
-    emergencyIn("Puno", 20, "Lluvias intensas"),
-    emergencyIn("Ucayali", 10, "Huaico"),
-    emergencyIn("Tumbes", 5, "Granizadas"),
+    emergency({ occurredOn: { year: 2026, month: 1, day: 2 }, cropHectaresAffected: 30 }),
+    emergency({
+      districtUbigeo: "080601",
+      province: "Canchis",
+      district: "Sicuani",
+      hazard: "Inundación por desborde de rio",
+      cropHectaresAffected: 12,
+    }),
+    emergency({
+      districtUbigeo: "080602",
+      province: "Canchis",
+      district: "Checacupe",
+      hazard: "Inundación por desborde de canales",
+      cropHectaresAffected: 4,
+    }),
+    emergency({
+      districtUbigeo: "210101",
+      department: "Puno",
+      province: "Puno",
+      district: "Puno",
+      cropHectaresAffected: 20,
+    }),
+    emergency({
+      districtUbigeo: "250101",
+      department: "Ucayali",
+      province: "Coronel Portillo",
+      district: "Callería",
+      hazard: "Huaico",
+      cropHectaresAffected: 10,
+    }),
+    emergency({
+      occurredOn: { year: 2026, month: 6, day: 30 },
+      districtUbigeo: "020101",
+      department: "Áncash",
+      province: "Huaraz",
+      district: "Huaraz",
+      hazard: "Granizadas",
+      cropHectaresAffected: 5,
+    }),
   ],
   provenance: {
     source: "INDECI, datos abiertos",
@@ -43,38 +75,134 @@ const PUBLISHED: PublishedEmergencyRecords = {
   },
 };
 
-function affectedZonesWith(fetchEmergencyRecords: () => Promise<PublishedEmergencyRecords>) {
-  return makeGetAffectedZones({
+const NO_SELECTION = { hazardCode: null, regionCode: null };
+
+async function affectedZonesFor(
+  selection: { hazardCode: string | null; regionCode: string | null },
+  fetchEmergencyRecords: () => Promise<PublishedEmergencyRecords> = async () => PUBLISHED,
+) {
+  const affectedZones = await makeGetAffectedZones({
     emergencyRecordRepository: { fetchEmergencyRecords },
     mainHazardCount: 2,
     mostDamagedDepartmentCount: 3,
-  })();
+    mostDamagedDistrictCount: 1,
+  })(selection);
+  return affectedZones;
+}
+
+async function availableAffectedZonesFor(selection: {
+  hazardCode: string | null;
+  regionCode: string | null;
+}) {
+  const affectedZones = await affectedZonesFor(selection);
+  if (affectedZones.status !== "available") {
+    throw new Error("expected the affected zones");
+  }
+  return affectedZones.data;
 }
 
 describe("getAffectedZones", () => {
   it("keeps the main hazards and the most damaged departments", async () => {
-    const affectedZones = await affectedZonesWith(async () => PUBLISHED);
+    const affectedZones = await availableAffectedZonesFor(NO_SELECTION);
 
-    if (affectedZones.status !== "available") {
-      throw new Error("expected the affected zones");
-    }
-    expect(affectedZones.data.mainHazards.map(({ hazard }) => hazard)).toEqual([
+    expect(affectedZones.mainHazards.map(({ hazard }) => hazard)).toEqual([
       "Lluvias intensas",
       "Granizadas",
     ]);
-    expect(affectedZones.data.mostDamagedDepartments.map(({ department }) => department)).toEqual([
+    expect(affectedZones.mostDamagedDepartments.map(({ department }) => department)).toEqual([
       "Cusco",
       "Puno",
       "Ucayali",
     ]);
-    expect(affectedZones.data.departmentCount).toBe(4);
-    expect(affectedZones.data.totals.emergencies).toBe(4);
+    expect(affectedZones.departmentCount).toBe(4);
+    expect(affectedZones.totals.emergencies).toBe(6);
+  });
+
+  it("offers the hazard types and every region of the file, in alphabetical order", async () => {
+    const affectedZones = await availableAffectedZonesFor(NO_SELECTION);
+
+    expect(affectedZones.hazardTypes.map(({ code }) => code)).toEqual([
+      "lluvias-intensas",
+      "inundacion",
+      "huaico",
+      "deslizamiento",
+      "sequia",
+      "helada",
+    ]);
+    expect(affectedZones.regions).toEqual([
+      { code: "ancash", name: "Áncash" },
+      { code: "cusco", name: "Cusco" },
+      { code: "puno", name: "Puno" },
+      { code: "ucayali", name: "Ucayali" },
+    ]);
+    expect(affectedZones.filters).toEqual({ hazardType: null, region: null });
+    expect(affectedZones.selectedRegion).toBeNull();
+  });
+
+  it("counts only the emergencies of the chosen hazard type, over the whole period", async () => {
+    const affectedZones = await availableAffectedZonesFor({
+      hazardCode: "inundacion",
+      regionCode: null,
+    });
+
+    expect(affectedZones.totals).toEqual({
+      emergencies: 2,
+      cropHectaresDamaged: 16,
+      homelessPeople: 0,
+      deaths: 0,
+    });
+    expect(affectedZones.mostDamagedDepartments.map(({ department }) => department)).toEqual([
+      "Cusco",
+    ]);
+    expect(affectedZones.period).toEqual({
+      from: { year: 2026, month: 1, day: 2 },
+      until: { year: 2026, month: 6, day: 30 },
+    });
+    expect(affectedZones.monthly.map(({ emergencies }) => emergencies)).toEqual([0, 0, 2, 0, 0, 0]);
+    expect(affectedZones.filters.hazardType).toEqual({
+      code: "inundacion",
+      label: "Inundación",
+      coveredHazards: ["Inundación por desborde de canales", "Inundación por desborde de rio"],
+    });
+  });
+
+  it("ignores an unknown hazard type", async () => {
+    const affectedZones = await availableAffectedZonesFor({
+      hazardCode: "sismo",
+      regionCode: null,
+    });
+
+    expect(affectedZones.filters.hazardType).toBeNull();
+    expect(affectedZones.totals.emergencies).toBe(6);
+  });
+
+  it("gives the most damaged districts of the chosen region, with the hazard type applied", async () => {
+    const affectedZones = await availableAffectedZonesFor({
+      hazardCode: "inundacion",
+      regionCode: "cusco",
+    });
+
+    expect(affectedZones.filters.region).toEqual({ code: "cusco", name: "Cusco" });
+    expect(affectedZones.selectedRegion).toMatchObject({
+      name: "Cusco",
+      districtCount: 2,
+      mostDamagedDistricts: [{ district: "Sicuani", province: "Canchis", cropHectaresDamaged: 12 }],
+    });
+    expect(affectedZones.totals.emergencies).toBe(2);
+  });
+
+  it("gives no districts for an unknown region", async () => {
+    const affectedZones = await availableAffectedZonesFor({
+      hazardCode: null,
+      regionCode: "atlantida",
+    });
+
+    expect(affectedZones.filters.region).toBeNull();
+    expect(affectedZones.selectedRegion).toBeNull();
   });
 
   it("labels the sums as calculated from INDECI's records, dated by the last record", async () => {
-    const affectedZones = await affectedZonesWith(async () => PUBLISHED);
-
-    expect(affectedZones).toMatchObject({
+    expect(await affectedZonesFor(NO_SELECTION)).toMatchObject({
       status: "available",
       data: {
         provenance: {
@@ -88,8 +216,8 @@ describe("getAffectedZones", () => {
   });
 
   it("is unavailable, instead of failing the screen, when INDECI cannot be read", async () => {
-    expect(await affectedZonesWith(() => Promise.reject(new Error("timeout")))).toEqual({
-      status: "unavailable",
-    });
+    expect(
+      await affectedZonesFor(NO_SELECTION, () => Promise.reject(new Error("timeout"))),
+    ).toEqual({ status: "unavailable" });
   });
 });
