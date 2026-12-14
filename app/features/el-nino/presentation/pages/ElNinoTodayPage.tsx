@@ -6,7 +6,7 @@ import type { ElNinoToday } from "../../application/use-cases/get-el-nino-today"
 import { ElNinoKeyFigures } from "../components/organisms/ElNinoKeyFigures";
 import { ElNinoPeakBars } from "../components/organisms/ElNinoPeakBars";
 import { EnfenForecastTimeline } from "../components/organisms/EnfenForecastTimeline";
-import { RainRiskScenariosCard } from "../components/organisms/RainRiskScenariosCard";
+import { RainRiskScenariosSection } from "../components/organisms/RainRiskScenariosSection";
 import { WeeklyAnomalyChart } from "../components/organisms/WeeklyAnomalyChart";
 
 const NOAA_UNAVAILABLE_MESSAGE =
@@ -56,14 +56,7 @@ export function ElNinoTodayPage({ elNinoToday }: ElNinoTodayPageProps) {
         </p>
       </PageHeading>
       <ElNinoKeyFigures enfenStatus={enfenStatus} latestAnomalies={latestAnomalies} />
-      {rainRiskScenarios.status === "available" ? (
-        <RainRiskScenariosCard rainRiskScenarios={rainRiskScenarios.data} />
-      ) : (
-        <UnavailableDataNotice
-          title="Zonas en riesgo por lluvias según CENEPRED"
-          message="No pudimos obtener los escenarios de CENEPRED. Vuelve a intentarlo en unos minutos."
-        />
-      )}
+      <RainRiskScenariosSection rainRiskScenarios={rainRiskScenarios} />
       <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
         <div className="flex min-w-0 flex-1 flex-col">
           {weeklySeries.status === "available" ? (
