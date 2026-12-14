@@ -196,3 +196,11 @@ Use cases `getCurrentSeasonEmergencies` (latest report by `publishedOn`, kind `o
 yellow, source "SENAMHI, Phisis"). Blocks "Temporada de lluvias actual" and "Ríos en alerta" on
 Zonas afectadas; both records are empty today, so both show "Fuente por integrar". Only the developer
 adds entries.
+
+## Damage of every department (2026-12-14)
+
+`getDepartmentEmergencies` groups the latest INDECI dataset by the first two digits of the district
+UBIGEO and adds up the damage of each department (`calculated`). Departments without records are
+not listed; the map reads them as "sin emergencias registradas". Used by the region map of the
+Panel nacional. Real data: 25 departments, 1 ene – 30 jun 2026; Piura 388 emergencies, 39 173
+affected, 1 639,55 ha, the same as `getRegionEmergencies`.

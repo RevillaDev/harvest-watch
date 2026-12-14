@@ -43,7 +43,7 @@ is built.
 | KPI: ONI with comparison to past peaks                             | **Built**    | Against the 2 strongest past peaks, with the NOAA strength category.                                                                      |
 | KPI: rain in a city, last 30 days vs normal                        | **Built**    | `weather`: capital with the most rain against its 2020–2025 average (ERA5; developer decision 2026-12-14, replaces the 1991–2020 normal). |
 | KPI: Lima inflation, 12 months                                     | **Built**    | Slice 2, BCRP API, 24 h cache, with "Sobre la meta del BCRP (1 % – 3 %)".                                                                 |
-| Region cartogram with layers (tabs) and region detail panel        | **Decision** | Needs Open-Meteo and INDECI per region, and a tile layout for 25 departments.                                                             |
+| Region cartogram with layers (tabs) and region detail panel        | **Built**    | Layers "Lluvia 7 días" and "Cultivos dañados 2026", canvas layout. No "Principales productos" until the SIEA record has entries.          |
 | "Últimas novedades" feed (CENEPRED, ENFEN, prices, weather events) | **Decision** | Needs a rule for what becomes a news item.                                                                                                |
 | "Alimentos con riesgo de alza" table with risk and reason          | **Built**    | Slice 3: per food, the region with the largest rise against last month over 25 SISAP departments. No "reason" (no source states it).      |
 

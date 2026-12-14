@@ -131,6 +131,8 @@ async function renderPage() {
           limaInflation={LIMA_INFLATION}
           rainfall={RAINFALL}
           nationalPriceRisks={NATIONAL_PRICE_RISKS}
+          forecast={{ status: "unavailable" }}
+          departmentEmergencies={{ status: "unavailable" }}
         />
       ),
     },
@@ -143,6 +145,14 @@ async function renderPage() {
 }
 
 describe("NationalDashboardPage", () => {
+  it("shows the map by region", async () => {
+    await renderPage();
+
+    expect(screen.getByRole("region", { name: "Mapa por región" })).toHaveTextContent(
+      "No se pudo descargar el pronóstico ni las emergencias.",
+    );
+  });
+
   it("shows the ocean key figures of El Niño", async () => {
     await renderPage();
 

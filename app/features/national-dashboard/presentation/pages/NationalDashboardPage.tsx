@@ -2,20 +2,29 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 
 import { type OceanKeyFigures, OceanKeyFigureTiles } from "~/features/el-nino";
+import type { DepartmentEmergenciesBlock } from "~/features/emergencies";
 import {
   type LimaInflationBlock,
   LimaInflationTile,
   type NationalPriceRisksBlock,
   NationalPriceRiskTable,
 } from "~/features/prices";
-import { type DepartmentRainfallBlock, RainfallKeyFigureTile } from "~/features/weather";
+import {
+  type DepartmentForecastBlock,
+  type DepartmentRainfallBlock,
+  RainfallKeyFigureTile,
+} from "~/features/weather";
 import { PageHeading } from "~/shared/ui/molecules/PageHeading";
+
+import { RegionTileMap } from "../components/organisms/RegionTileMap";
 
 type NationalDashboardPageProps = {
   oceanKeyFigures: OceanKeyFigures;
   limaInflation: LimaInflationBlock;
   rainfall: DepartmentRainfallBlock;
   nationalPriceRisks: NationalPriceRisksBlock;
+  forecast: DepartmentForecastBlock;
+  departmentEmergencies: DepartmentEmergenciesBlock;
 };
 
 export function NationalDashboardPage({
@@ -23,6 +32,8 @@ export function NationalDashboardPage({
   limaInflation,
   rainfall,
   nationalPriceRisks,
+  forecast,
+  departmentEmergencies,
 }: NationalDashboardPageProps) {
   return (
     <div className="flex flex-col gap-6">
@@ -49,6 +60,7 @@ export function NationalDashboardPage({
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </section>
+      <RegionTileMap forecast={forecast} emergencies={departmentEmergencies} />
       <NationalPriceRiskTable nationalPriceRisks={nationalPriceRisks} />
     </div>
   );

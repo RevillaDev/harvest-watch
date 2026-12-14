@@ -4,6 +4,17 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: map of regions on the Panel nacional
+
+- `national-dashboard`: "Mapa por región", a cartogram of the 25 departments with the layers
+  "Lluvia 7 días" (Open-Meteo forecast) and "Cultivos dañados 2026" (INDECI), a summary of the
+  picked region with a link to its profile, and a table view (`RegionTileMap`, `RegionSummary`,
+  `region-tile-layout.ts`). Route `/` loads the forecast and the department emergencies.
+- `emergencies`: use case `getDepartmentEmergencies` (damage of every department).
+- `app/app.css`: sequential scale tokens `scale-1…5` and `on-scale-1…5`.
+- Docs: `features/national-dashboard.md` (slice 4), `features/emergencies.md`, inventory row Built,
+  `design-system/data-visualization.md`.
+
 ## 2026-12-14 — feat: rain against the 2020–2025 average
 
 - Developer decision: the rain reference is the ERA5 average of the same dates in 2020–2025, shown

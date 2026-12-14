@@ -1,3 +1,7 @@
+export type {
+  DepartmentEmergenciesBlock,
+  DepartmentEmergencySummary,
+} from "./application/use-cases/get-department-emergencies";
 export type { AffectedZonesBlock } from "./application/use-cases/get-affected-zones";
 export type {
   RegionEmergencies,

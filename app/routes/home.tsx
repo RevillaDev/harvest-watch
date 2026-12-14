@@ -2,6 +2,10 @@ import {
   getDataDownloadedAt as getElNinoDataDownloadedAt,
   getOceanKeyFigures,
 } from "~/features/el-nino/composition.server";
+import {
+  getDataDownloadedAt as getEmergenciesDataDownloadedAt,
+  getDepartmentEmergencies,
+} from "~/features/emergencies/composition.server";
 import { NationalDashboardPage } from "~/features/national-dashboard";
 import {
   getLimaInflation,
@@ -10,7 +14,9 @@ import {
   getPricesDataDownloadedAt,
 } from "~/features/prices/composition.server";
 import {
+  getDepartmentForecast,
   getDepartmentRainfall,
+  getForecastDataDownloadedAt,
   getRainfallDataDownloadedAt,
 } from "~/features/weather/composition.server";
 import { findEarliestMoment } from "~/shared/lib/earliest-moment";
@@ -29,22 +35,35 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const [oceanKeyFigures, limaInflation, rainfall, nationalPriceRisks] = await Promise.all([
+  const [
+    oceanKeyFigures,
+    limaInflation,
+    rainfall,
+    nationalPriceRisks,
+    forecast,
+    departmentEmergencies,
+  ] = await Promise.all([
     getOceanKeyFigures(),
     getLimaInflation(),
     getDepartmentRainfall(),
     getNationalPriceRisks(),
+    getDepartmentForecast(),
+    getDepartmentEmergencies(),
   ]);
   return {
     oceanKeyFigures,
     limaInflation,
     rainfall,
     nationalPriceRisks,
+    forecast,
+    departmentEmergencies,
     dataDownloadedAt: findEarliestMoment([
       getElNinoDataDownloadedAt(),
       getLimaInflationDataDownloadedAt(),
       getRainfallDataDownloadedAt(),
       getPricesDataDownloadedAt(),
+      getForecastDataDownloadedAt(),
+      getEmergenciesDataDownloadedAt(),
     ]),
   };
 }
@@ -56,6 +75,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       limaInflation={loaderData.limaInflation}
       rainfall={loaderData.rainfall}
       nationalPriceRisks={loaderData.nationalPriceRisks}
+      forecast={loaderData.forecast}
+      departmentEmergencies={loaderData.departmentEmergencies}
     />
   );
 }
