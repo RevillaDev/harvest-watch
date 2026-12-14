@@ -4,6 +4,21 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-14 — feat: product name, level labels, headlines and update date
+
+- Developer decisions recorded in `docs/project/design-gap-inventory.md` (all 8 open decisions).
+- Header and page titles say "Monitor El Niño Perú".
+- ONI tile: NOAA strength category ("Muy fuerte" from +2,0 °C) with the rule under the source.
+  Lima inflation tile: "Sobre / Dentro de / Bajo la meta del BCRP (1 % – 3 %)". Domain:
+  `classifyOniStrength` (`el-nino`), `compareWithInflationTarget` (`prices`).
+- Footer "Datos actualizados el … (hora de Lima)": the cached HTTP client keeps the real download
+  time; each page loader returns the oldest download still in use (`shared-infrastructure`,
+  `shared-lib/earliest-moment`, `root.tsx` reads it with `useMatches`).
+- `PageHeading` (`shared-ui`): section line and headline. "El Niño hoy" states the Niño 1+2
+  anomaly; "Precios" names the food with the largest rise; "Zonas afectadas" uses the canvas title.
+- Real data, 2026-12-14: ONI +2,73 "Muy fuerte"; inflation 6,27 % "Sobre la meta"; "El mar frente
+  al Perú está 6,4 °C más caliente de lo normal"; "Papa sube 79,8 % en Lima frente a noviembre".
+
 ## 2026-12-14 — feat: lima inflation on the national dashboard
 
 - `national-dashboard` slice 2: tile "Inflación Lima · 12 meses" from the BCRP API (`PN01273PM`
