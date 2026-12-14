@@ -175,7 +175,11 @@ describe("getAffectedZones", () => {
       { code: "puno", name: "Puno" },
       { code: "ucayali", name: "Ucayali" },
     ]);
-    expect(affectedZones.filters).toEqual({ hazardType: null, region: null });
+    expect(affectedZones.filters).toEqual({
+      period: { code: "2026-i", label: "Ene–jun 2026" },
+      hazardType: null,
+      region: null,
+    });
     expect(affectedZones.selectedRegion).toBeNull();
   });
 

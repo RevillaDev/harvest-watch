@@ -14,10 +14,12 @@ const AVAILABLE: AffectedZonesBlock = { status: "available", data: AFFECTED_ZONE
 const CUSCO_FLOODS_DATA = {
   ...AFFECTED_ZONES_2026_I,
   filters: {
+    period: { code: "2026-i", label: "Ene–jun 2026" },
     hazardType: {
       code: "inundacion",
       label: "Inundación",
       coveredHazards: ["Inundación por desborde de canales", "Inundación por desborde de rio"],
+      isRecordedInPeriod: true,
     },
     region: { code: "cusco", name: "Cusco" },
   },

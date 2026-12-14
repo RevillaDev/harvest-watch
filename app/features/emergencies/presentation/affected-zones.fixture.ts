@@ -21,11 +21,14 @@ function department(
 export const AFFECTED_ZONES_2026_I: AffectedZones = {
   period: { from: { year: 2026, month: 1, day: 1 }, until: { year: 2026, month: 6, day: 30 } },
   totals: { emergencies: 9352, cropHectaresDamaged: 62433.45, homelessPeople: 59987, deaths: 94 },
-  monthly: [
-    { month: { year: 2026, month: 1 }, emergencies: 1848 },
-    { month: { year: 2026, month: 2 }, emergencies: 2498 },
-    { month: { year: 2026, month: 3 }, emergencies: 2629 },
-  ],
+  timeline: {
+    unit: "month",
+    points: [
+      { month: { year: 2026, month: 1 }, emergencies: 1848 },
+      { month: { year: 2026, month: 2 }, emergencies: 2498 },
+      { month: { year: 2026, month: 3 }, emergencies: 2629 },
+    ],
+  },
   mainHazards: [
     { hazard: "Lluvias intensas", emergencies: 5510 },
     { hazard: "Incendios urbanos", emergencies: 904 },
@@ -40,7 +43,11 @@ export const AFFECTED_ZONES_2026_I: AffectedZones = {
     { code: "cusco", name: "Cusco" },
     { code: "puno", name: "Puno" },
   ],
-  filters: { hazardType: null, region: null },
+  periods: [
+    { code: "2026-i", label: "Ene–jun 2026" },
+    { code: "2003-2025", label: "2003–2025" },
+  ],
+  filters: { period: { code: "2026-i", label: "Ene–jun 2026" }, hazardType: null, region: null },
   selectedRegion: null,
   provenance: {
     source: "INDECI, datos abiertos",

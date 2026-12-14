@@ -13,8 +13,9 @@ type EmergenciesOverTimeProps = {
 
 export function EmergenciesOverTime({ affectedZones, periodLabel }: EmergenciesOverTimeProps) {
   const headingId = useId();
-  const { monthly, mainHazards, provenance } = affectedZones;
-  const busiestMonth = Math.max(...monthly.map(({ emergencies }) => emergencies));
+  const { timeline, mainHazards, provenance } = affectedZones;
+  const timelineBars = barsOf(timeline);
+  const busiestPoint = Math.max(...timelineBars.map(({ value }) => value));
   const mostCommonHazard = Math.max(...mainHazards.map(({ emergencies }) => emergencies));
 
   return (
@@ -29,13 +30,8 @@ export function EmergenciesOverTime({ affectedZones, periodLabel }: EmergenciesO
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-medium">Por mes</h3>
           <ul aria-label="Emergencias por mes" className="flex flex-col gap-2">
-            {monthly.map(({ month, emergencies }) => (
-              <BarItem
-                key={`${month.year}-${month.month}`}
-                label={formatMonthName(month.month)}
-                value={emergencies}
-                largestValue={busiestMonth}
-              />
+            {timelineBars.map(({ key, label, value }) => (
+              <BarItem key={key} label={label} value={value} largestValue={busiestPoint} />
             ))}
           </ul>
         </div>
@@ -81,4 +77,19 @@ function BarItem({
       <span className="text-right font-medium tabular-nums">{formatGroupedDecimal(value, 0)}</span>
     </li>
   );
+}
+
+function barsOf(timeline: AffectedZones["timeline"]) {
+  if (timeline.unit === "month") {
+    return timeline.points.map(({ month, emergencies }) => ({
+      key: `${month.year}-${month.month}`,
+      label: formatMonthName(month.month),
+      value: emergencies,
+    }));
+  }
+  return timeline.points.map(({ year, emergencies }) => ({
+    key: String(year),
+    label: String(year),
+    value: emergencies,
+  }));
 }

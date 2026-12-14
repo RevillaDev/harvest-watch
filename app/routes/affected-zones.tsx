@@ -18,6 +18,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const searchParams = new URL(request.url).searchParams;
   return {
     affectedZones: await getAffectedZones({
+      periodCode: searchParams.get("periodo"),
       hazardCode: searchParams.get("peligro"),
       regionCode: searchParams.get("region"),
     }),

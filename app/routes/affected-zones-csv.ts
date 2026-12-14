@@ -5,6 +5,7 @@ import type { Route } from "./+types/affected-zones-csv";
 export async function loader({ request }: Route.LoaderArgs) {
   const searchParams = new URL(request.url).searchParams;
   const affectedZonesCsv = await getAffectedZonesCsv({
+    periodCode: searchParams.get("periodo"),
     hazardCode: searchParams.get("peligro"),
     regionCode: searchParams.get("region"),
   });

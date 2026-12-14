@@ -1,18 +1,21 @@
 import { writeCsvDocument } from "~/shared/application/csv-document";
 import { type CalendarDate, formatIsoDate } from "~/shared/domain/value-objects/calendar-date";
 
-import type { EmergencyRecordRepository } from "../../domain/ports/emergency-record-repository";
 import {
   type DamageFigures,
   summarizeDistricts,
   summarizeEmergencies,
 } from "../../domain/services/summarize-emergencies";
-import { type EmergencySelection, selectEmergencies } from "../select-emergencies";
+import {
+  type EmergencyDatasets,
+  type EmergencySelection,
+  selectEmergencies,
+} from "../select-emergencies";
 
 export type AffectedZonesCsv = Readonly<{ fileName: string; content: string }>;
 
 type Dependencies = {
-  emergencyRecordRepository: EmergencyRecordRepository;
+  datasets: EmergencyDatasets;
 };
 
 const ALL_HAZARD_TYPES = "Todos";
@@ -35,12 +38,12 @@ const SOURCE_COLUMNS = [
   "Tipo de dato",
 ];
 
-export function makeGetAffectedZonesCsv({ emergencyRecordRepository }: Dependencies) {
+export function makeGetAffectedZonesCsv({ datasets }: Dependencies) {
   return async function getAffectedZonesCsv(
     selection: EmergencySelection & Readonly<{ today: CalendarDate }>,
   ): Promise<AffectedZonesCsv | null> {
     try {
-      const selected = await selectEmergencies(emergencyRecordRepository, selection);
+      const selected = await selectEmergencies(datasets, selection);
       if (!selected) {
         return null;
       }
@@ -75,7 +78,11 @@ export function makeGetAffectedZonesCsv({ emergencyRecordRepository }: Dependenc
             ]),
           ];
 
-      const nameParts = [region?.code ?? "peru", hazardType?.code].filter(Boolean);
+      const nameParts = [
+        region?.code ?? "peru",
+        selected.isDefaultPeriod ? null : selected.periodOption.code,
+        hazardType?.code,
+      ].filter(Boolean);
       return {
         fileName: `zonas-afectadas-${nameParts.join("-")}-${formatIsoDate(selection.today)}.csv`,
         content: writeCsvDocument(rows),

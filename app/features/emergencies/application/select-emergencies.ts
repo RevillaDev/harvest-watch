@@ -10,32 +10,52 @@ import {
 import {
   type HazardType,
   isOfHazardType,
+  isRecordedInCatalogue,
   resolveHazardType,
 } from "../domain/value-objects/hazard-type";
 import { toRegionCode } from "../domain/value-objects/region-code";
 
+export type EmergencyDataset = Readonly<{
+  code: string;
+  label: string;
+  emergencyRecordRepository: EmergencyRecordRepository;
+}>;
+
+export type EmergencyDatasets = readonly [EmergencyDataset, ...EmergencyDataset[]];
+
 export type EmergencySelection = Readonly<{
+  periodCode: string | null;
   hazardCode: string | null;
   regionCode: string | null;
 }>;
 
+export type PeriodOption = Readonly<{ code: string; label: string }>;
+
 export type RegionOption = Readonly<{ code: string; name: string }>;
 
 export type SelectedEmergencies = Readonly<{
+  periodOption: PeriodOption;
+  isDefaultPeriod: boolean;
   period: EmergencyPeriod;
   provenance: DataProvenance;
   regions: readonly RegionOption[];
   hazardType: HazardType | null;
+  isHazardTypeRecorded: boolean;
   region: RegionOption | null;
   records: readonly EmergencyRecord[];
   regionRecords: readonly EmergencyRecord[];
 }>;
 
+export function periodOptionsOf(datasets: EmergencyDatasets): PeriodOption[] {
+  return datasets.map(({ code, label }) => ({ code, label }));
+}
+
 export async function selectEmergencies(
-  emergencyRecordRepository: EmergencyRecordRepository,
-  { hazardCode, regionCode }: EmergencySelection,
+  datasets: EmergencyDatasets,
+  { periodCode, hazardCode, regionCode }: EmergencySelection,
 ): Promise<SelectedEmergencies | null> {
-  const published = await emergencyRecordRepository.fetchEmergencyRecords();
+  const dataset = datasets.find(({ code }) => code === periodCode) ?? datasets[0];
+  const published = await dataset.emergencyRecordRepository.fetchEmergencyRecords();
   const period = findEmergencyPeriod(published.records);
   if (!period) {
     return null;
@@ -49,10 +69,15 @@ export async function selectEmergencies(
   const region = regions.find((option) => option.code === regionCode) ?? null;
 
   return {
+    periodOption: { code: dataset.code, label: dataset.label },
+    isDefaultPeriod: dataset === datasets[0],
     period,
     provenance: { ...published.provenance, kind: "calculated" },
     regions,
     hazardType,
+    isHazardTypeRecorded: hazardType
+      ? isRecordedInCatalogue(hazardType, published.records[0].hazardCatalogue)
+      : true,
     region,
     records,
     regionRecords: region ? records.filter((record) => record.department === region.name) : [],
