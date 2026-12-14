@@ -188,12 +188,12 @@ describe("SISAP regional price repository", () => {
     });
   });
 
-  it("returns no varieties when SISAP has no data for the query", async () => {
+  it("fails when SISAP answers its generic message instead of the report", async () => {
     serveReport(NO_DATA);
 
-    const { varieties } = await createRepository().fetchMonthlyPrices(JUNIN_QUERY);
-
-    expect(varieties).toEqual([]);
+    await expect(createRepository().fetchMonthlyPrices(JUNIN_QUERY)).rejects.toThrow(
+      InvalidSourcePayloadError,
+    );
   });
 
   it.each([
