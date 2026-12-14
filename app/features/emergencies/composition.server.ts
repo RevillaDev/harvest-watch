@@ -4,6 +4,7 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 
 import { makeGetAffectedZones } from "./application/use-cases/get-affected-zones";
 import { makeGetAffectedZonesCsv } from "./application/use-cases/get-affected-zones-csv";
+import { makeGetRegionEmergencies } from "./application/use-cases/get-region-emergencies";
 import type { EmergencyDatasets } from "./application/select-emergencies";
 import { createIndeciEmergencyRecordRepository } from "./infrastructure/adapters/indeci-emergency-record-repository.server";
 
@@ -13,6 +14,7 @@ const INDECI_FILE_DOWNLOAD_TIMEOUT_IN_MILLISECONDS = 60_000;
 const MAIN_HAZARD_COUNT = 5;
 const MOST_DAMAGED_DEPARTMENT_COUNT = 12;
 const MOST_DAMAGED_DISTRICT_COUNT = 15;
+const MOST_AFFECTED_DISTRICTS_IN_REGION_PROFILE = 8;
 
 const httpClient = createCachedHttpClient({
   httpClient: createFetchHttpClient({
@@ -61,6 +63,11 @@ export const getAffectedZones = makeGetAffectedZones({
 });
 
 const getAffectedZonesCsvAsOf = makeGetAffectedZonesCsv({ datasets });
+
+export const getRegionEmergencies = makeGetRegionEmergencies({
+  datasets,
+  mostAffectedDistrictCount: MOST_AFFECTED_DISTRICTS_IN_REGION_PROFILE,
+});
 
 export function getDataDownloadedAt() {
   return httpClient.oldestFreshDownloadTime();
