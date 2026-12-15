@@ -4,6 +4,13 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-15 — docs: reject alerts and subscriptions (ADR 0018)
+
+- Developer decision: no alerts or subscriptions for now, not even the feed per region.
+- Docs: ADR 0018 Rejected with its outcome; inventory rows "Configurar alertas" and "Recibe
+  alertas de Piura" Out of scope (new legend status); `features/national-dashboard.md` and
+  `features/region-profile.md`.
+
 ## 2026-12-15 — feat: "Últimas novedades" on the Panel nacional
 
 - `shared-domain`: `NewsItem` and `NewsSourceBlock`.

@@ -1,8 +1,8 @@
 # 0018. Alerts and subscriptions per region
 
-- **Status**: Proposed
-- **Date**: 2026-12-14
-- **Deciders**: Developer (pending)
+- **Status**: Rejected
+- **Date**: 2026-12-14 (proposed), 2026-12-15 (rejected)
+- **Deciders**: Developer
 
 ## Context
 
@@ -60,3 +60,10 @@ one.
 - Harder: a feed needs a scheduled job or an on-request evaluation with cache to know "what is
   new"; feed readers are less common than email or WhatsApp.
 - To watch: every alert must carry its source, date and data kind, like every figure in the app.
+
+## Outcome (2026-12-15)
+
+The developer rejected every option, the feed per region included: the app offers no alerts or
+subscriptions for now. The Ficha regional shows no "Recibe alertas de {región}" form and the header
+shows no "Configurar alertas" button. The national "Últimas novedades" list (ADR 0021) stays the
+only place that gathers recent items. Alerts come back only through a new ADR.
