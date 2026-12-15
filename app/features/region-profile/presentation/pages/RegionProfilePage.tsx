@@ -21,7 +21,7 @@ import type { RegionCropProductionBlock } from "../../application/use-cases/get-
 import type { RegionPlaces } from "../../application/use-cases/get-region-places";
 import { RegionPickerForm } from "../components/molecules/RegionPickerForm";
 import { RegionCropProduction } from "../components/organisms/RegionCropProduction";
-import { formatPlaceName } from "../format-place-name";
+import { formatPlaceName } from "../../application/format-place-name";
 
 type ProfileRegion = Readonly<{ code: string; name: string; priceRegionCode: string }>;
 

@@ -6,7 +6,7 @@ import { FilterSelect } from "~/shared/ui/molecules/FilterSelect";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
 import type { RegionPlaces } from "../../../application/use-cases/get-region-places";
-import { formatPlaceName } from "../../format-place-name";
+import { formatPlaceName } from "../../../application/format-place-name";
 
 type RegionOption = Readonly<{ code: string; name: string }>;
 
