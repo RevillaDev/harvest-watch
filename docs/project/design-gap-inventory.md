@@ -93,7 +93,7 @@ is built.
 
 | Design element                                                           | Status       | Notes                                                                                                                                          |
 | ------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Region, province and district selectors                                  | **Partial**  | Region selector (25 departments by UBIGEO). Province and district need a UBIGEO list (HDX COD-AB or INEI).                                     |
+| Region, province and district selectors                                  | **Built**    | INEI UBIGEO 2022 list (ADR 0020). Province and district narrow the INDECI emergencies; weather and prices stay departmental.                   |
 | KPIs: rain 30 days vs normal, 7-day forecast, emergencies, crops damaged | **Built**    | Open-Meteo at the capital (model); INDECI emergencies and crops of the latest file (to 30 jun 2026).                                           |
 | 7-day forecast strip, daily rain and temperature charts                  | **Built**    | Strip, "Lluvia día a día" and "Temperatura día a día" (ERA5 + forecast, gap as "Sin dato"). No "máxima normal": no temperature average record. |
 | "Qué produce y cómo le afecta": national share and harvest calendar      | **Built**    | "Qué produce {región}" block, MIDAGRI SIEA. Manual record (ADR 0019); shows "Fuente por integrar" until the developer transcribes an entry.    |
