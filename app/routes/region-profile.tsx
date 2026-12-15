@@ -38,7 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       getDepartmentRainfall(),
       getDepartmentForecast(),
       getDepartmentTemperatures(),
-      getRegionEmergencies({ departmentCode: region.code }),
+      getRegionEmergencies({ areaCode: region.code }),
       getPricesScreen({ regionCode: region.priceRegionCode, foodCode: null, marketLevel: null }),
       getRegionCropProduction({ departmentCode: region.code }),
     ]);

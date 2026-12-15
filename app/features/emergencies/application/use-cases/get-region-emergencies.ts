@@ -39,10 +39,11 @@ type Dependencies = {
 
 export function makeGetRegionEmergencies({ datasets, mostAffectedDistrictCount }: Dependencies) {
   return async function getRegionEmergencies({
-    departmentCode,
+    areaCode,
   }: {
-    departmentCode: string;
+    areaCode: string;
   }): Promise<RegionEmergenciesBlock> {
+    const departmentCode = areaCode.slice(0, 2);
     try {
       const published = await datasets[0].emergencyRecordRepository.fetchEmergencyRecords();
       const period = findEmergencyPeriod(published.records);
