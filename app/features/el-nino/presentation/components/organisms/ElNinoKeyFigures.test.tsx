@@ -160,6 +160,7 @@ describe("ElNinoKeyFigures", () => {
       expect(nino12).toHaveTextContent("Fuente: NOAA CPC · 2 dic 2026 · Dato oficial");
       expect(within(tile("Niño 3.4")).getByText("+3,5 °C")).toBeInTheDocument();
       expect(tile("Niño 3.4")).toHaveTextContent("−0,2 °C frente a la semana anterior");
+      expect(tile("Niño 3.4")).toHaveTextContent("Sin dato de hace 4 semanas");
     });
 
     it("says when there is no reading for the previous week", () => {

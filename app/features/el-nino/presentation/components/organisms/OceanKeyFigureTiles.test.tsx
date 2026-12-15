@@ -41,7 +41,10 @@ const AVAILABLE: OceanKeyFigures = {
           weekCenter: { year: 2026, month: 12, day: 9 },
           anomalyCelsius: 6.4,
           changeFromPreviousWeekCelsius: 0,
-          changeFromFourWeeksAgo: null,
+          changeFromFourWeeksAgo: {
+            weekCenter: { year: 2026, month: 11, day: 11 },
+            changeCelsius: 1,
+          },
         },
         {
           region: "nino-3-4",
@@ -74,6 +77,7 @@ describe("OceanKeyFigureTiles", () => {
     const coastalTile = screen.getByRole("article", { name: "Niño 1+2" });
     expect(coastalTile).toHaveTextContent("+6,4 °C");
     expect(coastalTile).toHaveTextContent("Semana centrada en el 9 dic 2026");
+    expect(coastalTile).toHaveTextContent("+1,0 °C en 4 semanas (desde el 11 nov 2026)");
     expect(screen.queryByRole("article", { name: "Niño 3.4" })).not.toBeInTheDocument();
   });
 
