@@ -11,11 +11,13 @@ export type VarietyDailyPrices = Readonly<{
   days: readonly DailyPricePerKilogram[];
 }>;
 
-export type PublishedDailyPotatoPrices = Readonly<{
+export type PublishedDailyPrices = Readonly<{
   varieties: readonly VarietyDailyPrices[];
   provenance: DataProvenance;
 }>;
 
-export interface LimaPotatoWholesalePriceRepository {
-  fetchDailyPotatoPrices(): Promise<PublishedDailyPotatoPrices>;
+export type LimaWholesaleCrop = "potato";
+
+export interface LimaWholesaleDailyPriceRepository {
+  fetchDailyPrices(crop: LimaWholesaleCrop): Promise<PublishedDailyPrices>;
 }

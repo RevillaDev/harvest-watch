@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { InvalidSourcePayloadError } from "~/shared/infrastructure/errors/invalid-source-payload-error";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
-import { createFrutidataLimaPotatoWholesalePriceRepository } from "./frutidata-lima-potato-wholesale-price-repository.server";
+import { createFrutidataLimaWholesalePriceRepository } from "./frutidata-lima-wholesale-price-repository.server";
 
 const POTATO_URL = "https://frutidata.agromercado.gob.pe/api/public/cultivos/papa";
 
@@ -35,10 +35,10 @@ function serve(body: string) {
 }
 
 function fetchDailyPotatoPrices() {
-  return createFrutidataLimaPotatoWholesalePriceRepository({
+  return createFrutidataLimaWholesalePriceRepository({
     httpClient: createFetchHttpClient(),
     clock: { today: () => READ_ON },
-  }).fetchDailyPotatoPrices();
+  }).fetchDailyPrices("potato");
 }
 
 function withChartData(transform: (data: Record<string, unknown>[]) => Record<string, unknown>[]) {
@@ -48,7 +48,7 @@ function withChartData(transform: (data: Record<string, unknown>[]) => Record<st
   return JSON.stringify(payload);
 }
 
-describe("createFrutidataLimaPotatoWholesalePriceRepository", () => {
+describe("createFrutidataLimaWholesalePriceRepository", () => {
   it("reads every variety's daily price per kg in the wholesale markets of Lima", async () => {
     serve(RECORDED_RESPONSE);
 

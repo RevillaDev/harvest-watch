@@ -3,46 +3,57 @@ import type { CalendarMonth } from "~/shared/domain/value-objects/calendar-month
 import type { DataProvenance } from "~/shared/domain/value-objects/data-provenance";
 
 import type {
-  LimaPotatoWholesalePriceRepository,
-  PublishedDailyPotatoPrices,
-} from "../../domain/ports/lima-potato-wholesale-price-repository";
+  LimaWholesaleCrop,
+  LimaWholesaleDailyPriceRepository,
+  PublishedDailyPrices,
+} from "../../domain/ports/lima-wholesale-daily-price-repository";
+
+export type { LimaWholesaleCrop };
 
 export type PricedDay = Readonly<{ date: CalendarDate; pricePerKilogram: number }>;
 
-export type LimaPotatoVarietyPrices = Readonly<{
+export type LimaWholesaleVarietyPrices = Readonly<{
   name: string;
   monthlyAverages: readonly (number | null)[];
   latestPrice: PricedDay | null;
   highestPrice: PricedDay | null;
 }>;
 
-export type LimaPotatoPrices = Readonly<{
+export type LimaWholesalePrices = Readonly<{
   year: number;
   months: readonly CalendarMonth[];
   firstDay: CalendarDate;
   lastDay: CalendarDate;
-  varieties: readonly LimaPotatoVarietyPrices[];
+  varieties: readonly LimaWholesaleVarietyPrices[];
   provenance: DataProvenance;
 }>;
 
-export type LimaPotatoPricesBlock =
-  Readonly<{ status: "available"; data: LimaPotatoPrices }> | Readonly<{ status: "unavailable" }>;
+export type LimaWholesalePricesBlock =
+  | Readonly<{ status: "available"; data: LimaWholesalePrices }>
+  | Readonly<{ status: "unavailable" }>;
 
-const SHOWN_VARIETIES = [
-  { sourceName: "Papa Amarilla", name: "Amarilla" },
-  { sourceName: "Papa Canchan", name: "Canchán" },
-  { sourceName: "Papa Blanca", name: "Blanca" },
-] as const;
+const SHOWN_VARIETIES: Record<LimaWholesaleCrop, readonly { sourceName: string; name: string }[]> =
+  {
+    potato: [
+      { sourceName: "Papa Amarilla", name: "Amarilla" },
+      { sourceName: "Papa Canchan", name: "Canchán" },
+      { sourceName: "Papa Blanca", name: "Blanca" },
+    ],
+  };
 
 type Dependencies = {
-  limaPotatoWholesalePriceRepository: LimaPotatoWholesalePriceRepository;
+  limaWholesaleDailyPriceRepository: LimaWholesaleDailyPriceRepository;
 };
 
-export function makeGetLimaPotatoPrices({ limaPotatoWholesalePriceRepository }: Dependencies) {
-  return async function getLimaPotatoPrices(): Promise<LimaPotatoPricesBlock> {
-    let published: PublishedDailyPotatoPrices;
+export function makeGetLimaWholesalePrices({ limaWholesaleDailyPriceRepository }: Dependencies) {
+  return async function getLimaWholesalePrices({
+    crop,
+  }: {
+    crop: LimaWholesaleCrop;
+  }): Promise<LimaWholesalePricesBlock> {
+    let published: PublishedDailyPrices;
     try {
-      published = await limaPotatoWholesalePriceRepository.fetchDailyPotatoPrices();
+      published = await limaWholesaleDailyPriceRepository.fetchDailyPrices(crop);
     } catch {
       return { status: "unavailable" };
     }
@@ -53,7 +64,7 @@ export function makeGetLimaPotatoPrices({ limaPotatoWholesalePriceRepository }: 
       year,
       month: index + 1,
     }));
-    const shownVarieties = SHOWN_VARIETIES.flatMap(({ sourceName, name }) => {
+    const shownVarieties = SHOWN_VARIETIES[crop].flatMap(({ sourceName, name }) => {
       const variety = published.varieties.find(
         (publishedVariety) => publishedVariety.varietyName === sourceName,
       );
@@ -86,7 +97,7 @@ export function makeGetLimaPotatoPrices({ limaPotatoWholesalePriceRepository }: 
 }
 
 function pricedDaysOfYear(
-  days: PublishedDailyPotatoPrices["varieties"][number]["days"],
+  days: PublishedDailyPrices["varieties"][number]["days"],
   year: number,
 ): PricedDay[] {
   return days.flatMap(({ date, pricePerKilogram }) =>

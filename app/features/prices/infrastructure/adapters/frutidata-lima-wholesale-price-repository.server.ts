@@ -5,12 +5,14 @@ import { InvalidSourcePayloadError } from "~/shared/infrastructure/errors/invali
 import type { HttpClient } from "~/shared/infrastructure/http/http-client";
 
 import type {
-  LimaPotatoWholesalePriceRepository,
+  LimaWholesaleCrop,
+  LimaWholesaleDailyPriceRepository,
   VarietyDailyPrices,
-} from "../../domain/ports/lima-potato-wholesale-price-repository";
+} from "../../domain/ports/lima-wholesale-daily-price-repository";
 import { frutidataCropResponseSchema } from "../schemas/frutidata-crop-response.schema";
 
-const FRUTIDATA_POTATO_URL = "https://frutidata.agromercado.gob.pe/api/public/cultivos/papa";
+const FRUTIDATA_CROP_URL = "https://frutidata.agromercado.gob.pe/api/public/cultivos";
+const FRUTIDATA_CROP_SLUGS: Record<LimaWholesaleCrop, string> = { potato: "papa" };
 const FRUTIDATA_SOURCE = "MIDAGRI, FrutiData (con datos de SISAP)";
 const LIMA_WHOLESALE_CHART_TITLE = /mercados mayoristas de Lima Metropolitana \(S\/ kg\)/;
 
@@ -19,13 +21,15 @@ type Dependencies = {
   clock: Clock;
 };
 
-export function createFrutidataLimaPotatoWholesalePriceRepository({
+export function createFrutidataLimaWholesalePriceRepository({
   httpClient,
   clock,
-}: Dependencies): LimaPotatoWholesalePriceRepository {
+}: Dependencies): LimaWholesaleDailyPriceRepository {
   return {
-    async fetchDailyPotatoPrices() {
-      const varieties = parseCropResponse(await httpClient.getText(FRUTIDATA_POTATO_URL));
+    async fetchDailyPrices(crop) {
+      const varieties = parseCropResponse(
+        await httpClient.getText(`${FRUTIDATA_CROP_URL}/${FRUTIDATA_CROP_SLUGS[crop]}`),
+      );
       const lastPricedDay = latestPricedDay(varieties);
       if (!lastPricedDay) {
         throw new InvalidSourcePayloadError(FRUTIDATA_SOURCE, "the chart has no price");

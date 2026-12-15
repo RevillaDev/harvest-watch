@@ -1,8 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { LimaPotatoPrices } from "../../../application/use-cases/get-lima-potato-prices";
-import { LimaPotatoPriceChart } from "./LimaPotatoPriceChart";
+import type { LimaWholesalePrices } from "../../../application/use-cases/get-lima-wholesale-prices";
+import { LimaWholesalePriceChart } from "./LimaWholesalePriceChart";
 
 const LAST_DAY = { year: 2026, month: 12, day: 14 };
 
@@ -10,7 +10,7 @@ function monthlyAverages(january: number, december: number): (number | null)[] {
   return [january, ...Array.from({ length: 10 }, () => null), december];
 }
 
-const LIMA_POTATO: LimaPotatoPrices = {
+const LIMA_POTATO: LimaWholesalePrices = {
   year: 2026,
   months: Array.from({ length: 12 }, (_, index) => ({ year: 2026, month: index + 1 })),
   firstDay: { year: 2026, month: 1, day: 1 },
@@ -43,16 +43,20 @@ const LIMA_POTATO: LimaPotatoPrices = {
   },
 };
 
-describe("LimaPotatoPriceChart", () => {
+describe("LimaWholesalePriceChart", () => {
   it("names the market, the year and the month still in progress", () => {
-    render(<LimaPotatoPriceChart limaPotatoPrices={{ status: "available", data: LIMA_POTATO }} />);
+    render(
+      <LimaWholesalePriceChart crop="potato" prices={{ status: "available", data: LIMA_POTATO }} />,
+    );
 
     const chart = screen.getByRole("region", { name: "Papa en mercados mayoristas de Lima, 2026" });
     expect(chart).toHaveTextContent("Promedio mensual por kg, en soles. Diciembre: del 1 al 14.");
   });
 
   it("names each line in a legend and at its end with its latest monthly average", () => {
-    render(<LimaPotatoPriceChart limaPotatoPrices={{ status: "available", data: LIMA_POTATO }} />);
+    render(
+      <LimaWholesalePriceChart crop="potato" prices={{ status: "available", data: LIMA_POTATO }} />,
+    );
 
     const legend = screen.getByRole("list", { name: "Leyenda" });
     expect(
@@ -66,7 +70,9 @@ describe("LimaPotatoPriceChart", () => {
   });
 
   it("states the highest daily price of the year", () => {
-    render(<LimaPotatoPriceChart limaPotatoPrices={{ status: "available", data: LIMA_POTATO }} />);
+    render(
+      <LimaWholesalePriceChart crop="potato" prices={{ status: "available", data: LIMA_POTATO }} />,
+    );
 
     expect(
       screen.getByText(
@@ -76,7 +82,9 @@ describe("LimaPotatoPriceChart", () => {
   });
 
   it("offers the monthly averages as a table", () => {
-    render(<LimaPotatoPriceChart limaPotatoPrices={{ status: "available", data: LIMA_POTATO }} />);
+    render(
+      <LimaWholesalePriceChart crop="potato" prices={{ status: "available", data: LIMA_POTATO }} />,
+    );
 
     const table = screen.getByRole("table", {
       name: "Precio mayorista promedio de la papa en Lima por mes, en soles por kg",
@@ -89,7 +97,9 @@ describe("LimaPotatoPriceChart", () => {
   });
 
   it("names the source, its date, the data kind and the daily series it averages", () => {
-    render(<LimaPotatoPriceChart limaPotatoPrices={{ status: "available", data: LIMA_POTATO }} />);
+    render(
+      <LimaWholesalePriceChart crop="potato" prices={{ status: "available", data: LIMA_POTATO }} />,
+    );
 
     expect(
       screen.getByText(
@@ -102,7 +112,7 @@ describe("LimaPotatoPriceChart", () => {
   });
 
   it("says when FrutiData could not be read", () => {
-    render(<LimaPotatoPriceChart limaPotatoPrices={{ status: "unavailable" }} />);
+    render(<LimaWholesalePriceChart crop="potato" prices={{ status: "unavailable" }} />);
 
     expect(
       screen.getByRole("region", { name: "Papa en mercados mayoristas de Lima" }),

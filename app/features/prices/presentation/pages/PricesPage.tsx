@@ -7,7 +7,7 @@ import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type { FishPricesBlock } from "../../application/use-cases/get-fish-prices";
-import type { LimaPotatoPricesBlock } from "../../application/use-cases/get-lima-potato-prices";
+import type { LimaWholesalePricesBlock } from "../../application/use-cases/get-lima-wholesale-prices";
 import type { FoodPricesAcrossRegions } from "../../application/use-cases/get-food-prices-across-regions";
 import type { PricesPageScreen } from "../../application/use-cases/get-prices-page";
 import { ALL_REGIONS_SEARCH_VALUE } from "../components/all-regions-search-value";
@@ -16,7 +16,7 @@ import { PriceFilterForm } from "../components/molecules/PriceFilterForm";
 import { FishPriceTable } from "../components/organisms/FishPriceTable";
 import { FoodPricesAcrossRegionsTable } from "../components/organisms/FoodPricesAcrossRegionsTable";
 import { LargestPriceRises } from "../components/organisms/LargestPriceRises";
-import { LimaPotatoPriceChart } from "../components/organisms/LimaPotatoPriceChart";
+import { LimaWholesalePriceChart } from "../components/organisms/LimaWholesalePriceChart";
 import { RegionalPriceTable } from "../components/organisms/RegionalPriceTable";
 
 const FIXED_TITLE = "Precios de alimentos";
@@ -86,11 +86,11 @@ function describeLargestRise(pricesScreen: PricesPageScreen): string {
 type PricesPageProps = {
   pricesScreen: PricesPageScreen;
   fishPrices: FishPricesBlock;
-  limaPotatoPrices: LimaPotatoPricesBlock;
+  limaPotatoPrices: LimaWholesalePricesBlock;
 };
 
 export function PricesPage({ pricesScreen, fishPrices, limaPotatoPrices }: PricesPageProps) {
-  const limaPotatoChart = <LimaPotatoPriceChart limaPotatoPrices={limaPotatoPrices} />;
+  const limaPotatoChart = <LimaWholesalePriceChart crop="potato" prices={limaPotatoPrices} />;
   const { regions, foods, filters } = pricesScreen;
 
   return (

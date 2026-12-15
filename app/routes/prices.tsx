@@ -1,7 +1,7 @@
 import { PricesPage } from "~/features/prices";
 import {
   getFishPrices,
-  getLimaPotatoPrices,
+  getLimaWholesalePrices,
   getPricesDataDownloadedAt,
   getPricesPage,
 } from "~/features/prices/composition.server";
@@ -28,7 +28,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       marketLevel: searchParams.get("precio"),
     }),
     getFishPrices(),
-    getLimaPotatoPrices(),
+    getLimaWholesalePrices({ crop: "potato" }),
   ]);
   return {
     pricesScreen,
