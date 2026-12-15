@@ -22,6 +22,7 @@ export function OceanAnomalyTile({
       <KeyFigureValue>{formatSignedDecimal(anomaly.anomalyCelsius, 1)} °C</KeyFigureValue>
       <p className="text-sm text-muted-foreground">{area}</p>
       <p className="text-sm">{describeWeeklyChange(anomaly.changeFromPreviousWeekCelsius)}</p>
+      <p className="text-sm">{describeFourWeekChange(anomaly.changeFromFourWeeksAgo)}</p>
       <p className="text-sm text-muted-foreground">
         Semana centrada en el {formatShortDate(anomaly.weekCenter)}
       </p>
@@ -41,4 +42,11 @@ function describeWeeklyChange(changeCelsius: number | null): string {
     return "Sin dato de la semana anterior";
   }
   return `${formatSignedDecimal(changeCelsius, 1)} °C frente a la semana anterior`;
+}
+
+function describeFourWeekChange(change: LatestWeeklyAnomaly["changeFromFourWeeksAgo"]): string {
+  if (change === null) {
+    return "Sin dato de hace 4 semanas";
+  }
+  return `${formatSignedDecimal(change.changeCelsius, 1)} °C en 4 semanas (desde el ${formatShortDate(change.weekCenter)})`;
 }
