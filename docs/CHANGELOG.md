@@ -4,6 +4,16 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-15 — feat: Lima lemon chart and the Lima–Piura lemon rise
+
+- `prices`: FrutiData port, adapter (`frutidata-lima-wholesale-price-repository.server.ts`), use
+  case (`getLimaWholesalePrices`) and chart (`LimaWholesalePriceChart`) generalized over crops;
+  lemon added. Only the Lima chart's points are validated as dates.
+- `prices`: use case `getLemonRiseInLimaAndPiura` (SISAP) and `LemonRiseNote`; Precios shows the
+  lemon chart beside the potato chart.
+- Developer decision: a comparison without a conclusion instead of "Piura sube antes que Lima".
+- Docs: `features/prices.md`, inventory row Different.
+
 ## 2026-12-15 — fix: Lima potato chart after a FrutiData date label change
 
 - `prices`: `frutidata-crop-response.schema.ts` accepts a ` (n)` suffix after the date
