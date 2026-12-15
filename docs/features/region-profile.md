@@ -47,7 +47,6 @@ The feature owns no adapter. It composes other features through their public API
 
 ## Not built yet
 
-- Districts in the header search ("Buscar región, distrito o alimento").
 - "Recibe alertas de {región}" (alerts ADR).
 
 ## Manual record: SIEA production (2026-12-14)
@@ -82,3 +81,19 @@ developer delegated the choice to the agent.
 - Real data, 2026-12-14: Piura 8 provinces, Sullana 8 districts, province of Lima 43 districts; the
   1 474 district codes in INDECI's 2026 first semester all exist in the INEI list. Province of
   Sullana 47 emergencies, 1 298 affected; Marcavelica 17 and 147, the same as a count of the CSV.
+
+## Districts and provinces in the header search (2026-12-15)
+
+- Use case `searchPlaces({ query })` (`application/use-cases/search-places.ts`) over the same INEI
+  record: at least 2 letters; ignores case and accents; names that start with the query first, then
+  a word that starts with it, then any match; provinces before districts; at most 8 entries. Each
+  entry leads to `/ficha-regional?region=…&provincia=…[&distrito=…]` and says "Provincia · {región}"
+  or "Distrito · {provincia}, {región}"; the region keeps the accents of `PROFILE_REGIONS`. If the
+  record cannot be read, it finds nothing.
+- Resource route `app/routes/place-search.ts` (`/buscar-lugares?q=`) returns `{ entries }`;
+  `SiteSearch` loads it with a fetcher (`remoteSearchPath`) and adds the entries to the regions and
+  foods.
+- `formatPlaceName` moved from `presentation` to `application`, so the search and the page share it.
+- Real data, 2026-12-15: "castilla" finds the province of Castilla (Arequipa) and the district of
+  Castilla (Piura); "breña" finds Breña (Lima); "marcav" opens Marcavelica with 17 emergencies and
+  147 affected.
