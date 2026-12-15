@@ -1,4 +1,4 @@
-import type { CalendarDate } from "~/shared/domain/value-objects/calendar-date";
+import { type CalendarDate, countDaysBetween } from "~/shared/domain/value-objects/calendar-date";
 import type { NewsItem, NewsSourceBlock } from "~/shared/domain/value-objects/news-item";
 
 export type {
@@ -25,7 +25,17 @@ export function selectLatestNews({
   windowInDays: number;
   maximumItems: number;
 }): LatestNews {
-  throw new Error(
-    `Not implemented: ${sources.length} ${today.day} ${windowInDays} ${maximumItems}`,
-  );
+  const items = sources
+    .flatMap((source) => (source.status === "available" ? source.items : []))
+    .filter((item) => countDaysBetween(item.date, today) < windowInDays)
+    .sort((first, second) => countDaysBetween(first.date, second.date))
+    .slice(0, maximumItems);
+
+  return {
+    windowInDays,
+    items,
+    unavailableSourceNames: sources
+      .filter((source) => source.status === "unavailable")
+      .map((source) => source.sourceName),
+  };
 }

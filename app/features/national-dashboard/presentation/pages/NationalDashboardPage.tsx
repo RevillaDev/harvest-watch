@@ -19,6 +19,7 @@ import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import type { DashboardFilters } from "../../application/read-dashboard-filters";
 import type { LatestNews } from "../../application/select-latest-news";
 import { DashboardFilterForm } from "../components/molecules/DashboardFilterForm";
+import { LatestNewsList } from "../components/organisms/LatestNewsList";
 import { RegionTileMap } from "../components/organisms/RegionTileMap";
 
 type NationalDashboardPageProps = {
@@ -40,6 +41,7 @@ export function NationalDashboardPage({
   nationalPriceRisks,
   forecast,
   departmentEmergencies,
+  latestNews,
 }: NationalDashboardPageProps) {
   return (
     <div className="flex flex-col gap-6">
@@ -75,6 +77,7 @@ export function NationalDashboardPage({
         rainPeriod={filters.rainPeriod}
         focusedDepartmentCode={filters.departmentCode}
       />
+      <LatestNewsList latestNews={latestNews} />
       <NationalPriceRiskTable nationalPriceRisks={nationalPriceRisks} />
     </div>
   );
