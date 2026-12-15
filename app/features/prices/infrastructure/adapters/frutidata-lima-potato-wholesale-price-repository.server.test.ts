@@ -105,6 +105,32 @@ describe("createFrutidataLimaPotatoWholesalePriceRepository", () => {
     expect(varieties[0].days.at(-1)?.pricePerKilogram).toBe(5.9);
   });
 
+  it("reads a date FrutiData numbers to tell it from a repeated one", async () => {
+    serve(
+      readFileSync(
+        new URL("../__fixtures__/frutidata-papa-2026-12-15-numbered-date.json", import.meta.url),
+        "utf-8",
+      ),
+    );
+
+    const { varieties, provenance } = await fetchDailyPotatoPrices();
+
+    expect(
+      varieties[0].days.map(
+        ({ date, pricePerKilogram }) => `${date.day}/${date.month} ${pricePerKilogram}`,
+      ),
+    ).toEqual([
+      "11/2 1.41",
+      "13/2 1.4",
+      "11/12 5.95",
+      "12/12 5.9",
+      "13/12 5.9",
+      "14/12 4.95",
+      "15/12 4.93",
+    ]);
+    expect(provenance.observedAt).toEqual({ year: 2026, month: 12, day: 15 });
+  });
+
   it("keeps a day without price as no data", async () => {
     serve(RECORDED_RESPONSE);
 
