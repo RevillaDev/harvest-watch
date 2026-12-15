@@ -15,12 +15,14 @@ const LATEST_NOAA_WEEK: LatestOceanAnomalies = {
       weekCenter: LATEST_WEEK,
       anomalyCelsius: 6.4,
       changeFromPreviousWeekCelsius: 0.5,
+      changeFromFourWeeksAgo: null,
     },
     {
       region: "nino-3-4",
       weekCenter: LATEST_WEEK,
       anomalyCelsius: 3.5,
       changeFromPreviousWeekCelsius: -0.2,
+      changeFromFourWeeksAgo: null,
     },
   ],
   provenance: {

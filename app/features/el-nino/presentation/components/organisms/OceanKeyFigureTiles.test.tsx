@@ -41,12 +41,14 @@ const AVAILABLE: OceanKeyFigures = {
           weekCenter: { year: 2026, month: 12, day: 9 },
           anomalyCelsius: 6.4,
           changeFromPreviousWeekCelsius: 0,
+          changeFromFourWeeksAgo: null,
         },
         {
           region: "nino-3-4",
           weekCenter: { year: 2026, month: 12, day: 9 },
           anomalyCelsius: 3.6,
           changeFromPreviousWeekCelsius: 0.1,
+          changeFromFourWeeksAgo: null,
         },
       ],
       provenance: {

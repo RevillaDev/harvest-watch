@@ -27,6 +27,7 @@ const OCEAN_KEY_FIGURES: OceanKeyFigures = {
           weekCenter: { year: 2026, month: 12, day: 9 },
           anomalyCelsius: 6.4,
           changeFromPreviousWeekCelsius: 0,
+          changeFromFourWeeksAgo: null,
         },
       ],
       provenance: { ...NOAA, observedAt: { year: 2026, month: 12, day: 9 } },

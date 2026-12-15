@@ -8,6 +8,7 @@ export type LatestWeeklyAnomaly = Readonly<{
   weekCenter: CalendarDate;
   anomalyCelsius: number;
   changeFromPreviousWeekCelsius: number | null;
+  changeFromFourWeeksAgo: Readonly<{ weekCenter: CalendarDate; changeCelsius: number }> | null;
 }>;
 
 const DAYS_PER_WEEK = 7;
@@ -37,6 +38,7 @@ export function summarizeLatestWeek(
     changeFromPreviousWeekCelsius: isPreviousWeekAvailable
       ? roundToTenth(latest.anomalyCelsius - previous.anomalyCelsius)
       : null,
+    changeFromFourWeeksAgo: null,
   };
 }
 
