@@ -5,6 +5,7 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 import { makeGetElNinoToday, toScreenBlock } from "./application/use-cases/get-el-nino-today";
 import { makeGetEnfenAlertNotice } from "./application/use-cases/get-enfen-alert-notice";
 import { makeGetEnfenStatus } from "./application/use-cases/get-enfen-status";
+import { makeGetRainRiskScenarioNews } from "./application/use-cases/get-rain-risk-scenario-news";
 import { makeGetRainRiskScenarios } from "./application/use-cases/get-rain-risk-scenarios";
 import { makeGetStrongestElNinoEvents } from "./application/use-cases/get-strongest-el-nino-events";
 import { makeGetLatestOceanAnomalies } from "./application/use-cases/get-latest-ocean-anomalies";
@@ -66,6 +67,12 @@ export function getOceanKeyFigures() {
 
 export function getRainRiskScenarios() {
   return toScreenBlock(getRainRiskScenariosAsOf({ today: clock.today() }));
+}
+
+const getRainRiskScenarioNewsAsOf = makeGetRainRiskScenarioNews({ rainRiskScenarioRepository });
+
+export function getRainRiskScenarioNews() {
+  return getRainRiskScenarioNewsAsOf({ today: clock.today() });
 }
 
 export function getDataDownloadedAt() {
