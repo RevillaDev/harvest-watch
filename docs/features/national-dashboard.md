@@ -12,13 +12,13 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 
 ## Slices
 
-| Slice | Content                                                                                    | Sources                      | Status      |
-| ----- | ------------------------------------------------------------------------------------------ | ---------------------------- | ----------- |
-| 1     | Key figures: Niño 1+2 weekly anomaly, ONI of the latest season against the strongest peaks | NOAA CPC (through `el-nino`) | Done        |
-| 2     | Key figure: Lima inflation over 12 months and the food and beverages index of the month    | BCRP (through `prices`)      | Done        |
-| 4     | "Mapa por región": cartogram of the 25 departments with two layers and a region summary    | Open-Meteo, INDECI           | Done        |
-| 5     | Filters "Región" and "Fecha"                                                               | Open-Meteo, ERA5, SISAP      | Done        |
-| Later | News feed                                                                                  | ADR 0018 (alerts rule)       | Not started |
+| Slice | Content                                                                                    | Sources                      | Status                                                         |
+| ----- | ------------------------------------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------- |
+| 1     | Key figures: Niño 1+2 weekly anomaly, ONI of the latest season against the strongest peaks | NOAA CPC (through `el-nino`) | Done                                                           |
+| 2     | Key figure: Lima inflation over 12 months and the food and beverages index of the month    | BCRP (through `prices`)      | Done                                                           |
+| 4     | "Mapa por región": cartogram of the 25 departments with two layers and a region summary    | Open-Meteo, INDECI           | Done                                                           |
+| 5     | Filters "Región" and "Fecha"                                                               | Open-Meteo, ERA5, SISAP      | Done                                                           |
+| Later | News feed                                                                                  | ADR 0018 (alerts rule)       | Dropped: ADR 0018 rejected; see "Últimas novedades" (ADR 0021) |
 
 ## Slice 1 decisions (2026-12-14, agent proposal within the existing rules)
 

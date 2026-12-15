@@ -45,9 +45,9 @@ The feature owns no adapter. It composes other features through their public API
 - Each block fails on its own with its unavailable notice.
 - Daily rain and daily temperature charts of the capital (2026-12-14, see `weather.md`).
 
-## Not built yet
+## Left out
 
-- "Recibe alertas de {región}" (alerts ADR).
+- "Recibe alertas de {región}": ADR 0018 rejected by the developer (2026-12-15).
 
 ## Manual record: SIEA production (2026-12-14)
 
