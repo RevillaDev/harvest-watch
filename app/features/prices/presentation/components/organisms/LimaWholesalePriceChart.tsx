@@ -13,14 +13,28 @@ import type {
   LimaWholesaleVarietyPrices,
 } from "../../../application/use-cases/get-lima-wholesale-prices";
 
-const CHART_COPY: Record<LimaWholesaleCrop, { title: string; foodPhrase: string }> = {
-  potato: { title: "Papa en mercados mayoristas de Lima", foodPhrase: "de la papa" },
-  lemon: { title: "Not implemented", foodPhrase: "not implemented" },
+type ChartCopy = {
+  title: string;
+  foodPhrase: string;
+  describePeakSubject: (varietyName: string) => string;
+};
+
+const CHART_COPY: Record<LimaWholesaleCrop, ChartCopy> = {
+  potato: {
+    title: "Papa en mercados mayoristas de Lima",
+    foodPhrase: "de la papa",
+    describePeakSubject: (varietyName) => `La ${varietyName.toLocaleLowerCase("es")}`,
+  },
+  lemon: {
+    title: "Limón sutil en mercados mayoristas de Lima",
+    foodPhrase: "del limón sutil",
+    describePeakSubject: () => "El limón sutil",
+  },
 };
 const PLOT_HEIGHT = 100;
 const MONTH_WIDTH = 10;
 const END_LABEL_MINIMUM_GAP_PERCENTAGE = 9;
-const PHONE_MONTH_LABEL_STEP = 3;
+const NARROW_MONTH_LABEL_STEP = 3;
 
 const SERIES_COLORS: readonly { line: string; swatch: string }[] = [
   { line: "stroke-chart-1", swatch: "bg-chart-1" },
@@ -37,9 +51,9 @@ type LimaWholesalePriceChartProps = {
   children?: React.ReactNode;
 };
 
-export function LimaWholesalePriceChart({ crop, prices }: LimaWholesalePriceChartProps) {
+export function LimaWholesalePriceChart({ crop, prices, children }: LimaWholesalePriceChartProps) {
   const headingId = useId();
-  const { title, foodPhrase } = CHART_COPY[crop];
+  const { title, foodPhrase, describePeakSubject } = CHART_COPY[crop];
   if (prices.status === "unavailable") {
     return (
       <UnavailableDataNotice
@@ -69,11 +83,12 @@ export function LimaWholesalePriceChart({ crop, prices }: LimaWholesalePriceChar
     }),
   );
   const highestPeak = findHighestPeak(varieties);
+  const hasSeveralLines = varieties.length > 1;
 
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs"
+      className="@container flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <div className="flex flex-col gap-1">
@@ -87,17 +102,19 @@ export function LimaWholesalePriceChart({ crop, prices }: LimaWholesalePriceChar
               : null}
           </p>
         </div>
-        <ul aria-label="Leyenda" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {varieties.map((variety) => (
-            <li key={variety.name} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className={cn("h-0.75 w-3.5 rounded-full", colorOf(variety.name).swatch)}
-              />
-              {variety.name}
-            </li>
-          ))}
-        </ul>
+        {hasSeveralLines ? (
+          <ul aria-label="Leyenda" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {varieties.map((variety) => (
+              <li key={variety.name} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={cn("h-0.75 w-3.5 rounded-full", colorOf(variety.name).swatch)}
+                />
+                {variety.name}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
       <div className="flex gap-2">
         <div
@@ -173,7 +190,8 @@ export function LimaWholesalePriceChart({ crop, prices }: LimaWholesalePriceChar
                 key={month.month}
                 className={cn(
                   "flex min-w-0 flex-1 basis-0 justify-center whitespace-nowrap",
-                  (months.length - 1 - index) % PHONE_MONTH_LABEL_STEP !== 0 && "max-sm:invisible",
+                  (months.length - 1 - index) % NARROW_MONTH_LABEL_STEP !== 0 &&
+                    "@max-lg:invisible",
                 )}
               >
                 {shortMonthName(month)}
@@ -188,18 +206,19 @@ export function LimaWholesalePriceChart({ crop, prices }: LimaWholesalePriceChar
               className="absolute left-0 -translate-y-1/2 text-xs font-semibold whitespace-nowrap text-foreground tabular-nums"
               style={{ top: `${label.labelTop}%` }}
             >
-              {label.name} S/ {formatDecimal(label.price, 2)}
+              {hasSeveralLines ? `${label.name} ` : null}S/ {formatDecimal(label.price, 2)}
             </span>
           ))}
         </div>
       </div>
       {highestPeak ? (
         <p className="text-sm">
-          La {highestPeak.name.toLocaleLowerCase("es")} llegó a S/{" "}
+          {describePeakSubject(highestPeak.name)} llegó a S/{" "}
           {formatDecimal(highestPeak.pricePerKilogram, 2)} el {formatShortDate(highestPeak.date)},
           su precio diario más alto del año.
         </p>
       ) : null}
+      {children}
       <MonthlyAverageTable
         foodPhrase={foodPhrase}
         months={months}

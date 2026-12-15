@@ -17,6 +17,7 @@ import { PriceFilterForm } from "../components/molecules/PriceFilterForm";
 import { FishPriceTable } from "../components/organisms/FishPriceTable";
 import { FoodPricesAcrossRegionsTable } from "../components/organisms/FoodPricesAcrossRegionsTable";
 import { LargestPriceRises } from "../components/organisms/LargestPriceRises";
+import { LemonRiseNote } from "../components/molecules/LemonRiseNote";
 import { LimaWholesalePriceChart } from "../components/organisms/LimaWholesalePriceChart";
 import { RegionalPriceTable } from "../components/organisms/RegionalPriceTable";
 
@@ -92,8 +93,21 @@ type PricesPageProps = {
   lemonRise: LemonRiseInLimaAndPiuraBlock;
 };
 
-export function PricesPage({ pricesScreen, fishPrices, limaPotatoPrices }: PricesPageProps) {
-  const limaPotatoChart = <LimaWholesalePriceChart crop="potato" prices={limaPotatoPrices} />;
+export function PricesPage({
+  pricesScreen,
+  fishPrices,
+  limaPotatoPrices,
+  limaLemonPrices,
+  lemonRise,
+}: PricesPageProps) {
+  const limaWholesaleCharts = (
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <LimaWholesalePriceChart crop="potato" prices={limaPotatoPrices} />
+      <LimaWholesalePriceChart crop="lemon" prices={limaLemonPrices}>
+        <LemonRiseNote lemonRise={lemonRise} />
+      </LimaWholesalePriceChart>
+    </div>
+  );
   const { regions, foods, filters } = pricesScreen;
 
   return (
@@ -119,10 +133,10 @@ export function PricesPage({ pricesScreen, fishPrices, limaPotatoPrices }: Price
         />
       </div>
       {pricesScreen.view === "region" ? (
-        <RegionPrices pricesScreen={pricesScreen}>{limaPotatoChart}</RegionPrices>
+        <RegionPrices pricesScreen={pricesScreen}>{limaWholesaleCharts}</RegionPrices>
       ) : (
         <>
-          {limaPotatoChart}
+          {limaWholesaleCharts}
           <AllRegionsPrices pricesScreen={pricesScreen} />
         </>
       )}
