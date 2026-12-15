@@ -191,6 +191,9 @@ sugiere para este reporte…</p>` (245 bytes, `__fixtures__/sisap-no-data.html`)
     all ten varieties, so 12 Dec appears twice. A repeated date that is not between its neighbours
     is dropped, not corrected: February is averaged over 27 days. If FrutiData fixes the label, the
     day comes back on its own.
+  - **Source change (2026-12-15):** FrutiData now labels the real 12 Dec as `12/12/26 (1)`, while
+    12 Feb is still `12/12/26`. A ` (n)` suffix after the date is read and ignored; until then the
+    chart showed its unavailable notice. Fixture `frutidata-papa-2026-12-15-numbered-date.json`.
   - A chart missing, a date or price in another format, or no price at all is an
     `InvalidSourcePayloadError`; the block shows its unavailable notice.
   - Provenance: "MIDAGRI, FrutiData (con datos de SISAP)", observed on the last day with a price,

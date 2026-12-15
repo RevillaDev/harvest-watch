@@ -4,6 +4,12 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-15 — fix: Lima potato chart after a FrutiData date label change
+
+- `prices`: `frutidata-crop-response.schema.ts` accepts a ` (n)` suffix after the date
+  (`12/12/26 (1)`); the chart was showing its unavailable notice. New recorded fixture.
+- Docs: `features/prices.md`.
+
 ## 2026-12-15 — feat: four-week change on the Niño 1+2 and Niño 3.4 tiles
 
 - `el-nino`: `summarizeLatestWeek` returns `changeFromFourWeeksAgo`; `OceanAnomalyTile` shows
