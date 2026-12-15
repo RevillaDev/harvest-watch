@@ -5,6 +5,7 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 import { makeGetFoodPricesAcrossRegions } from "./application/use-cases/get-food-prices-across-regions";
 import { makeGetFishPrices } from "./application/use-cases/get-fish-prices";
 import { makeGetLemonRiseInLimaAndPiura } from "./application/use-cases/get-lemon-rise-in-lima-and-piura";
+import { makeGetLimaYearlyHighNews } from "./application/use-cases/get-lima-yearly-high-news";
 import { makeGetLimaWholesalePrices } from "./application/use-cases/get-lima-wholesale-prices";
 import { makeGetLimaInflation } from "./application/use-cases/get-lima-inflation";
 import { makeGetNationalPriceRisks } from "./application/use-cases/get-national-price-risks";
@@ -117,6 +118,8 @@ export const getLimaWholesalePrices = makeGetLimaWholesalePrices({
     clock,
   }),
 });
+
+export const getLimaYearlyHighNews = makeGetLimaYearlyHighNews({ getLimaWholesalePrices });
 
 export function getPricesDataDownloadedAt() {
   return httpClient.oldestFreshDownloadTime();
