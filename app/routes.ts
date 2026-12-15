@@ -8,4 +8,5 @@ export default [
   route("precios", "routes/prices.tsx"),
   route("precios.csv", "routes/prices-csv.ts"),
   route("ficha-regional", "routes/region-profile.tsx"),
+  route("buscar-lugares", "routes/place-search.ts"),
 ] satisfies RouteConfig;
