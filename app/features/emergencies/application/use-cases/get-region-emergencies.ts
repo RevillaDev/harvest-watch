@@ -43,7 +43,6 @@ export function makeGetRegionEmergencies({ datasets, mostAffectedDistrictCount }
   }: {
     areaCode: string;
   }): Promise<RegionEmergenciesBlock> {
-    const departmentCode = areaCode.slice(0, 2);
     try {
       const published = await datasets[0].emergencyRecordRepository.fetchEmergencyRecords();
       const period = findEmergencyPeriod(published.records);
@@ -51,7 +50,7 @@ export function makeGetRegionEmergencies({ datasets, mostAffectedDistrictCount }
         return { status: "unavailable" };
       }
       const regionRecords = published.records.filter((record) =>
-        record.districtUbigeo.startsWith(departmentCode),
+        record.districtUbigeo.startsWith(areaCode),
       );
       const summary = summarizeEmergencies(regionRecords, period);
       const districts = summarizeDistricts(regionRecords);
