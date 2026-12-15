@@ -79,7 +79,7 @@ const getRegionEmergencies = (datasets: EmergencyDatasets) =>
 describe("getRegionEmergencies", () => {
   it("adds up the emergencies of the department, by its UBIGEO, over the latest period", async () => {
     const result = await getRegionEmergencies(datasetsAnswering(async () => PUBLISHED))({
-      departmentCode: "20",
+      areaCode: "20",
     });
 
     if (result.status !== "available") throw new Error("expected emergencies");
@@ -100,7 +100,7 @@ describe("getRegionEmergencies", () => {
 
   it("lists the districts with the most affected people first", async () => {
     const result = await getRegionEmergencies(datasetsAnswering(async () => PUBLISHED))({
-      departmentCode: "20",
+      areaCode: "20",
     });
 
     if (result.status !== "available") throw new Error("expected emergencies");
@@ -116,15 +116,34 @@ describe("getRegionEmergencies", () => {
     expect(result.data.districtCount).toBe(3);
   });
 
+  it("adds up only the province or the district chosen, by the start of its UBIGEO", async () => {
+    const read = getRegionEmergencies(datasetsAnswering(async () => PUBLISHED));
+
+    const province = await read({ areaCode: "2004" });
+    const district = await read({ areaCode: "200207" });
+
+    if (province.status !== "available" || district.status !== "available") {
+      throw new Error("expected emergencies");
+    }
+    expect(province.data.damage).toMatchObject({ emergencies: 1, affectedPeople: 1724 });
+    expect(province.data.mostAffectedDistricts.map((row) => row.district)).toEqual(["Chulucanas"]);
+    expect(district.data.damage).toMatchObject({ emergencies: 1, affectedPeople: 5480 });
+    expect(district.data.districtCount).toBe(1);
+    expect(district.data.period).toEqual({
+      from: { year: 2026, month: 1, day: 1 },
+      until: { year: 2026, month: 6, day: 30 },
+    });
+  });
+
   it("gives zero emergencies for a department without records, and is unavailable on errors", async () => {
     const empty = await getRegionEmergencies(datasetsAnswering(async () => PUBLISHED))({
-      departmentCode: "23",
+      areaCode: "23",
     });
     const failing = await getRegionEmergencies(
       datasetsAnswering(async () => {
         throw new Error("down");
       }),
-    )({ departmentCode: "20" });
+    )({ areaCode: "20" });
 
     if (empty.status !== "available") throw new Error("expected emergencies");
     expect(empty.data.damage.emergencies).toBe(0);

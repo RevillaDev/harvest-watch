@@ -10,9 +10,13 @@ import { formatPeriodRange } from "../../format-emergency-period";
 
 type MostAffectedDistrictsTableProps = {
   regionEmergencies: RegionEmergenciesBlock;
+  areaName?: string;
 };
 
-export function MostAffectedDistrictsTable({ regionEmergencies }: MostAffectedDistrictsTableProps) {
+export function MostAffectedDistrictsTable({
+  regionEmergencies,
+  areaName,
+}: MostAffectedDistrictsTableProps) {
   const headingId = useId();
   if (regionEmergencies.status === "unavailable") {
     return (
@@ -34,6 +38,7 @@ export function MostAffectedDistrictsTable({ regionEmergencies }: MostAffectedDi
       <div className="flex flex-col gap-1">
         <h2 id={headingId} className="text-base font-semibold">
           Distritos más afectados en {period.until.year}
+          {areaName ? ` · ${areaName}` : null}
         </h2>
         <p className="text-sm text-muted-foreground">
           Ordenados por personas afectadas. Datos de {monthRange}.
@@ -41,7 +46,9 @@ export function MostAffectedDistrictsTable({ regionEmergencies }: MostAffectedDi
       </div>
       {mostAffectedDistricts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          INDECI no registra emergencias en esta región.
+          {areaName
+            ? `INDECI no registra emergencias en el ${areaName}.`
+            : "INDECI no registra emergencias en esta región."}
         </p>
       ) : (
         <div

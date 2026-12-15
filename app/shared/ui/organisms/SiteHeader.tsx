@@ -10,11 +10,12 @@ export type SiteSection = {
 type SiteHeaderProps = {
   sections: readonly SiteSection[];
   searchEntries?: readonly SiteSearchEntry[];
+  remoteSearchPath?: string;
 };
 
 const HOME_PATH = "/";
 
-export function SiteHeader({ sections, searchEntries = [] }: SiteHeaderProps) {
+export function SiteHeader({ sections, searchEntries = [], remoteSearchPath }: SiteHeaderProps) {
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-2.5">
@@ -39,7 +40,7 @@ export function SiteHeader({ sections, searchEntries = [] }: SiteHeaderProps) {
         </nav>
         {searchEntries.length > 0 ? (
           <div className="ml-auto">
-            <SiteSearch entries={searchEntries} />
+            <SiteSearch entries={searchEntries} remoteSearchPath={remoteSearchPath} />
           </div>
         ) : null}
       </div>

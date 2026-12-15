@@ -18,14 +18,17 @@ import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type { RegionCropProductionBlock } from "../../application/use-cases/get-region-crop-production";
+import type { RegionPlaces } from "../../application/use-cases/get-region-places";
 import { RegionPickerForm } from "../components/molecules/RegionPickerForm";
 import { RegionCropProduction } from "../components/organisms/RegionCropProduction";
+import { formatPlaceName } from "../../application/format-place-name";
 
 type ProfileRegion = Readonly<{ code: string; name: string; priceRegionCode: string }>;
 
 type RegionProfilePageProps = {
   region: ProfileRegion;
   regions: readonly ProfileRegion[];
+  places: RegionPlaces;
   rainfall: DepartmentRainfallBlock;
   forecast: DepartmentForecastBlock;
   temperatures: DepartmentTemperaturesBlock;
@@ -37,6 +40,7 @@ type RegionProfilePageProps = {
 export function RegionProfilePage({
   region,
   regions,
+  places,
   rainfall,
   forecast,
   temperatures,
@@ -45,12 +49,24 @@ export function RegionProfilePage({
   cropProduction,
 }: RegionProfilePageProps) {
   const { regionalPrices } = pricesScreen;
+  const chosenPlaces =
+    places.choices.status === "available"
+      ? { province: places.choices.data.province, district: places.choices.data.district }
+      : { province: null, district: null };
+  const breadcrumbPlaces = [region.name, chosenPlaces.province?.name, chosenPlaces.district?.name]
+    .filter((name) => name !== undefined)
+    .map((name, index) => (index === 0 ? name : formatPlaceName(name)));
+  const areaName = chosenPlaces.district
+    ? `distrito de ${formatPlaceName(chosenPlaces.district.name)}`
+    : chosenPlaces.province
+      ? `provincia de ${formatPlaceName(chosenPlaces.province.name)}`
+      : undefined;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PageHeading
-          eyebrow={`Ficha regional · Perú › ${region.name}`}
+          eyebrow={`Ficha regional · Perú › ${breadcrumbPlaces.join(" › ")}`}
           title={describeRegionRainfall(region, rainfall)}
         >
           <p>
@@ -58,14 +74,18 @@ export function RegionProfilePage({
             en la región.
           </p>
         </PageHeading>
-        <RegionPickerForm regions={regions} selectedRegionCode={region.code} />
+        <RegionPickerForm
+          regions={regions}
+          selectedRegionCode={region.code}
+          placeChoices={places.choices}
+        />
       </div>
       <section
         aria-label="Indicadores de la región"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <RegionWeatherTiles departmentCode={region.code} rainfall={rainfall} forecast={forecast} />
-        <RegionEmergencyTiles regionEmergencies={regionEmergencies} />
+        <RegionEmergencyTiles regionEmergencies={regionEmergencies} areaName={areaName} />
       </section>
       <ForecastStrip departmentCode={region.code} forecast={forecast} />
       <DailyRainfallChart departmentCode={region.code} rainfall={rainfall} forecast={forecast} />
@@ -88,7 +108,7 @@ export function RegionProfilePage({
         />
       )}
       <RegionCropProduction regionName={region.name} cropProduction={cropProduction} />
-      <MostAffectedDistrictsTable regionEmergencies={regionEmergencies} />
+      <MostAffectedDistrictsTable regionEmergencies={regionEmergencies} areaName={areaName} />
     </div>
   );
 }

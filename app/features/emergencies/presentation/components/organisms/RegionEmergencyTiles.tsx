@@ -8,9 +8,10 @@ import { formatPeriodRange } from "../../format-emergency-period";
 
 type RegionEmergencyTilesProps = {
   regionEmergencies: RegionEmergenciesBlock;
+  areaName?: string;
 };
 
-export function RegionEmergencyTiles({ regionEmergencies }: RegionEmergencyTilesProps) {
+export function RegionEmergencyTiles({ regionEmergencies, areaName }: RegionEmergencyTilesProps) {
   if (regionEmergencies.status === "unavailable") {
     return (
       <UnavailableDataNotice
@@ -22,6 +23,7 @@ export function RegionEmergencyTiles({ regionEmergencies }: RegionEmergencyTiles
 
   const { period, damage, deaths, provenance } = regionEmergencies.data;
   const year = period.until.year;
+  const areaSuffix = areaName ? ` · ${areaName}` : "";
   const source = (
     <div className="mt-auto">
       <SourceTag
@@ -34,7 +36,7 @@ export function RegionEmergencyTiles({ regionEmergencies }: RegionEmergencyTiles
 
   return (
     <>
-      <KeyFigureTile title={`Emergencias en ${year}`}>
+      <KeyFigureTile title={`Emergencias en ${year}${areaSuffix}`}>
         <KeyFigureValue>{formatGroupedDecimal(damage.emergencies, 0)}</KeyFigureValue>
         <p className="text-sm">
           {formatGroupedDecimal(damage.heavyRainEmergencies, 0)} por lluvias intensas ·{" "}
@@ -43,7 +45,7 @@ export function RegionEmergencyTiles({ regionEmergencies }: RegionEmergencyTiles
         </p>
         {source}
       </KeyFigureTile>
-      <KeyFigureTile title={`Cultivos dañados en ${year}`}>
+      <KeyFigureTile title={`Cultivos dañados en ${year}${areaSuffix}`}>
         <KeyFigureValue>{formatGroupedDecimal(damage.cropHectaresDamaged, 0)} ha</KeyFigureValue>
         <p className="text-sm">
           {formatGroupedDecimal(damage.cropHectaresDestroyed, 0)} ha destruidas. Además,{" "}

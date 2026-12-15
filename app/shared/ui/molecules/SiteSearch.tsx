@@ -1,19 +1,30 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Search } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useFetcher, useNavigate } from "react-router";
 
 export type SiteSearchEntry = Readonly<{ label: string; category: string; href: string }>;
 
-const LABEL = "Buscar región o alimento";
+const LABEL = "Buscar región, distrito o alimento";
+const MINIMUM_REMOTE_QUERY_LENGTH = 2;
 
 type SiteSearchProps = {
   entries: readonly SiteSearchEntry[];
+  remoteSearchPath?: string;
 };
 
-export function SiteSearch({ entries }: SiteSearchProps) {
+export function SiteSearch({ entries, remoteSearchPath }: SiteSearchProps) {
   const navigate = useNavigate();
+  const remoteSearch = useFetcher<{ entries: readonly SiteSearchEntry[] }>();
   const [query, setQuery] = useState("");
+  const remoteEntries = query === "" ? [] : (remoteSearch.data?.entries ?? []);
+
+  function handleQueryChange(nextQuery: string) {
+    setQuery(nextQuery);
+    if (remoteSearchPath && nextQuery.trim().length >= MINIMUM_REMOTE_QUERY_LENGTH) {
+      void remoteSearch.load(`${remoteSearchPath}?${new URLSearchParams({ q: nextQuery })}`);
+    }
+  }
 
   function handleEntryChosen(entry: SiteSearchEntry) {
     setQuery("");
@@ -22,10 +33,10 @@ export function SiteSearch({ entries }: SiteSearchProps) {
 
   return (
     <Autocomplete.Root
-      items={entries}
+      items={[...entries, ...remoteEntries]}
       itemToStringValue={(entry: SiteSearchEntry) => entry.label}
       value={query}
-      onValueChange={setQuery}
+      onValueChange={handleQueryChange}
     >
       <div className="relative">
         <Search

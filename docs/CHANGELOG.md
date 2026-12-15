@@ -4,6 +4,26 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-15 — feat: districts and provinces in the header search
+
+- `region-profile`: use case `searchPlaces` over the INEI UBIGEO record; `formatPlaceName` moved to
+  `application`.
+- Route `buscar-lugares` (`app/routes/place-search.ts`, resource route) returns the matching places.
+- `shared-ui`: `SiteSearch` loads them with a fetcher (`remoteSearchPath`, passed by `SiteHeader`,
+  `AppShell` and `root.tsx`); label "Buscar región, distrito o alimento".
+- Docs: `features/region-profile.md`, `design-system/overview.md`, inventory row Built.
+
+## 2026-12-14 — feat: province and district selectors on the region profile
+
+- `region-profile`: INEI UBIGEO 2022 record and its generator (`docs/research/generate_ubigeo_record.py`),
+  `recorded-ubigeo-place-repository.server.ts`, use case `getRegionPlaces`, "Provincia" and
+  "Distrito" in `RegionPickerForm`, breadcrumb and `formatPlaceName`; route `ficha-regional` reads
+  `?provincia=` and `?distrito=`.
+- `emergencies`: `getRegionEmergencies({ areaCode })` accepts a department, province or district
+  code; `RegionEmergencyTiles` and `MostAffectedDistrictsTable` name the chosen area.
+- `shared-ui`: `FilterSelect` can be disabled.
+- Docs: ADR 0020, `features/region-profile.md`, `project/data-sources.md`, inventory row Built.
+
 ## 2026-12-14 — feat: Lima potato price chart from FrutiData
 
 - `prices`: FrutiData adapter (`frutidata-lima-potato-wholesale-price-repository.server.ts`, schema,
