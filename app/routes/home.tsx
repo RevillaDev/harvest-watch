@@ -6,7 +6,7 @@ import {
   getDataDownloadedAt as getEmergenciesDataDownloadedAt,
   getDepartmentEmergencies,
 } from "~/features/emergencies/composition.server";
-import { NationalDashboardPage } from "~/features/national-dashboard";
+import { NationalDashboardPage, readDashboardFilters } from "~/features/national-dashboard";
 import {
   getLimaInflation,
   getLimaInflationDataDownloadedAt,
@@ -34,7 +34,12 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  const searchParams = new URL(request.url).searchParams;
+  const filters = readDashboardFilters({
+    regionSearchValue: searchParams.get("region"),
+    periodSearchValue: searchParams.get("fecha"),
+  });
   const [
     oceanKeyFigures,
     limaInflation,
@@ -46,11 +51,12 @@ export async function loader() {
     getOceanKeyFigures(),
     getLimaInflation(),
     getDepartmentRainfall(),
-    getNationalPriceRisks(),
+    getNationalPriceRisks({ departmentCode: filters.departmentCode }),
     getDepartmentForecast(),
     getDepartmentEmergencies(),
   ]);
   return {
+    filters,
     oceanKeyFigures,
     limaInflation,
     rainfall,
@@ -71,6 +77,7 @@ export async function loader() {
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <NationalDashboardPage
+      filters={loaderData.filters}
       oceanKeyFigures={loaderData.oceanKeyFigures}
       limaInflation={loaderData.limaInflation}
       rainfall={loaderData.rainfall}

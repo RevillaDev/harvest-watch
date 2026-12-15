@@ -16,9 +16,12 @@ import {
 } from "~/features/weather";
 import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 
+import type { DashboardFilters } from "../../application/read-dashboard-filters";
+import { DashboardFilterForm } from "../components/molecules/DashboardFilterForm";
 import { RegionTileMap } from "../components/organisms/RegionTileMap";
 
 type NationalDashboardPageProps = {
+  filters: DashboardFilters;
   oceanKeyFigures: OceanKeyFigures;
   limaInflation: LimaInflationBlock;
   rainfall: DepartmentRainfallBlock;
@@ -28,6 +31,7 @@ type NationalDashboardPageProps = {
 };
 
 export function NationalDashboardPage({
+  filters,
   oceanKeyFigures,
   limaInflation,
   rainfall,
@@ -46,6 +50,7 @@ export function NationalDashboardPage({
           alimentos suben de precio.
         </p>
       </PageHeading>
+      <DashboardFilterForm filters={filters} />
       <section aria-label="Indicadores clave" className="flex flex-col gap-3">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <OceanKeyFigureTiles oceanKeyFigures={oceanKeyFigures} />
@@ -60,7 +65,14 @@ export function NationalDashboardPage({
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </section>
-      <RegionTileMap forecast={forecast} emergencies={departmentEmergencies} />
+      <RegionTileMap
+        key={filters.departmentCode ?? "peru"}
+        forecast={forecast}
+        emergencies={departmentEmergencies}
+        rainfall={rainfall}
+        rainPeriod={filters.rainPeriod}
+        focusedDepartmentCode={filters.departmentCode}
+      />
       <NationalPriceRiskTable nationalPriceRisks={nationalPriceRisks} />
     </div>
   );

@@ -17,7 +17,8 @@ Differences with the reference canvas: [design gap inventory](../project/design-
 | 1     | Key figures: Niño 1+2 weekly anomaly, ONI of the latest season against the strongest peaks | NOAA CPC (through `el-nino`) | Done        |
 | 2     | Key figure: Lima inflation over 12 months and the food and beverages index of the month    | BCRP (through `prices`)      | Done        |
 | 4     | "Mapa por región": cartogram of the 25 departments with two layers and a region summary    | Open-Meteo, INDECI           | Done        |
-| Later | News feed, date and region filters                                                         | ADR 0018 (alerts rule)       | Not started |
+| 5     | Filters "Región" and "Fecha"                                                               | Open-Meteo, ERA5, SISAP      | Done        |
+| Later | News feed                                                                                  | ADR 0018 (alerts rule)       | Not started |
 
 ## Slice 1 decisions (2026-12-14, agent proposal within the existing rules)
 
@@ -131,3 +132,40 @@ Real data, 2026-12-14: forecast checked against a direct Open-Meteo request (Tum
 days, 3,9 mm today, 26–30 °C; Cusco 8,9 mm, 1,1 mm, 9–20 °C). Cropland: Cusco 11 754 ha, Puno
 11 677 ha, Ucayali 7 862 ha, Tumbes 3 748 ha, Loreto and Callao 0 ha; Piura 388 emergencies,
 39 173 affected, 1 640 ha, the same as its region profile. Seen in light and dark mode and at 375 px.
+
+## Slice 5 — filters "Región" and "Fecha" (2026-12-14)
+
+Developer decisions (2026-12-14):
+
+- **"Fecha" changes only the rain** of the map and the region summary. Every other block keeps its
+  own period and says it (Niño 1+2 weekly, ONI quarterly, inflation monthly, INDECI to its last
+  date, SISAP monthly). Options: "Hoy (pronóstico)", "Próximos 7 días (pronóstico)" (default, the
+  map as before) and "Últimos 30 días (estimación)". The last one is the ERA5 reanalysis (kind
+  `model`), so the option says "estimación", not "observado".
+- **"Región" focuses the Panel**: "Todo el Perú" (default) or one of the 25 departments. It selects
+  the department on the map and its summary, and the "Alimentos con riesgo de alza" table shows,
+  for each food, the variety and market that rose the most in that department.
+
+Built:
+
+- `application/read-dashboard-filters.ts`: `?region=` takes a department code `01`–`25` (UBIGEO),
+  `?fecha=` takes `hoy`, `7-dias` or `30-dias`; anything else means the whole country and the
+  7-day forecast. The route reads them and passes the department to
+  `prices.getNationalPriceRisks({ departmentCode })`, which then asks SISAP only for
+  `{department}0000` and returns `region` (`null` for the whole country).
+- `DashboardFilterForm` (GET form, "Aplicar") under the heading, with the note "«Fecha» cambia la
+  lluvia del mapa y del resumen. Los demás bloques indican su propio periodo."
+- `RegionTileMap`: the rain tab, tiles, legend, source and table follow the period ("Lluvia hoy",
+  "Lluvia 7 días", "Lluvia 30 días" with the ERA5 window, e.g. "del 8 nov al 7 dic 2026"). The
+  same canvas scale (< 5, 5–20, 20–50, 50–120, > 120 mm) serves the three periods. The map is keyed
+  by the chosen department, so a tile picked before is dropped when the filter changes.
+- `RegionSummary`: with "Últimos 30 días" its second rain figure is "Lluvia 30 días", with the window
+  and the ERA5 source tag.
+- `NationalPriceRiskTable`: with a department, "Alimentos con riesgo de alza en {región}" and the link
+  "Ver los precios de {región}" to `/precios?region={code}0000`.
+
+Real data, 2026-12-14: ERA5 30-day rain Piura 340,5 mm and Cajamarca 585,9 mm (8 Nov–7 Dec), the
+same as a direct Open-Meteo archive request; today's forecast in Chachapoyas 7,7 mm (46,1 mm in 7
+days, 14–24 °C), the same as a direct forecast request; Piura price risks: tomato wholesale
+S/ 85,17 → 160,67 per 22 kg box (3,87 → 7,30 per kg, +88,6 %) and red onion wholesale +70,8 %, the
+same as the raw SISAP table.

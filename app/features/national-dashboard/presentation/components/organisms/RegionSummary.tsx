@@ -5,12 +5,19 @@ import type {
   DepartmentEmergenciesBlock,
   DepartmentEmergencySummary,
 } from "~/features/emergencies";
-import type { DepartmentForecastBlock, DepartmentForecastSummary } from "~/features/weather";
+import type {
+  DepartmentForecastBlock,
+  DepartmentForecastSummary,
+  DepartmentRainfallBlock,
+  DepartmentRainfallSummary,
+} from "~/features/weather";
 import { formatShortDate } from "~/shared/lib/format-date";
 import { formatDecimal, formatGroupedDecimal } from "~/shared/lib/format-decimal";
 import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 
+import type { RainPeriod } from "../../../application/read-dashboard-filters";
 import type { RegionTile } from "../../region-tile-layout";
+import { formatDayRange } from "../format-day-range";
 
 const NO_DATA = "Sin dato";
 
@@ -18,6 +25,9 @@ type RegionSummaryProps = {
   tile: RegionTile;
   forecast: DepartmentForecastBlock;
   departmentForecast: DepartmentForecastSummary | undefined;
+  rainPeriod: RainPeriod;
+  rainfall: DepartmentRainfallBlock;
+  departmentRainfall: DepartmentRainfallSummary | undefined;
   emergencies: DepartmentEmergenciesBlock;
   departmentEmergencies: DepartmentEmergencySummary | undefined;
 };
@@ -26,9 +36,13 @@ export function RegionSummary({
   tile,
   forecast,
   departmentForecast,
+  rainPeriod,
+  rainfall,
+  departmentRainfall,
   emergencies,
   departmentEmergencies,
 }: RegionSummaryProps) {
+  const isRecentRain = rainPeriod === "last-30-days";
   const today = departmentForecast?.days[0];
   const damage = departmentEmergencies?.damage;
   const hasEmergencies = emergencies.status === "available";
@@ -49,9 +63,15 @@ export function RegionSummary({
         <SummaryFigure label="Lluvia hoy">
           {formatMillimeters(today?.precipitationMillimeters ?? null)}
         </SummaryFigure>
-        <SummaryFigure label="Lluvia 7 días (pronóstico)">
-          {formatMillimeters(departmentForecast?.totalPrecipitationMillimeters ?? null)}
-        </SummaryFigure>
+        {isRecentRain ? (
+          <SummaryFigure label="Lluvia 30 días">
+            {formatMillimeters(departmentRainfall?.rainfallMillimeters ?? null)}
+          </SummaryFigure>
+        ) : (
+          <SummaryFigure label="Lluvia 7 días (pronóstico)">
+            {formatMillimeters(departmentForecast?.totalPrecipitationMillimeters ?? null)}
+          </SummaryFigure>
+        )}
         <SummaryFigure label="Temperatura hoy">
           {today &&
           today.minimumTemperatureCelsius !== null &&
@@ -78,6 +98,19 @@ export function RegionSummary({
             dateLabel={formatShortDate(forecast.data.provenance.observedAt)}
             kind={forecast.data.provenance.kind}
           />
+        ) : null}
+        {isRecentRain && rainfall.status === "available" ? (
+          <>
+            <p className="text-xs text-muted-foreground">
+              Lluvia {formatDayRange(rainfall.data.window.from, rainfall.data.window.until)},
+              estimada en la ciudad de {departmentRainfall?.capitalName ?? tile.name}.
+            </p>
+            <SourceTag
+              source={rainfall.data.provenance.source}
+              dateLabel={formatShortDate(rainfall.data.provenance.observedAt)}
+              kind={rainfall.data.provenance.kind}
+            />
+          </>
         ) : null}
         {hasEmergencies ? (
           <>

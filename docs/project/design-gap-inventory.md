@@ -38,7 +38,7 @@ is built.
 
 | Design element                                                     | Status       | Notes                                                                                                                                     |
 | ------------------------------------------------------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Filters "Fecha" (hoy, 7 días, 30 días) and "Región"                | **Proposed** | URL search params, as in Precios.                                                                                                         |
+| Filters "Fecha" (hoy, 7 días, 30 días) and "Región"                | **Built**    | "Fecha" changes only the rain of the map and summary; "Región" focuses the map and the price risks (developer decision 2026-12-14).       |
 | KPI: Niño 1+2 anomaly with level chip                              | **Built**    | Slice 1. No chip: the weekly anomaly has no official threshold (decision, 2026-12-14).                                                    |
 | KPI: ONI with comparison to past peaks                             | **Built**    | Against the 2 strongest past peaks, with the NOAA strength category.                                                                      |
 | KPI: rain in a city, last 30 days vs normal                        | **Built**    | `weather`: capital with the most rain against its 2020–2025 average (ERA5; developer decision 2026-12-14, replaces the 1991–2020 normal). |
