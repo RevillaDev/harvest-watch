@@ -83,7 +83,11 @@ function renderPage(pricesScreen: PricesPageScreen) {
     {
       path: "/precios",
       Component: () => (
-        <PricesPage pricesScreen={pricesScreen} fishPrices={{ status: "not-recorded" }} />
+        <PricesPage
+          pricesScreen={pricesScreen}
+          fishPrices={{ status: "not-recorded" }}
+          limaPotatoPrices={{ status: "unavailable" }}
+        />
       ),
     },
   ]);
@@ -243,6 +247,18 @@ describe("PricesPage", () => {
 
     expect(screen.getByRole("region", { name: "Papa en todas las regiones" })).toHaveTextContent(
       "No pudimos obtener los precios de SISAP. Vuelve a intentarlo en unos minutos.",
+    );
+  });
+
+  it("shows the daily potato prices of Lima above the prices table", () => {
+    renderPage(AVAILABLE);
+
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(headings).toContain("Papa en mercados mayoristas de Lima");
+    expect(headings.indexOf("Papa en mercados mayoristas de Lima")).toBeLessThan(
+      headings.indexOf("Precios en Junín"),
     );
   });
 });
