@@ -19,6 +19,8 @@ export type RegionPlaces = Readonly<{
     | Readonly<{ status: "unavailable" }>;
 }>;
 
+const PROVINCE_CODE_LENGTH = 4;
+
 type Dependencies = {
   ubigeoPlaceRepository: UbigeoPlaceRepository;
 };
@@ -33,8 +35,47 @@ export function makeGetRegionPlaces({ ubigeoPlaceRepository }: Dependencies) {
     provinceCode: string | null;
     districtCode: string | null;
   }): Promise<RegionPlaces> {
-    throw new Error(
-      `Not implemented: ${departmentCode} ${provinceCode} ${districtCode} ${typeof ubigeoPlaceRepository}`,
-    );
+    try {
+      const { districts, provenance } = await ubigeoPlaceRepository.fetchDistricts();
+      const regionDistricts = districts.filter((district) =>
+        district.code.startsWith(departmentCode),
+      );
+      const provinces = sortByName(
+        uniqueByCode(
+          regionDistricts.map((district) => ({
+            code: district.code.slice(0, PROVINCE_CODE_LENGTH),
+            name: district.provinceName,
+          })),
+        ),
+      );
+      const province = provinces.find((candidate) => candidate.code === provinceCode) ?? null;
+      const provinceDistricts = province
+        ? sortByName(
+            regionDistricts
+              .filter((district) => district.code.startsWith(province.code))
+              .map((district) => ({ code: district.code, name: district.districtName })),
+          )
+        : [];
+      const district =
+        provinceDistricts.find((candidate) => candidate.code === districtCode) ?? null;
+
+      return {
+        areaCode: district?.code ?? province?.code ?? departmentCode,
+        choices: {
+          status: "available",
+          data: { provinces, province, districts: provinceDistricts, district, provenance },
+        },
+      };
+    } catch {
+      return { areaCode: departmentCode, choices: { status: "unavailable" } };
+    }
   };
+}
+
+function uniqueByCode(places: readonly Place[]): Place[] {
+  return [...new Map(places.map((place) => [place.code, place])).values()];
+}
+
+function sortByName(places: readonly Place[]): Place[] {
+  return [...places].sort((first, second) => first.name.localeCompare(second.name, "es"));
 }
