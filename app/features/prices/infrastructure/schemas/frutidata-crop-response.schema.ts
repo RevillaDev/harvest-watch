@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const FRUTIDATA_DATE = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/;
+const FRUTIDATA_DATE = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4})(?: \(\d+\))?$/;
 const TWO_DIGIT_YEAR_CENTURY = 2000;
 
 const frutidataDate = z
