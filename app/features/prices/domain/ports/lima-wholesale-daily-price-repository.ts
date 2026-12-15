@@ -16,7 +16,7 @@ export type PublishedDailyPrices = Readonly<{
   provenance: DataProvenance;
 }>;
 
-export type LimaWholesaleCrop = "potato";
+export type LimaWholesaleCrop = "potato" | "lemon";
 
 export interface LimaWholesaleDailyPriceRepository {
   fetchDailyPrices(crop: LimaWholesaleCrop): Promise<PublishedDailyPrices>;

@@ -100,6 +100,35 @@ describe("getLimaWholesalePrices", () => {
     expect(block.data.provenance).toEqual({ ...PUBLISHED.provenance, kind: "calculated" });
   });
 
+  it("shows the lemon sold by the bag, asking FrutiData for the lemon chart", async () => {
+    const askedCrops: string[] = [];
+    const getLimaWholesalePrices = makeGetLimaWholesalePrices({
+      limaWholesaleDailyPriceRepository: {
+        fetchDailyPrices: async (crop) => {
+          askedCrops.push(crop);
+          return {
+            ...PUBLISHED,
+            varieties: [
+              variety("Limon Sutil (Bolsa)", [
+                ["2026-01-01", 1.25],
+                ["2026-03-02", 1.42],
+              ]),
+              variety("Limon Sutil (Cajón)", [["2026-03-02", 1.9]]),
+            ],
+          };
+        },
+      },
+    });
+
+    const block = await getLimaWholesalePrices({ crop: "lemon" });
+
+    expect(askedCrops).toEqual(["lemon"]);
+    if (block.status !== "available") throw new Error("expected prices");
+    expect(block.data.varieties.map((shown) => [shown.name, shown.monthlyAverages])).toEqual([
+      ["Limón sutil", [1.25, null, 1.42]],
+    ]);
+  });
+
   it("is unavailable when FrutiData fails or has none of the shown varieties", async () => {
     const failing = await createGetLimaWholesalePrices(() =>
       Promise.reject(new Error("FrutiData did not answer")),

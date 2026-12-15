@@ -15,6 +15,7 @@ import type {
 
 const CHART_COPY: Record<LimaWholesaleCrop, { title: string; foodPhrase: string }> = {
   potato: { title: "Papa en mercados mayoristas de Lima", foodPhrase: "de la papa" },
+  lemon: { title: "Not implemented", foodPhrase: "not implemented" },
 };
 const PLOT_HEIGHT = 100;
 const MONTH_WIDTH = 10;

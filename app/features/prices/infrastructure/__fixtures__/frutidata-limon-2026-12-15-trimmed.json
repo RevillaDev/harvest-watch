@@ -1,0 +1,390 @@
+{
+  "producto": {
+    "ide_producto": 10,
+    "txt_nombre": "Limón",
+    "txt_icono_ruta": "10.png",
+    "flg_publicado": "1",
+    "fec_modificacion": "2026-12-02 12:52:39.770",
+    "ide_serie_precio1": "10421",
+    "ide_serie_precio2": "10422",
+    "txt_titulo1": "Mayorista S/ Kg",
+    "txt_titulo2": "Mayorista S/ Kg",
+    "txt_orden": "4",
+    "created_at": null,
+    "updated_at": null
+  },
+  "categorias": [
+    {
+      "ide_categoria": 1,
+      "txt_nombre": "Mercado Nacional",
+      "num_orden": "1",
+      "created_at": "2026-09-07 14:50:51.737",
+      "updated_at": "2026-09-07 14:56:33.010"
+    },
+    {
+      "ide_categoria": 2,
+      "txt_nombre": "Mercado Internacional",
+      "num_orden": "2",
+      "created_at": "2026-09-07 14:50:51.737",
+      "updated_at": null
+    }
+  ],
+  "graficosPorCategoria": {
+    "1": [
+      {
+        "ide_grafico": 10052,
+        "ide_producto": "10",
+        "txt_titulo": "Precio promedio en mercados mayoristas de Lima Metropolitana (S/ kg) año 2026",
+        "txt_tipo_grafico": "line",
+        "txt_etiqueta_x": "Meses",
+        "ide_categoria": "1",
+        "flg_publicado": "1",
+        "txt_fuente": "Elaborado por DOM Agromercado. A base de SISAP - MIDAGRI",
+        "fec_fuente": "2026-12-15",
+        "fec_creacion": "2026-12-02 12:52:47.647",
+        "fec_actualizacion": null,
+        "ide_usuario": "4",
+        "num_columnas": "1",
+        "num_orden": "1",
+        "txt_descripcion": null,
+        "created_at": null,
+        "updated_at": null,
+        "categoria": {
+          "ide_categoria": 1,
+          "txt_nombre": "Mercado Nacional",
+          "num_orden": "1",
+          "created_at": "2026-09-07 14:50:51.737",
+          "updated_at": "2026-09-07 14:56:33.010"
+        },
+        "data": [
+          {
+            "ide_data": 325084,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "01/01/26",
+            "can_valor": "1.25",
+            "ide_serie": "10421",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Bolsa)",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 325085,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "02/01/26",
+            "can_valor": "1.28",
+            "ide_serie": "10421",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Bolsa)",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 325428,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "11/12/26",
+            "can_valor": "1.42",
+            "ide_serie": "10421",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Bolsa)",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 325429,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "12/12/26 (1)",
+            "can_valor": "1.39",
+            "ide_serie": "10421",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Bolsa)",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 325430,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "13/12/26",
+            "can_valor": "1.39",
+            "ide_serie": "10421",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Bolsa)",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 325431,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "14/12/26",
+            "can_valor": "1.44",
+            "ide_serie": "10421",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Bolsa)",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 325432,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "15/12/26",
+            "can_valor": "1.42",
+            "ide_serie": "10421",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Bolsa)",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 325433,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "01/01/26",
+            "can_valor": "1.52",
+            "ide_serie": "10422",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Cajón)",
+            "txt_color_borde": "#059669FF",
+            "txt_color_fondo": "#05966933"
+          },
+          {
+            "ide_data": 325434,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "02/01/26",
+            "can_valor": "1.63",
+            "ide_serie": "10422",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Cajón)",
+            "txt_color_borde": "#059669FF",
+            "txt_color_fondo": "#05966933"
+          },
+          {
+            "ide_data": 325777,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "11/12/26",
+            "can_valor": "1.90",
+            "ide_serie": "10422",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Cajón)",
+            "txt_color_borde": "#059669FF",
+            "txt_color_fondo": "#05966933"
+          },
+          {
+            "ide_data": 325778,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "12/12/26 (1)",
+            "can_valor": "1.85",
+            "ide_serie": "10422",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Cajón)",
+            "txt_color_borde": "#059669FF",
+            "txt_color_fondo": "#05966933"
+          },
+          {
+            "ide_data": 325779,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "13/12/26",
+            "can_valor": "1.85",
+            "ide_serie": "10422",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Cajón)",
+            "txt_color_borde": "#059669FF",
+            "txt_color_fondo": "#05966933"
+          },
+          {
+            "ide_data": 325780,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "14/12/26",
+            "can_valor": "1.96",
+            "ide_serie": "10422",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Cajón)",
+            "txt_color_borde": "#059669FF",
+            "txt_color_fondo": "#05966933"
+          },
+          {
+            "ide_data": 325781,
+            "ide_grafico": "10052",
+            "txt_etiqueta_valor": "15/12/26",
+            "can_valor": "1.90",
+            "ide_serie": "10422",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Limon Sutil (Cajón)",
+            "txt_color_borde": "#059669FF",
+            "txt_color_fondo": "#05966933"
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "ide_grafico": 10054,
+        "ide_producto": "10",
+        "txt_titulo": "Precios FOB de Limón Sutil de Exportación de Perú (US$/kg)",
+        "txt_tipo_grafico": "line",
+        "txt_etiqueta_x": "Meses",
+        "ide_categoria": "2",
+        "flg_publicado": "1",
+        "txt_fuente": "Elaborado por DOM Agromercado. Nota: Los pesos mostrados corresponden a la partida arancelaria 0805.50.21.00, referente a limón Sutil.",
+        "fec_fuente": "2026-12-02",
+        "fec_creacion": "2026-12-02 14:47:08.953",
+        "fec_actualizacion": null,
+        "ide_usuario": "4",
+        "num_columnas": "2",
+        "num_orden": "1",
+        "txt_descripcion": null,
+        "created_at": null,
+        "updated_at": null,
+        "categoria": {
+          "ide_categoria": 2,
+          "txt_nombre": "Mercado Internacional",
+          "num_orden": "2",
+          "created_at": "2026-09-07 14:50:51.737",
+          "updated_at": null
+        },
+        "data": [
+          {
+            "ide_data": 191943,
+            "ide_grafico": "10054",
+            "txt_etiqueta_valor": "Sem 1",
+            "can_valor": ".80",
+            "ide_serie": "10425",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "2025",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 191944,
+            "ide_grafico": "10054",
+            "txt_etiqueta_valor": "Sem 2",
+            "can_valor": ".76",
+            "ide_serie": "10425",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "2025",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          }
+        ]
+      },
+      {
+        "ide_grafico": 10055,
+        "ide_producto": "10",
+        "txt_titulo": "Precios FOB de Limón Tahiti de Exportación de Perú (US$/kg)",
+        "txt_tipo_grafico": "line",
+        "txt_etiqueta_x": "Meses",
+        "ide_categoria": "2",
+        "flg_publicado": "1",
+        "txt_fuente": "Elaborado por DOM Agromercado. Nota: Los pesos mostrados corresponden a la partida arancelaria 0805.50.22.00, referente a limón Tahiti.",
+        "fec_fuente": "2026-12-02",
+        "fec_creacion": "2026-12-02 14:48:33.383",
+        "fec_actualizacion": null,
+        "ide_usuario": "4",
+        "num_columnas": "2",
+        "num_orden": "2",
+        "txt_descripcion": null,
+        "created_at": null,
+        "updated_at": null,
+        "categoria": {
+          "ide_categoria": 2,
+          "txt_nombre": "Mercado Internacional",
+          "num_orden": "2",
+          "created_at": "2026-09-07 14:50:51.737",
+          "updated_at": null
+        },
+        "data": [
+          {
+            "ide_data": 192047,
+            "ide_grafico": "10055",
+            "txt_etiqueta_valor": "Sem 1",
+            "can_valor": ".85",
+            "ide_serie": "10427",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "2025",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 192048,
+            "ide_grafico": "10055",
+            "txt_etiqueta_valor": "Sem 2",
+            "can_valor": ".86",
+            "ide_serie": "10427",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "2025",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          }
+        ]
+      },
+      {
+        "ide_grafico": 10053,
+        "ide_producto": "10",
+        "txt_titulo": "Precios FOB de Limón Eureka de Exportación de Perú (US$/kg)",
+        "txt_tipo_grafico": "line",
+        "txt_etiqueta_x": "Meses",
+        "ide_categoria": "2",
+        "flg_publicado": "1",
+        "txt_fuente": "Elaborado por DOM Agromercado. Nota: Los pesos mostrados corresponden a la partida arancelaria 0805.50.10.00, referente a limón Eureka",
+        "fec_fuente": "2026-12-02",
+        "fec_creacion": "2026-12-02 14:37:23.387",
+        "fec_actualizacion": null,
+        "ide_usuario": "4",
+        "num_columnas": "1",
+        "num_orden": "3",
+        "txt_descripcion": null,
+        "created_at": null,
+        "updated_at": null,
+        "categoria": {
+          "ide_categoria": 2,
+          "txt_nombre": "Mercado Internacional",
+          "num_orden": "2",
+          "created_at": "2026-09-07 14:50:51.737",
+          "updated_at": null
+        },
+        "data": [
+          {
+            "ide_data": 192151,
+            "ide_grafico": "10053",
+            "txt_etiqueta_valor": "Sem 1",
+            "can_valor": null,
+            "ide_serie": "10423",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "2025",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          },
+          {
+            "ide_data": 192152,
+            "ide_grafico": "10053",
+            "txt_etiqueta_valor": "Sem 2",
+            "can_valor": null,
+            "ide_serie": "10423",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "2025",
+            "txt_color_borde": "#65A30D8F",
+            "txt_color_fondo": "#65A30D33"
+          }
+        ]
+      }
+    ]
+  }
+}

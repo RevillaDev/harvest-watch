@@ -12,7 +12,10 @@ import type {
 import { frutidataCropResponseSchema } from "../schemas/frutidata-crop-response.schema";
 
 const FRUTIDATA_CROP_URL = "https://frutidata.agromercado.gob.pe/api/public/cultivos";
-const FRUTIDATA_CROP_SLUGS: Record<LimaWholesaleCrop, string> = { potato: "papa" };
+const FRUTIDATA_CROP_SLUGS: Record<LimaWholesaleCrop, string> = {
+  potato: "papa",
+  lemon: "not-implemented",
+};
 const FRUTIDATA_SOURCE = "MIDAGRI, FrutiData (con datos de SISAP)";
 const LIMA_WHOLESALE_CHART_TITLE = /mercados mayoristas de Lima Metropolitana \(S\/ kg\)/;
 
