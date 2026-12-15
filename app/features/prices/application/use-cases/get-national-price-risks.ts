@@ -28,6 +28,7 @@ export type NationalPriceRisks = Readonly<{
   currentMonth: CalendarMonth;
   regionsRead: number;
   regionsAsked: number;
+  region: Readonly<{ code: string; name: string }> | null;
   provenance: DataProvenance;
 }>;
 
@@ -49,12 +50,18 @@ export function makeGetNationalPriceRisks({
 }: Dependencies) {
   return async function getNationalPriceRisks({
     today,
+    departmentCode,
   }: {
     today: CalendarDate;
+    departmentCode: string | null;
   }): Promise<NationalPriceRisksBlock> {
+    const departmentRegionCode = regionCodes.find(
+      (code) => departmentCode !== null && code === `${departmentCode}0000`,
+    );
+    const askedRegionCodes = departmentRegionCode ? [departmentRegionCode] : regionCodes;
     const answered = await readRegionalPricesInBatches({
       getRegionalPrices,
-      regionCodes,
+      regionCodes: askedRegionCodes,
       regionsAtATime,
       today,
     });
@@ -73,7 +80,8 @@ export function makeGetNationalPriceRisks({
         previousMonth,
         currentMonth,
         regionsRead: answered.length,
-        regionsAsked: regionCodes.length,
+        regionsAsked: askedRegionCodes.length,
+        region: departmentRegionCode ? first.region : null,
         provenance: { ...earliestObservedProvenance(answered), kind: "calculated" },
       },
     };

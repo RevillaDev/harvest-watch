@@ -30,10 +30,11 @@ export function NationalPriceRiskTable({ nationalPriceRisks }: NationalPriceRisk
     );
   }
 
-  const { rows, previousMonth, currentMonth, regionsRead, regionsAsked, provenance } =
+  const { rows, previousMonth, currentMonth, regionsRead, regionsAsked, region, provenance } =
     nationalPriceRisks.data;
   const previousMonthName = formatMonthName(previousMonth.month);
   const currentMonthName = formatMonthName(currentMonth.month);
+  const monthComparison = `${currentMonthName.toLocaleLowerCase("es")} frente a ${previousMonthName.toLocaleLowerCase("es")}`;
 
   return (
     <section
@@ -43,20 +44,19 @@ export function NationalPriceRiskTable({ nationalPriceRisks }: NationalPriceRisk
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex max-w-3xl flex-col gap-1">
           <h2 id={headingId} className="text-base font-semibold">
-            {TITLE}
+            {region === null ? TITLE : `${TITLE} en ${region.name}`}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Para cada alimento, la región donde más subió su precio por kg en{" "}
-            {currentMonthName.toLocaleLowerCase("es")} frente a{" "}
-            {previousMonthName.toLocaleLowerCase("es")}, entre {regionsRead} de {regionsAsked}{" "}
-            regiones de SISAP.
+            {region === null
+              ? `Para cada alimento, la región donde más subió su precio por kg en ${monthComparison}, entre ${regionsRead} de ${regionsAsked} regiones de SISAP.`
+              : `Para cada alimento, la variedad y el mercado donde más subió su precio por kg en ${monthComparison} en ${region.name}, según SISAP.`}
           </p>
         </div>
         <Link
-          to="/precios"
+          to={region === null ? "/precios" : `/precios?region=${region.code}`}
           className="inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4 hover:text-primary"
         >
-          Ver todos los precios
+          {region === null ? "Ver todos los precios" : `Ver los precios de ${region.name}`}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
