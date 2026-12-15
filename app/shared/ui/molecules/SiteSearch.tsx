@@ -9,6 +9,7 @@ const LABEL = "Buscar región o alimento";
 
 type SiteSearchProps = {
   entries: readonly SiteSearchEntry[];
+  remoteSearchPath?: string;
 };
 
 export function SiteSearch({ entries }: SiteSearchProps) {

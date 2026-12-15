@@ -26,7 +26,7 @@ describe("SiteSearch", () => {
     renderSearch();
 
     await user.type(
-      await screen.findByRole("combobox", { name: "Buscar región o alimento" }),
+      await screen.findByRole("combobox", { name: "Buscar región, distrito o alimento" }),
       "limon",
     );
 
@@ -39,7 +39,7 @@ describe("SiteSearch", () => {
     renderSearch();
 
     await user.type(
-      await screen.findByRole("combobox", { name: "Buscar región o alimento" }),
+      await screen.findByRole("combobox", { name: "Buscar región, distrito o alimento" }),
       "piu",
     );
     await user.click(await screen.findByRole("option", { name: "Piura Región" }));
@@ -52,10 +52,49 @@ describe("SiteSearch", () => {
     renderSearch();
 
     await user.type(
-      await screen.findByRole("combobox", { name: "Buscar región o alimento" }),
+      await screen.findByRole("combobox", { name: "Buscar región, distrito o alimento" }),
       "zzz",
     );
 
     expect(await screen.findByText("Sin resultados para «zzz».")).toBeInTheDocument();
+  });
+
+  it("adds the places the server finds for what is typed, and opens the chosen one", async () => {
+    const user = userEvent.setup();
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => <SiteSearch entries={ENTRIES} remoteSearchPath="/buscar-lugares" />,
+      },
+      {
+        path: "/buscar-lugares",
+        loader: ({ request }) => {
+          const query = new URL(request.url).searchParams.get("q") ?? "";
+          return {
+            entries: query.startsWith("marca")
+              ? [
+                  {
+                    label: "Marcavelica",
+                    category: "Distrito · Sullana, Piura",
+                    href: "/ficha-regional?region=20&provincia=2006&distrito=200605",
+                  },
+                ]
+              : [],
+          };
+        },
+      },
+      { path: "/ficha-regional", Component: () => <p>Ficha abierta</p> },
+    ]);
+    render(<Stub initialEntries={["/"]} />);
+
+    await user.type(
+      await screen.findByRole("combobox", { name: "Buscar región, distrito o alimento" }),
+      "marca",
+    );
+    await user.click(
+      await screen.findByRole("option", { name: "Marcavelica Distrito · Sullana, Piura" }),
+    );
+
+    expect(await screen.findByText("Ficha abierta")).toBeInTheDocument();
   });
 });

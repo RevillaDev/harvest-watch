@@ -69,7 +69,7 @@ describe("SiteHeader", () => {
 
     expect(
       within(await screen.findByRole("banner")).getByRole("combobox", {
-        name: "Buscar región o alimento",
+        name: "Buscar región, distrito o alimento",
       }),
     ).toBeInTheDocument();
   });
