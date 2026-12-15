@@ -4,6 +4,7 @@ import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-c
 
 import { makeGetFoodPricesAcrossRegions } from "./application/use-cases/get-food-prices-across-regions";
 import { makeGetFishPrices } from "./application/use-cases/get-fish-prices";
+import { makeGetLemonRiseInLimaAndPiura } from "./application/use-cases/get-lemon-rise-in-lima-and-piura";
 import { makeGetLimaWholesalePrices } from "./application/use-cases/get-lima-wholesale-prices";
 import { makeGetLimaInflation } from "./application/use-cases/get-lima-inflation";
 import { makeGetNationalPriceRisks } from "./application/use-cases/get-national-price-risks";
@@ -99,6 +100,12 @@ const getLimaInflationAsOf = makeGetLimaInflation({
     clock,
   }),
 });
+
+const getLemonRiseInLimaAndPiuraAsOf = makeGetLemonRiseInLimaAndPiura({ getRegionalPrices });
+
+export function getLemonRiseInLimaAndPiura() {
+  return getLemonRiseInLimaAndPiuraAsOf({ today: clock.today() });
+}
 
 export function getLimaInflation() {
   return getLimaInflationAsOf({ today: clock.today() });
