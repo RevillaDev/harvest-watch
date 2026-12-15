@@ -12,6 +12,7 @@ export type LatestWeeklyAnomaly = Readonly<{
 }>;
 
 const DAYS_PER_WEEK = 7;
+const DAYS_IN_FOUR_WEEKS = 4 * DAYS_PER_WEEK;
 
 export function summarizeLatestWeek(
   readings: readonly WeeklySeaSurfaceAnomaly[],
@@ -38,7 +39,23 @@ export function summarizeLatestWeek(
     changeFromPreviousWeekCelsius: isPreviousWeekAvailable
       ? roundToTenth(latest.anomalyCelsius - previous.anomalyCelsius)
       : null,
-    changeFromFourWeeksAgo: null,
+    changeFromFourWeeksAgo: summarizeChangeFromFourWeeksAgo(regionReadings, latest),
+  };
+}
+
+function summarizeChangeFromFourWeeksAgo(
+  regionReadings: readonly WeeklySeaSurfaceAnomaly[],
+  latest: WeeklySeaSurfaceAnomaly,
+): LatestWeeklyAnomaly["changeFromFourWeeksAgo"] {
+  const fourWeeksBefore = regionReadings.find(
+    (reading) => countDaysBetween(reading.weekCenter, latest.weekCenter) === DAYS_IN_FOUR_WEEKS,
+  );
+  if (!fourWeeksBefore) {
+    return null;
+  }
+  return {
+    weekCenter: fourWeeksBefore.weekCenter,
+    changeCelsius: roundToTenth(latest.anomalyCelsius - fourWeeksBefore.anomalyCelsius),
   };
 }
 
