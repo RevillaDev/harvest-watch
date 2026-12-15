@@ -36,16 +36,16 @@ is built.
 
 ## 1 · Panel nacional (`national-dashboard`, slices 1–3 done)
 
-| Design element                                                     | Status       | Notes                                                                                                                                     |
-| ------------------------------------------------------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Filters "Fecha" (hoy, 7 días, 30 días) and "Región"                | **Built**    | "Fecha" changes only the rain of the map and summary; "Región" focuses the map and the price risks (developer decision 2026-12-14).       |
-| KPI: Niño 1+2 anomaly with level chip                              | **Built**    | Slice 1. No chip: the weekly anomaly has no official threshold (decision, 2026-12-14).                                                    |
-| KPI: ONI with comparison to past peaks                             | **Built**    | Against the 2 strongest past peaks, with the NOAA strength category.                                                                      |
-| KPI: rain in a city, last 30 days vs normal                        | **Built**    | `weather`: capital with the most rain against its 2020–2025 average (ERA5; developer decision 2026-12-14, replaces the 1991–2020 normal). |
-| KPI: Lima inflation, 12 months                                     | **Built**    | Slice 2, BCRP API, 24 h cache, with "Sobre la meta del BCRP (1 % – 3 %)".                                                                 |
-| Region cartogram with layers (tabs) and region detail panel        | **Built**    | Layers "Lluvia 7 días" and "Cultivos dañados 2026", canvas layout. No "Principales productos" until the SIEA record has entries.          |
-| "Últimas novedades" feed (CENEPRED, ENFEN, prices, weather events) | **Decision** | Needs a rule for what becomes a news item.                                                                                                |
-| "Alimentos con riesgo de alza" table with risk and reason          | **Built**    | Slice 3: per food, the region with the largest rise against last month over 25 SISAP departments. No "reason" (no source states it).      |
+| Design element                                                     | Status    | Notes                                                                                                                                                    |
+| ------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Filters "Fecha" (hoy, 7 días, 30 días) and "Región"                | **Built** | "Fecha" changes only the rain of the map and summary; "Región" focuses the map and the price risks (developer decision 2026-12-14).                      |
+| KPI: Niño 1+2 anomaly with level chip                              | **Built** | Slice 1. No chip: the weekly anomaly has no official threshold (decision, 2026-12-14).                                                                   |
+| KPI: ONI with comparison to past peaks                             | **Built** | Against the 2 strongest past peaks, with the NOAA strength category.                                                                                     |
+| KPI: rain in a city, last 30 days vs normal                        | **Built** | `weather`: capital with the most rain against its 2020–2025 average (ERA5; developer decision 2026-12-14, replaces the 1991–2020 normal).                |
+| KPI: Lima inflation, 12 months                                     | **Built** | Slice 2, BCRP API, 24 h cache, with "Sobre la meta del BCRP (1 % – 3 %)".                                                                                |
+| Region cartogram with layers (tabs) and region detail panel        | **Built** | Layers "Lluvia 7 días" and "Cultivos dañados 2026", canvas layout. No "Principales productos" until the SIEA record has entries.                         |
+| "Últimas novedades" feed (CENEPRED, ENFEN, prices, weather events) | **Built** | ADR 0021: CENEPRED scenarios and Lima yearly highs (FrutiData), last 14 days, at most 8; ENFEN and rain events left out by the developer; no "Ver todo". |
+| "Alimentos con riesgo de alza" table with risk and reason          | **Built** | Slice 3: per food, the region with the largest rise against last month over 25 SISAP departments. No "reason" (no source states it).                     |
 
 ## 2 · El Niño hoy (`el-nino`, slices 1–3 done)
 

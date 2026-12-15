@@ -4,6 +4,15 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-15 — feat: "Últimas novedades" on the Panel nacional
+
+- `shared-domain`: `NewsItem` and `NewsSourceBlock`.
+- `el-nino`: `getRainRiskScenarioNews`; `prices`: `getLimaYearlyHighNews`.
+- `national-dashboard`: `selectLatestNews`, `composition.server.ts`, `LatestNewsList`; the home route
+  passes both sources.
+- Docs: ADR 0021 (rule chosen by the developer), `features/national-dashboard.md`, inventory row
+  Built.
+
 ## 2026-12-15 — feat: Lima lemon chart and the Lima–Piura lemon rise
 
 - `prices`: FrutiData port, adapter (`frutidata-lima-wholesale-price-repository.server.ts`), use
