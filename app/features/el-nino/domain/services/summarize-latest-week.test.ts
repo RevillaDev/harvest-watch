@@ -31,6 +31,36 @@ describe("summarizeLatestWeek", () => {
       weekCenter: parseCalendarDate("2026-12-02"),
       anomalyCelsius: 6.4,
       changeFromPreviousWeekCelsius: 0.5,
+      changeFromFourWeeksAgo: null,
+    });
+  });
+
+  it("returns the change from the week four weeks before, with that week", () => {
+    const readings = [
+      reading("nino-1-2", "2026-11-11", 5.4),
+      reading("nino-1-2", "2026-11-18", 5.8),
+      reading("nino-1-2", "2026-11-25", 5.9),
+      reading("nino-1-2", "2026-12-02", 6.4),
+      reading("nino-1-2", "2026-12-09", 6.4),
+    ];
+
+    expect(summarizeLatestWeek(readings, "nino-1-2")).toMatchObject({
+      changeFromPreviousWeekCelsius: 0,
+      changeFromFourWeeksAgo: {
+        weekCenter: parseCalendarDate("2026-11-11"),
+        changeCelsius: 1,
+      },
+    });
+  });
+
+  it("has no four-week change when that week is missing", () => {
+    const readings = [
+      reading("nino-1-2", "2026-11-04", 5.5),
+      reading("nino-1-2", "2026-12-09", 6.4),
+    ];
+
+    expect(summarizeLatestWeek(readings, "nino-1-2")).toMatchObject({
+      changeFromFourWeeksAgo: null,
     });
   });
 

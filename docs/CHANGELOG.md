@@ -4,6 +4,13 @@ All notable changes to this project. Newest first.
 Format: `## YYYY-MM-DD — <type>: <summary>` followed by the affected areas.
 Types follow Conventional Commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
+## 2026-12-15 — feat: four-week change on the Niño 1+2 and Niño 3.4 tiles
+
+- `el-nino`: `summarizeLatestWeek` returns `changeFromFourWeeksAgo`; `OceanAnomalyTile` shows
+  "{±x,x} °C en 4 semanas (desde el {fecha})" (dashboard and El Niño hoy).
+- Developer decision: a moving 4-week window instead of the canvas's "desde agosto".
+- Docs: `features/el-nino.md`, inventory row Different.
+
 ## 2026-12-15 — feat: districts and provinces in the header search
 
 - `region-profile`: use case `searchPlaces` over the INEI UBIGEO record; `formatPlaceName` moved to

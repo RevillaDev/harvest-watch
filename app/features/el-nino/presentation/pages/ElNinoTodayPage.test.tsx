@@ -24,6 +24,7 @@ const EVERY_BLOCK_AVAILABLE: ElNinoToday = {
           weekCenter: LATEST_WEEK,
           anomalyCelsius: 6.4,
           changeFromPreviousWeekCelsius: 0.5,
+          changeFromFourWeeksAgo: null,
         },
       ],
       provenance: NOAA_PROVENANCE,

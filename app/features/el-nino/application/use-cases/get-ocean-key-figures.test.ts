@@ -20,6 +20,7 @@ const LATEST_ANOMALIES: LatestOceanAnomalies = {
       weekCenter: { year: 2026, month: 12, day: 9 },
       anomalyCelsius: 6.4,
       changeFromPreviousWeekCelsius: 0,
+      changeFromFourWeeksAgo: null,
     },
   ],
   provenance: PROVENANCE,
