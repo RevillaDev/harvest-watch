@@ -171,11 +171,11 @@ Feature (`app/features/el-nino/domain`):
 
 Built with `make<UseCase>({ ports })` factories; `composition.server.ts` wires them to the adapters.
 
-| Use case                      | Input                     | Returns                                                                                                    |
-| ----------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `getLatestOceanAnomalies`     | `today`                   | Latest week of Niño 1+2 and Niño 3.4 (anomaly, change vs previous week), provenance, `isStale` (> 14 days) |
-| `getWeeklyOceanAnomalySeries` | `year`                    | One chronological series per region for that year, provenance                                              |
-| `getStrongestElNinoEvents`    | `strongestPastEventCount` | Strongest past events by peak ONI plus the ongoing one, oldest first; provenance kind `calculated`         |
+| Use case                      | Input                     | Returns                                                                                                                                   |
+| ----------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `getLatestOceanAnomalies`     | `today`                   | Latest week of Niño 1+2 and Niño 3.4 (anomaly, change vs previous week and vs the week 28 days before), provenance, `isStale` (> 14 days) |
+| `getWeeklyOceanAnomalySeries` | `year`                    | One chronological series per region for that year, provenance                                                                             |
+| `getStrongestElNinoEvents`    | `strongestPastEventCount` | Strongest past events by peak ONI plus the ongoing one, oldest first; provenance kind `calculated`                                        |
 
 ## Ports and adapters
 
@@ -244,3 +244,14 @@ anterior`, or `Sin dato de la semana anterior`), the week center and its own `So
   for historical purposes. Decide whether the comparison uses ONI, RONI or both.
   Decision 2026-12-13 (developer): the peak comparison uses the **ONI**; RONI may be added later.
 - Caching of NOAA files: decided in ADR 0015 (in-memory, 6 hours).
+
+## Four-week change of the weekly anomaly (2026-12-15)
+
+The canvas shows "+2,4 °C desde agosto" on the Niño 1+2 tile. A fixed month is arbitrary, so the
+developer chose a moving window: `summarizeLatestWeek` adds `changeFromFourWeeksAgo` (the change from
+the week centred exactly 28 days before, with that week; `null` when NOAA has no such week). The Niño
+1+2 and Niño 3.4 tiles show "+1,0 °C en 4 semanas (desde el 11 nov 2026)" or "Sin dato de hace 4
+semanas", under the weekly change.
+
+Real data, 2026-12-15 (NOAA CPC `wksst9120.for`): week of 9 Dec, Niño 1+2 +6,4 °C against +5,4 °C on
+11 Nov (+1,0 °C); Niño 3.4 +3,6 °C against +3,2 °C (+0,4 °C).
