@@ -120,4 +120,40 @@ describe("LimaWholesalePriceChart", () => {
       "No pudimos obtener los precios diarios de FrutiData. Vuelve a intentarlo más tarde.",
     );
   });
+
+  it("shows the lemon as one unnamed line, with its highest price and what comes with it", () => {
+    render(
+      <LimaWholesalePriceChart
+        crop="lemon"
+        prices={{
+          status: "available",
+          data: {
+            ...LIMA_POTATO,
+            varieties: [
+              {
+                name: "Limón sutil",
+                monthlyAverages: monthlyAverages(1.12, 1.494),
+                latestPrice: { date: LAST_DAY, pricePerKilogram: 1.42 },
+                highestPrice: { date: { year: 2026, month: 4, day: 14 }, pricePerKilogram: 2.14 },
+              },
+            ],
+          },
+        }}
+      >
+        <p>Nota de prueba</p>
+      </LimaWholesalePriceChart>,
+    );
+
+    const chart = screen.getByRole("region", {
+      name: "Limón sutil en mercados mayoristas de Lima, 2026",
+    });
+    expect(within(chart).queryByRole("list", { name: "Leyenda" })).not.toBeInTheDocument();
+    expect(within(chart).getByRole("img")).toHaveAccessibleName(
+      "Precio mayorista promedio del limón sutil en Lima por mes, 2026. Diciembre: limón sutil S/ 1,49.",
+    );
+    expect(chart).toHaveTextContent(
+      "El limón sutil llegó a S/ 2,14 el 14 abr 2026, su precio diario más alto del año.",
+    );
+    expect(within(chart).getByText("Nota de prueba")).toBeInTheDocument();
+  });
 });

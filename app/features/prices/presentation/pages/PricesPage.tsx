@@ -7,6 +7,7 @@ import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type { FishPricesBlock } from "../../application/use-cases/get-fish-prices";
+import type { LemonRiseInLimaAndPiuraBlock } from "../../application/use-cases/get-lemon-rise-in-lima-and-piura";
 import type { LimaWholesalePricesBlock } from "../../application/use-cases/get-lima-wholesale-prices";
 import type { FoodPricesAcrossRegions } from "../../application/use-cases/get-food-prices-across-regions";
 import type { PricesPageScreen } from "../../application/use-cases/get-prices-page";
@@ -87,6 +88,8 @@ type PricesPageProps = {
   pricesScreen: PricesPageScreen;
   fishPrices: FishPricesBlock;
   limaPotatoPrices: LimaWholesalePricesBlock;
+  limaLemonPrices: LimaWholesalePricesBlock;
+  lemonRise: LemonRiseInLimaAndPiuraBlock;
 };
 
 export function PricesPage({ pricesScreen, fishPrices, limaPotatoPrices }: PricesPageProps) {

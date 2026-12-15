@@ -34,6 +34,7 @@ type Month = LimaWholesalePrices["months"][number];
 type LimaWholesalePriceChartProps = {
   crop: LimaWholesaleCrop;
   prices: LimaWholesalePricesBlock;
+  children?: React.ReactNode;
 };
 
 export function LimaWholesalePriceChart({ crop, prices }: LimaWholesalePriceChartProps) {

@@ -1,6 +1,7 @@
 import { PricesPage } from "~/features/prices";
 import {
   getFishPrices,
+  getLemonRiseInLimaAndPiura,
   getLimaWholesalePrices,
   getPricesDataDownloadedAt,
   getPricesPage,
@@ -21,19 +22,24 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const searchParams = new URL(request.url).searchParams;
-  const [pricesScreen, fishPrices, limaPotatoPrices] = await Promise.all([
-    getPricesPage({
-      regionCode: searchParams.get("region"),
-      foodCode: searchParams.get("alimento"),
-      marketLevel: searchParams.get("precio"),
-    }),
-    getFishPrices(),
-    getLimaWholesalePrices({ crop: "potato" }),
-  ]);
+  const [pricesScreen, fishPrices, limaPotatoPrices, limaLemonPrices, lemonRise] =
+    await Promise.all([
+      getPricesPage({
+        regionCode: searchParams.get("region"),
+        foodCode: searchParams.get("alimento"),
+        marketLevel: searchParams.get("precio"),
+      }),
+      getFishPrices(),
+      getLimaWholesalePrices({ crop: "potato" }),
+      getLimaWholesalePrices({ crop: "lemon" }),
+      getLemonRiseInLimaAndPiura(),
+    ]);
   return {
     pricesScreen,
     fishPrices,
     limaPotatoPrices,
+    limaLemonPrices,
+    lemonRise,
     dataDownloadedAt: getPricesDataDownloadedAt(),
   };
 }
@@ -44,6 +50,8 @@ export default function Prices({ loaderData }: Route.ComponentProps) {
       pricesScreen={loaderData.pricesScreen}
       fishPrices={loaderData.fishPrices}
       limaPotatoPrices={loaderData.limaPotatoPrices}
+      limaLemonPrices={loaderData.limaLemonPrices}
+      lemonRise={loaderData.lemonRise}
     />
   );
 }

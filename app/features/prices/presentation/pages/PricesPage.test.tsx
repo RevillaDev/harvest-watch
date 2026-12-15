@@ -87,6 +87,8 @@ function renderPage(pricesScreen: PricesPageScreen) {
           pricesScreen={pricesScreen}
           fishPrices={{ status: "not-recorded" }}
           limaPotatoPrices={{ status: "unavailable" }}
+          limaLemonPrices={{ status: "unavailable" }}
+          lemonRise={{ status: "unavailable" }}
         />
       ),
     },
@@ -260,5 +262,13 @@ describe("PricesPage", () => {
     expect(headings.indexOf("Papa en mercados mayoristas de Lima")).toBeLessThan(
       headings.indexOf("Precios en Junín"),
     );
+  });
+
+  it("shows the Lima lemon chart next to the potato chart", async () => {
+    renderPage(AVAILABLE);
+
+    expect(
+      await screen.findByRole("region", { name: "Limón sutil en mercados mayoristas de Lima" }),
+    ).toHaveTextContent("No pudimos obtener los precios diarios de FrutiData.");
   });
 });
