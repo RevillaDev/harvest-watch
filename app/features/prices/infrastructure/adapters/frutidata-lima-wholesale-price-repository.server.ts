@@ -9,12 +9,15 @@ import type {
   LimaWholesaleDailyPriceRepository,
   VarietyDailyPrices,
 } from "../../domain/ports/lima-wholesale-daily-price-repository";
-import { frutidataCropResponseSchema } from "../schemas/frutidata-crop-response.schema";
+import {
+  frutidataCropResponseSchema,
+  frutidataDailyPointsSchema,
+} from "../schemas/frutidata-crop-response.schema";
 
 const FRUTIDATA_CROP_URL = "https://frutidata.agromercado.gob.pe/api/public/cultivos";
 const FRUTIDATA_CROP_SLUGS: Record<LimaWholesaleCrop, string> = {
   potato: "papa",
-  lemon: "not-implemented",
+  lemon: "limon",
 };
 const FRUTIDATA_SOURCE = "MIDAGRI, FrutiData (con datos de SISAP)";
 const LIMA_WHOLESALE_CHART_TITLE = /mercados mayoristas de Lima Metropolitana \(S\/ kg\)/;
@@ -73,8 +76,13 @@ function parseCropResponse(text: string): VarietyDailyPrices[] {
     );
   }
 
+  const points = frutidataDailyPointsSchema.safeParse(chart.data);
+  if (!points.success) {
+    throw new InvalidSourcePayloadError(FRUTIDATA_SOURCE, points.error.message);
+  }
+
   const daysByVariety = new Map<string, VarietyDailyPrices["days"][number][]>();
-  for (const point of chart.data) {
+  for (const point of points.data) {
     const days = daysByVariety.get(point.txt_nombre_serie) ?? [];
     days.push({ date: point.txt_etiqueta_valor, pricePerKilogram: point.can_valor });
     daysByVariety.set(point.txt_nombre_serie, days);

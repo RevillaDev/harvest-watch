@@ -39,7 +39,7 @@ const SHOWN_VARIETIES: Record<LimaWholesaleCrop, readonly { sourceName: string; 
       { sourceName: "Papa Canchan", name: "Canchán" },
       { sourceName: "Papa Blanca", name: "Blanca" },
     ],
-    lemon: [],
+    lemon: [{ sourceName: "Limon Sutil (Bolsa)", name: "Limón sutil" }],
   };
 
 type Dependencies = {

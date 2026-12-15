@@ -31,14 +31,16 @@ export const frutidataCropResponseSchema = z.object({
       z.object({
         txt_titulo: z.string(),
         txt_fuente: z.string(),
-        data: z.array(
-          z.object({
-            txt_etiqueta_valor: frutidataDate,
-            can_valor: frutidataPrice,
-            txt_nombre_serie: z.string(),
-          }),
-        ),
+        data: z.array(z.unknown()),
       }),
     ),
   ),
 });
+
+export const frutidataDailyPointsSchema = z.array(
+  z.object({
+    txt_etiqueta_valor: frutidataDate,
+    can_valor: frutidataPrice,
+    txt_nombre_serie: z.string(),
+  }),
+);
