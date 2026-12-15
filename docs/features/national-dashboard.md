@@ -169,3 +169,23 @@ same as a direct Open-Meteo archive request; today's forecast in Chachapoyas 7,7
 days, 14–24 °C), the same as a direct forecast request; Piura price risks: tomato wholesale
 S/ 85,17 → 160,67 per 22 kg box (3,87 → 7,30 per kg, +88,6 %) and red onion wholesale +70,8 %, the
 same as the raw SISAP table.
+
+## Últimas novedades (2026-12-15)
+
+Rule: [ADR 0021](../adr/0021-latest-news-rule.md), chosen by the developer.
+
+- Items (`NewsItem`, `shared/domain/value-objects/news-item.ts`), each built by its feature:
+  - `el-nino`: `getRainRiskScenarioNews` — every SIGRID scenario dated on its first valid day, with
+    Vigente, Próximo or Vencido against today and its document number. Official.
+  - `prices`: `getLimaYearlyHighNews` — Amarilla, Canchán, Blanca and the bag lemon of the FrutiData
+    Lima chart, dated on the first day of their highest daily price of the year. Calculated.
+- `national-dashboard`: `selectLatestNews` keeps the items dated from 13 days before today onward
+  (upcoming scenarios included), newest first, at most 8, and names the sources it could not read.
+  `composition.server.ts` gives it today's date; the home route passes both sources.
+- `LatestNewsList` after the region map: date, source (CENEPRED or MIDAGRI), a text tag (Vigente,
+  Próximo, Vencido, Precio), the scenario as a link to its PDF with its validity and document, or
+  the price sentence, and a source line per item. Empty: "Sin novedades en los últimos 14 días.";
+  a failed source: "No pudimos leer … ; la lista puede estar incompleta."
+- Real data (2026-12-15): scenarios 23800, 23796, 23801 Vigente (15–17 Dec), 23793 and 23794
+  Vencido (12–14 Dec), papa amarilla S/ 5,43 and canchán S/ 5,95 (11 Dec), scenario 23765 (9–11
+  Dec). Papa blanca S/ 3,68 (9 Dec) is the ninth item and is left out by the limit of 8.
