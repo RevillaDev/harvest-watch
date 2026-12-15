@@ -1,15 +1,18 @@
 import {
   getDataDownloadedAt as getElNinoDataDownloadedAt,
   getOceanKeyFigures,
+  getRainRiskScenarioNews,
 } from "~/features/el-nino/composition.server";
 import {
   getDataDownloadedAt as getEmergenciesDataDownloadedAt,
   getDepartmentEmergencies,
 } from "~/features/emergencies/composition.server";
 import { NationalDashboardPage, readDashboardFilters } from "~/features/national-dashboard";
+import { getLatestNews } from "~/features/national-dashboard/composition.server";
 import {
   getLimaInflation,
   getLimaInflationDataDownloadedAt,
+  getLimaYearlyHighNews,
   getNationalPriceRisks,
   getPricesDataDownloadedAt,
 } from "~/features/prices/composition.server";
@@ -47,6 +50,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     nationalPriceRisks,
     forecast,
     departmentEmergencies,
+    rainRiskScenarioNews,
+    limaYearlyHighNews,
   ] = await Promise.all([
     getOceanKeyFigures(),
     getLimaInflation(),
@@ -54,6 +59,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     getNationalPriceRisks({ departmentCode: filters.departmentCode }),
     getDepartmentForecast(),
     getDepartmentEmergencies(),
+    getRainRiskScenarioNews(),
+    getLimaYearlyHighNews(),
   ]);
   return {
     filters,
@@ -63,6 +70,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     nationalPriceRisks,
     forecast,
     departmentEmergencies,
+    latestNews: getLatestNews([rainRiskScenarioNews, limaYearlyHighNews]),
     dataDownloadedAt: findEarliestMoment([
       getElNinoDataDownloadedAt(),
       getLimaInflationDataDownloadedAt(),
@@ -84,6 +92,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       nationalPriceRisks={loaderData.nationalPriceRisks}
       forecast={loaderData.forecast}
       departmentEmergencies={loaderData.departmentEmergencies}
+      latestNews={loaderData.latestNews}
     />
   );
 }

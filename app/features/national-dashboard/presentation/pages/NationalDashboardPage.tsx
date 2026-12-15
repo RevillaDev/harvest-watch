@@ -17,6 +17,7 @@ import {
 import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 
 import type { DashboardFilters } from "../../application/read-dashboard-filters";
+import type { LatestNews } from "../../application/select-latest-news";
 import { DashboardFilterForm } from "../components/molecules/DashboardFilterForm";
 import { RegionTileMap } from "../components/organisms/RegionTileMap";
 
@@ -28,6 +29,7 @@ type NationalDashboardPageProps = {
   nationalPriceRisks: NationalPriceRisksBlock;
   forecast: DepartmentForecastBlock;
   departmentEmergencies: DepartmentEmergenciesBlock;
+  latestNews: LatestNews;
 };
 
 export function NationalDashboardPage({

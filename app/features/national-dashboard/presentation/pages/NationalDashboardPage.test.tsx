@@ -140,6 +140,7 @@ async function renderPage(filters: DashboardFilters = WHOLE_COUNTRY) {
           nationalPriceRisks={NATIONAL_PRICE_RISKS}
           forecast={{ status: "unavailable" }}
           departmentEmergencies={{ status: "unavailable" }}
+          latestNews={{ windowInDays: 14, items: [], unavailableSourceNames: [] }}
         />
       ),
     },
@@ -264,6 +265,14 @@ describe("NationalDashboardPage", () => {
     expect(within(section).getByRole("link", { name: "Ver todos los precios" })).toHaveAttribute(
       "href",
       "/precios",
+    );
+  });
+
+  it("shows the latest news", async () => {
+    await renderPage();
+
+    expect(screen.getByRole("region", { name: "Últimas novedades" })).toHaveTextContent(
+      "Sin novedades en los últimos 14 días.",
     );
   });
 });
