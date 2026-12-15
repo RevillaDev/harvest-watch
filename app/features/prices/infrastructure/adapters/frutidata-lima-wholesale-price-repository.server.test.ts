@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { InvalidSourcePayloadError } from "~/shared/infrastructure/errors/invalid-source-payload-error";
 import { createFetchHttpClient } from "~/shared/infrastructure/http/fetch-http-client.server";
 
-import { createFrutidataLimaPotatoWholesalePriceRepository } from "./frutidata-lima-potato-wholesale-price-repository.server";
+import { createFrutidataLimaWholesalePriceRepository } from "./frutidata-lima-wholesale-price-repository.server";
 
 const POTATO_URL = "https://frutidata.agromercado.gob.pe/api/public/cultivos/papa";
 
@@ -35,10 +35,10 @@ function serve(body: string) {
 }
 
 function fetchDailyPotatoPrices() {
-  return createFrutidataLimaPotatoWholesalePriceRepository({
+  return createFrutidataLimaWholesalePriceRepository({
     httpClient: createFetchHttpClient(),
     clock: { today: () => READ_ON },
-  }).fetchDailyPotatoPrices();
+  }).fetchDailyPrices("potato");
 }
 
 function withChartData(transform: (data: Record<string, unknown>[]) => Record<string, unknown>[]) {
@@ -48,7 +48,7 @@ function withChartData(transform: (data: Record<string, unknown>[]) => Record<st
   return JSON.stringify(payload);
 }
 
-describe("createFrutidataLimaPotatoWholesalePriceRepository", () => {
+describe("createFrutidataLimaWholesalePriceRepository", () => {
   it("reads every variety's daily price per kg in the wholesale markets of Lima", async () => {
     serve(RECORDED_RESPONSE);
 
@@ -103,6 +103,63 @@ describe("createFrutidataLimaPotatoWholesalePriceRepository", () => {
       "12/12",
     ]);
     expect(varieties[0].days.at(-1)?.pricePerKilogram).toBe(5.9);
+  });
+
+  it("reads a date FrutiData numbers to tell it from a repeated one", async () => {
+    serve(
+      readFileSync(
+        new URL("../__fixtures__/frutidata-papa-2026-12-15-numbered-date.json", import.meta.url),
+        "utf-8",
+      ),
+    );
+
+    const { varieties, provenance } = await fetchDailyPotatoPrices();
+
+    expect(
+      varieties[0].days.map(
+        ({ date, pricePerKilogram }) => `${date.day}/${date.month} ${pricePerKilogram}`,
+      ),
+    ).toEqual([
+      "11/2 1.41",
+      "13/2 1.4",
+      "11/12 5.95",
+      "12/12 5.9",
+      "13/12 5.9",
+      "14/12 4.95",
+      "15/12 4.93",
+    ]);
+    expect(provenance.observedAt).toEqual({ year: 2026, month: 12, day: 15 });
+  });
+
+  it("reads the lemon chart from the lemon page of FrutiData", async () => {
+    server.use(
+      http.get(
+        "https://frutidata.agromercado.gob.pe/api/public/cultivos/limon",
+        () =>
+          new HttpResponse(
+            readFileSync(
+              new URL("../__fixtures__/frutidata-limon-2026-12-15-trimmed.json", import.meta.url),
+              "utf-8",
+            ),
+            { headers: { "Content-Type": "application/json" } },
+          ),
+      ),
+    );
+
+    const { varieties, provenance } = await createFrutidataLimaWholesalePriceRepository({
+      httpClient: createFetchHttpClient(),
+      clock: { today: () => READ_ON },
+    }).fetchDailyPrices("lemon");
+
+    expect(varieties.map((variety) => variety.varietyName)).toEqual([
+      "Limon Sutil (Bolsa)",
+      "Limon Sutil (Cajón)",
+    ]);
+    expect(varieties[0].days.at(-1)).toEqual({
+      date: { year: 2026, month: 12, day: 15 },
+      pricePerKilogram: 1.42,
+    });
+    expect(provenance.observedAt).toEqual({ year: 2026, month: 12, day: 15 });
   });
 
   it("keeps a day without price as no data", async () => {

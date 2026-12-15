@@ -1,0 +1,153 @@
+{
+  "producto": {
+    "ide_producto": 11,
+    "txt_nombre": "Papa",
+    "txt_icono_ruta": "11.png",
+    "flg_publicado": "1",
+    "fec_modificacion": "2026-12-11 09:45:35.520",
+    "ide_serie_precio1": "10462",
+    "ide_serie_precio2": "10465",
+    "txt_titulo1": "Mayorista S/ Kg",
+    "txt_titulo2": "Mayorista S/ Kg",
+    "txt_orden": "3",
+    "created_at": null,
+    "updated_at": null
+  },
+  "categorias": [
+    {
+      "ide_categoria": 1,
+      "txt_nombre": "Mercado Nacional",
+      "num_orden": "1",
+      "created_at": "2026-09-07 14:50:51.737",
+      "updated_at": "2026-09-07 14:56:33.010"
+    }
+  ],
+  "graficosPorCategoria": {
+    "1": [
+      {
+        "ide_grafico": 10056,
+        "ide_producto": "11",
+        "txt_titulo": "Precio promedio en mercados mayoristas de Lima Metropolitana (S/ kg) año 2026",
+        "txt_tipo_grafico": "line",
+        "txt_etiqueta_x": "Meses",
+        "ide_categoria": "1",
+        "flg_publicado": "1",
+        "txt_fuente": "Elaborado por DOM Agromercado. A base de SISAP - MIDAGRI",
+        "fec_fuente": "2026-12-15",
+        "fec_creacion": "2026-12-11 09:46:01.840",
+        "fec_actualizacion": null,
+        "ide_usuario": "54",
+        "num_columnas": "1",
+        "num_orden": "1",
+        "txt_descripcion": null,
+        "created_at": null,
+        "updated_at": null,
+        "categoria": {
+          "ide_categoria": 1,
+          "txt_nombre": "Mercado Nacional",
+          "num_orden": "1",
+          "created_at": "2026-09-07 14:50:51.737",
+          "updated_at": "2026-09-07 14:56:33.010"
+        },
+        "data": [
+          {
+            "ide_data": 322333,
+            "ide_grafico": "10056",
+            "txt_etiqueta_valor": "11/02/26",
+            "can_valor": "1.41",
+            "ide_serie": "10462",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Papa Canchan",
+            "txt_color_borde": "#DB277761",
+            "txt_color_fondo": "#DB277733"
+          },
+          {
+            "ide_data": 322334,
+            "ide_grafico": "10056",
+            "txt_etiqueta_valor": "12/12/26",
+            "can_valor": "1.40",
+            "ide_serie": "10462",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Papa Canchan",
+            "txt_color_borde": "#DB277761",
+            "txt_color_fondo": "#DB277733"
+          },
+          {
+            "ide_data": 322335,
+            "ide_grafico": "10056",
+            "txt_etiqueta_valor": "13/02/26",
+            "can_valor": "1.40",
+            "ide_serie": "10462",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Papa Canchan",
+            "txt_color_borde": "#DB277761",
+            "txt_color_fondo": "#DB277733"
+          },
+          {
+            "ide_data": 322636,
+            "ide_grafico": "10056",
+            "txt_etiqueta_valor": "11/12/26",
+            "can_valor": "5.95",
+            "ide_serie": "10462",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Papa Canchan",
+            "txt_color_borde": "#DB277761",
+            "txt_color_fondo": "#DB277733"
+          },
+          {
+            "ide_data": 322637,
+            "ide_grafico": "10056",
+            "txt_etiqueta_valor": "12/12/26 (1)",
+            "can_valor": "5.90",
+            "ide_serie": "10462",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Papa Canchan",
+            "txt_color_borde": "#DB277761",
+            "txt_color_fondo": "#DB277733"
+          },
+          {
+            "ide_data": 322638,
+            "ide_grafico": "10056",
+            "txt_etiqueta_valor": "13/12/26",
+            "can_valor": "5.90",
+            "ide_serie": "10462",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Papa Canchan",
+            "txt_color_borde": "#DB277761",
+            "txt_color_fondo": "#DB277733"
+          },
+          {
+            "ide_data": 322639,
+            "ide_grafico": "10056",
+            "txt_etiqueta_valor": "14/12/26",
+            "can_valor": "4.95",
+            "ide_serie": "10462",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Papa Canchan",
+            "txt_color_borde": "#DB277761",
+            "txt_color_fondo": "#DB277733"
+          },
+          {
+            "ide_data": 322640,
+            "ide_grafico": "10056",
+            "txt_etiqueta_valor": "15/12/26",
+            "can_valor": "4.93",
+            "ide_serie": "10462",
+            "created_at": null,
+            "updated_at": null,
+            "txt_nombre_serie": "Papa Canchan",
+            "txt_color_borde": "#DB277761",
+            "txt_color_fondo": "#DB277733"
+          }
+        ]
+      }
+    ]
+  }
+}

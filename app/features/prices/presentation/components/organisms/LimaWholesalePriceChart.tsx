@@ -7,42 +7,65 @@ import { SourceTag } from "~/shared/ui/molecules/SourceTag";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type {
-  LimaPotatoPrices,
-  LimaPotatoPricesBlock,
-  LimaPotatoVarietyPrices,
-} from "../../../application/use-cases/get-lima-potato-prices";
+  LimaWholesaleCrop,
+  LimaWholesalePrices,
+  LimaWholesalePricesBlock,
+  LimaWholesaleVarietyPrices,
+} from "../../../application/use-cases/get-lima-wholesale-prices";
 
-const TITLE = "Papa en mercados mayoristas de Lima";
+type ChartCopy = {
+  title: string;
+  foodPhrase: string;
+  describePeakSubject: (varietyName: string) => string;
+};
+
+const CHART_COPY: Record<LimaWholesaleCrop, ChartCopy> = {
+  potato: {
+    title: "Papa en mercados mayoristas de Lima",
+    foodPhrase: "de la papa",
+    describePeakSubject: (varietyName) => `La ${varietyName.toLocaleLowerCase("es")}`,
+  },
+  lemon: {
+    title: "Limón sutil en mercados mayoristas de Lima",
+    foodPhrase: "del limón sutil",
+    describePeakSubject: () => "El limón sutil",
+  },
+};
 const PLOT_HEIGHT = 100;
 const MONTH_WIDTH = 10;
 const END_LABEL_MINIMUM_GAP_PERCENTAGE = 9;
-const PHONE_MONTH_LABEL_STEP = 3;
+const NARROW_MONTH_LABEL_STEP = 3;
 
-const SERIES_COLORS: Record<string, { line: string; swatch: string }> = {
-  Amarilla: { line: "stroke-chart-1", swatch: "bg-chart-1" },
-  Canchán: { line: "stroke-chart-2", swatch: "bg-chart-2" },
-  Blanca: { line: "stroke-chart-3", swatch: "bg-chart-3" },
-};
+const SERIES_COLORS: readonly { line: string; swatch: string }[] = [
+  { line: "stroke-chart-1", swatch: "bg-chart-1" },
+  { line: "stroke-chart-2", swatch: "bg-chart-2" },
+  { line: "stroke-chart-3", swatch: "bg-chart-3" },
+];
 const FALLBACK_COLOR = { line: "stroke-muted-foreground", swatch: "bg-muted-foreground" };
 
-type Month = LimaPotatoPrices["months"][number];
+type Month = LimaWholesalePrices["months"][number];
 
-type LimaPotatoPriceChartProps = {
-  limaPotatoPrices: LimaPotatoPricesBlock;
+type LimaWholesalePriceChartProps = {
+  crop: LimaWholesaleCrop;
+  prices: LimaWholesalePricesBlock;
+  children?: React.ReactNode;
 };
 
-export function LimaPotatoPriceChart({ limaPotatoPrices }: LimaPotatoPriceChartProps) {
+export function LimaWholesalePriceChart({ crop, prices, children }: LimaWholesalePriceChartProps) {
   const headingId = useId();
-  if (limaPotatoPrices.status === "unavailable") {
+  const { title, foodPhrase, describePeakSubject } = CHART_COPY[crop];
+  if (prices.status === "unavailable") {
     return (
       <UnavailableDataNotice
-        title={TITLE}
+        title={title}
         message="No pudimos obtener los precios diarios de FrutiData. Vuelve a intentarlo más tarde."
       />
     );
   }
 
-  const { year, months, firstDay, lastDay, varieties, provenance } = limaPotatoPrices.data;
+  const { year, months, firstDay, lastDay, varieties, provenance } = prices.data;
+  const colorOf = (varietyName: string) =>
+    SERIES_COLORS[varieties.findIndex((variety) => variety.name === varietyName)] ?? FALLBACK_COLOR;
   const currentMonth = months.at(-1);
   const partialMonthNote = describePartialMonth(lastDay);
   const scaleMaximum = Math.max(
@@ -60,16 +83,17 @@ export function LimaPotatoPriceChart({ limaPotatoPrices }: LimaPotatoPriceChartP
     }),
   );
   const highestPeak = findHighestPeak(varieties);
+  const hasSeveralLines = varieties.length > 1;
 
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs"
+      className="@container flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <div className="flex flex-col gap-1">
           <h2 id={headingId} className="text-base font-semibold">
-            {TITLE}, {year}
+            {title}, {year}
           </h2>
           <p className="text-sm text-muted-foreground">
             Promedio mensual por kg, en soles.
@@ -78,17 +102,19 @@ export function LimaPotatoPriceChart({ limaPotatoPrices }: LimaPotatoPriceChartP
               : null}
           </p>
         </div>
-        <ul aria-label="Leyenda" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {varieties.map((variety) => (
-            <li key={variety.name} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className={cn("h-0.75 w-3.5 rounded-full", colorOf(variety.name).swatch)}
-              />
-              {variety.name}
-            </li>
-          ))}
-        </ul>
+        {hasSeveralLines ? (
+          <ul aria-label="Leyenda" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {varieties.map((variety) => (
+              <li key={variety.name} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={cn("h-0.75 w-3.5 rounded-full", colorOf(variety.name).swatch)}
+                />
+                {variety.name}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
       <div className="flex gap-2">
         <div
@@ -104,7 +130,7 @@ export function LimaPotatoPriceChart({ limaPotatoPrices }: LimaPotatoPriceChartP
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div
             role="img"
-            aria-label={describeChart(year, currentMonth, varieties)}
+            aria-label={describeChart(foodPhrase, year, currentMonth, varieties)}
             className="relative h-56 border-b border-border"
           >
             <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-between">
@@ -164,7 +190,8 @@ export function LimaPotatoPriceChart({ limaPotatoPrices }: LimaPotatoPriceChartP
                 key={month.month}
                 className={cn(
                   "flex min-w-0 flex-1 basis-0 justify-center whitespace-nowrap",
-                  (months.length - 1 - index) % PHONE_MONTH_LABEL_STEP !== 0 && "max-sm:invisible",
+                  (months.length - 1 - index) % NARROW_MONTH_LABEL_STEP !== 0 &&
+                    "@max-lg:invisible",
                 )}
               >
                 {shortMonthName(month)}
@@ -179,19 +206,21 @@ export function LimaPotatoPriceChart({ limaPotatoPrices }: LimaPotatoPriceChartP
               className="absolute left-0 -translate-y-1/2 text-xs font-semibold whitespace-nowrap text-foreground tabular-nums"
               style={{ top: `${label.labelTop}%` }}
             >
-              {label.name} S/ {formatDecimal(label.price, 2)}
+              {hasSeveralLines ? `${label.name} ` : null}S/ {formatDecimal(label.price, 2)}
             </span>
           ))}
         </div>
       </div>
       {highestPeak ? (
         <p className="text-sm">
-          La {highestPeak.name.toLocaleLowerCase("es")} llegó a S/{" "}
+          {describePeakSubject(highestPeak.name)} llegó a S/{" "}
           {formatDecimal(highestPeak.pricePerKilogram, 2)} el {formatShortDate(highestPeak.date)},
           su precio diario más alto del año.
         </p>
       ) : null}
+      {children}
       <MonthlyAverageTable
+        foodPhrase={foodPhrase}
         months={months}
         varieties={varieties}
         partialMonthNote={partialMonthNote}
@@ -238,7 +267,7 @@ function PriceLine({ monthlyAverages, toY, className }: PriceLineProps) {
 type MonthHoverTargetProps = {
   month: Month;
   label: string;
-  varieties: readonly LimaPotatoVarietyPrices[];
+  varieties: readonly LimaWholesaleVarietyPrices[];
   monthIndex: number;
   monthCount: number;
 };
@@ -267,12 +296,18 @@ function MonthHoverTarget({ label, varieties, monthIndex, monthCount }: MonthHov
 }
 
 type MonthlyAverageTableProps = {
+  foodPhrase: string;
   months: readonly Month[];
-  varieties: readonly LimaPotatoVarietyPrices[];
+  varieties: readonly LimaWholesaleVarietyPrices[];
   partialMonthNote: string | null;
 };
 
-function MonthlyAverageTable({ months, varieties, partialMonthNote }: MonthlyAverageTableProps) {
+function MonthlyAverageTable({
+  foodPhrase,
+  months,
+  varieties,
+  partialMonthNote,
+}: MonthlyAverageTableProps) {
   return (
     <details className="text-sm">
       <summary className="w-fit cursor-pointer rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
@@ -281,7 +316,7 @@ function MonthlyAverageTable({ months, varieties, partialMonthNote }: MonthlyAve
       <div className="mt-3 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-left tabular-nums">
           <caption className="sr-only">
-            Precio mayorista promedio de la papa en Lima por mes, en soles por kg
+            Precio mayorista promedio {foodPhrase} en Lima por mes, en soles por kg
           </caption>
           <thead className="bg-muted">
             <tr>
@@ -318,10 +353,6 @@ function MonthlyAverageTable({ months, varieties, partialMonthNote }: MonthlyAve
   );
 }
 
-function colorOf(varietyName: string) {
-  return SERIES_COLORS[varietyName] ?? FALLBACK_COLOR;
-}
-
 function numbersOf(values: readonly (number | null)[]): number[] {
   return values.filter((value): value is number => value !== null);
 }
@@ -334,17 +365,18 @@ function formatPriceOrMissing(price: number | null | undefined): string {
   return price === null || price === undefined ? "Sin dato" : `S/ ${formatDecimal(price, 2)}`;
 }
 
-function describePartialMonth(lastDay: LimaPotatoPrices["lastDay"]): string | null {
+function describePartialMonth(lastDay: LimaWholesalePrices["lastDay"]): string | null {
   const daysInMonth = new Date(Date.UTC(lastDay.year, lastDay.month, 0)).getUTCDate();
   return lastDay.day < daysInMonth ? `del 1 al ${lastDay.day}` : null;
 }
 
 function describeChart(
+  foodPhrase: string,
   year: number,
   currentMonth: Month | undefined,
-  varieties: readonly LimaPotatoVarietyPrices[],
+  varieties: readonly LimaWholesaleVarietyPrices[],
 ): string {
-  const summary = `Precio mayorista promedio de la papa en Lima por mes, ${year}.`;
+  const summary = `Precio mayorista promedio ${foodPhrase} en Lima por mes, ${year}.`;
   const latest = varieties.flatMap((variety) => {
     const latestAverage = variety.monthlyAverages.at(-1);
     return latestAverage === null || latestAverage === undefined
@@ -359,9 +391,9 @@ function describeChart(
   return `${summary} ${formatMonthName(currentMonth.month)}: ${listed}.`;
 }
 
-function findHighestPeak(varieties: readonly LimaPotatoVarietyPrices[]) {
+function findHighestPeak(varieties: readonly LimaWholesaleVarietyPrices[]) {
   return varieties.reduce<
-    (NonNullable<LimaPotatoVarietyPrices["highestPrice"]> & { name: string }) | null
+    (NonNullable<LimaWholesaleVarietyPrices["highestPrice"]> & { name: string }) | null
   >((highest, variety) => {
     if (!variety.highestPrice) {
       return highest;

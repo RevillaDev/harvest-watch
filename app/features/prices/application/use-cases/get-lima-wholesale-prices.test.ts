@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type {
-  LimaPotatoWholesalePriceRepository,
-  PublishedDailyPotatoPrices,
+  LimaWholesaleDailyPriceRepository,
+  PublishedDailyPrices,
   VarietyDailyPrices,
-} from "../../domain/ports/lima-potato-wholesale-price-repository";
-import { makeGetLimaPotatoPrices } from "./get-lima-potato-prices";
+} from "../../domain/ports/lima-wholesale-daily-price-repository";
+import { makeGetLimaWholesalePrices } from "./get-lima-wholesale-prices";
 
 const OBSERVED_ON = { year: 2026, month: 3, day: 2 };
 
@@ -22,7 +22,7 @@ function variety(
   };
 }
 
-const PUBLISHED: PublishedDailyPotatoPrices = {
+const PUBLISHED: PublishedDailyPrices = {
   varieties: [
     variety("Papa Blanca", [
       ["2025-12-31", 9],
@@ -48,17 +48,18 @@ const PUBLISHED: PublishedDailyPotatoPrices = {
   },
 };
 
-function createGetLimaPotatoPrices(
-  fetchDailyPotatoPrices: LimaPotatoWholesalePriceRepository["fetchDailyPotatoPrices"],
+function createGetLimaWholesalePrices(
+  fetchDailyPrices: LimaWholesaleDailyPriceRepository["fetchDailyPrices"],
 ) {
-  return makeGetLimaPotatoPrices({
-    limaPotatoWholesalePriceRepository: { fetchDailyPotatoPrices },
+  const getLimaWholesalePrices = makeGetLimaWholesalePrices({
+    limaWholesaleDailyPriceRepository: { fetchDailyPrices },
   });
+  return () => getLimaWholesalePrices({ crop: "potato" });
 }
 
-describe("getLimaPotatoPrices", () => {
+describe("getLimaWholesalePrices", () => {
   it("averages each shown variety by month of the year of the latest price", async () => {
-    const block = await createGetLimaPotatoPrices(async () => PUBLISHED)();
+    const block = await createGetLimaWholesalePrices(async () => PUBLISHED)();
 
     if (block.status !== "available") throw new Error("expected prices");
     const { year, months, firstDay, lastDay, varieties } = block.data;
@@ -77,7 +78,7 @@ describe("getLimaPotatoPrices", () => {
   });
 
   it("gives each variety its latest and its highest daily price of the year", async () => {
-    const block = await createGetLimaPotatoPrices(async () => PUBLISHED)();
+    const block = await createGetLimaWholesalePrices(async () => PUBLISHED)();
 
     if (block.status !== "available") throw new Error("expected prices");
     const [canchan, blanca] = block.data.varieties;
@@ -93,17 +94,46 @@ describe("getLimaPotatoPrices", () => {
   });
 
   it("marks the monthly averages as calculated from the official daily prices", async () => {
-    const block = await createGetLimaPotatoPrices(async () => PUBLISHED)();
+    const block = await createGetLimaWholesalePrices(async () => PUBLISHED)();
 
     if (block.status !== "available") throw new Error("expected prices");
     expect(block.data.provenance).toEqual({ ...PUBLISHED.provenance, kind: "calculated" });
   });
 
+  it("shows the lemon sold by the bag, asking FrutiData for the lemon chart", async () => {
+    const askedCrops: string[] = [];
+    const getLimaWholesalePrices = makeGetLimaWholesalePrices({
+      limaWholesaleDailyPriceRepository: {
+        fetchDailyPrices: async (crop) => {
+          askedCrops.push(crop);
+          return {
+            ...PUBLISHED,
+            varieties: [
+              variety("Limon Sutil (Bolsa)", [
+                ["2026-01-01", 1.25],
+                ["2026-03-02", 1.42],
+              ]),
+              variety("Limon Sutil (Cajón)", [["2026-03-02", 1.9]]),
+            ],
+          };
+        },
+      },
+    });
+
+    const block = await getLimaWholesalePrices({ crop: "lemon" });
+
+    expect(askedCrops).toEqual(["lemon"]);
+    if (block.status !== "available") throw new Error("expected prices");
+    expect(block.data.varieties.map((shown) => [shown.name, shown.monthlyAverages])).toEqual([
+      ["Limón sutil", [1.25, null, 1.42]],
+    ]);
+  });
+
   it("is unavailable when FrutiData fails or has none of the shown varieties", async () => {
-    const failing = await createGetLimaPotatoPrices(() =>
+    const failing = await createGetLimaWholesalePrices(() =>
       Promise.reject(new Error("FrutiData did not answer")),
     )();
-    const withoutShownVarieties = await createGetLimaPotatoPrices(async () => ({
+    const withoutShownVarieties = await createGetLimaWholesalePrices(async () => ({
       ...PUBLISHED,
       varieties: [variety("Papa Yungay", [["2026-03-02", 2]])],
     }))();
