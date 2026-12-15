@@ -8,6 +8,7 @@ import { formatPeriodRange } from "../../format-emergency-period";
 
 type RegionEmergencyTilesProps = {
   regionEmergencies: RegionEmergenciesBlock;
+  areaName?: string;
 };
 
 export function RegionEmergencyTiles({ regionEmergencies }: RegionEmergencyTilesProps) {

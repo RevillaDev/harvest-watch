@@ -10,6 +10,7 @@ import { formatPeriodRange } from "../../format-emergency-period";
 
 type MostAffectedDistrictsTableProps = {
   regionEmergencies: RegionEmergenciesBlock;
+  areaName?: string;
 };
 
 export function MostAffectedDistrictsTable({ regionEmergencies }: MostAffectedDistrictsTableProps) {

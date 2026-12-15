@@ -18,6 +18,7 @@ import { PageHeading } from "~/shared/ui/molecules/PageHeading";
 import { UnavailableDataNotice } from "~/shared/ui/molecules/UnavailableDataNotice";
 
 import type { RegionCropProductionBlock } from "../../application/use-cases/get-region-crop-production";
+import type { RegionPlaces } from "../../application/use-cases/get-region-places";
 import { RegionPickerForm } from "../components/molecules/RegionPickerForm";
 import { RegionCropProduction } from "../components/organisms/RegionCropProduction";
 
@@ -26,6 +27,7 @@ type ProfileRegion = Readonly<{ code: string; name: string; priceRegionCode: str
 type RegionProfilePageProps = {
   region: ProfileRegion;
   regions: readonly ProfileRegion[];
+  places: RegionPlaces;
   rainfall: DepartmentRainfallBlock;
   forecast: DepartmentForecastBlock;
   temperatures: DepartmentTemperaturesBlock;
